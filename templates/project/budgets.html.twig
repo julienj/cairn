@@ -16,7 +16,7 @@
         <twig:block name="description">{{ ('budget.intro.' ~ project.budgetUnit.value)|trans }}</twig:block>
     </twig:Ui:PageHeader>
 
-    <div class="px-4 sm:px-6 py-5 max-w-5xl space-y-3.5">
+    <div class="mx-auto max-w-5xl space-y-3.5 px-4 py-5 sm:px-6">
         {% if budgetsOpen is empty %}
             <twig:Ui:EmptyState :title="'budget.empty'|trans" icon="hourglass" bordered>{{ (budgetsManage ? 'budget.empty_hint_manager' : 'budget.empty_hint')|trans }}</twig:Ui:EmptyState>
         {% else %}

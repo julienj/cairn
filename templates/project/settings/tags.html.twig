@@ -12,7 +12,7 @@
 {% endblock %}
 
 {% block settings_content %}
-    <div class="max-w-3xl">
+    <div class="mx-auto max-w-3xl">
         {% if tags is empty %}
             <twig:Ui:EmptyState :title="'tag.empty'|trans" icon="tags" bordered>{{ 'tag.empty_hint'|trans }}</twig:Ui:EmptyState>
         {% else %}

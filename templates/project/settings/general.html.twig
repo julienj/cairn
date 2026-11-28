@@ -3,7 +3,7 @@
 {% block settings_title %}{{ 'nav.project.configuration.general'|trans }}{% endblock %}
 
 {% block settings_content %}
-    {{ form_start(form, { attr: { class: 'max-w-2xl rounded-lg border border-line bg-surface p-4 space-y-4' } }) }}
+    {{ form_start(form, { attr: { class: 'mx-auto max-w-2xl rounded-lg border border-line bg-surface p-4 space-y-4' } }) }}
         {{ form_errors(form) }}
         {{ form_row(form.name) }}
         <p class="text-xs text-muted">{{ 'project.settings.key_fixed'|trans({ '%key%': project.issuePrefix }) }}</p>
