@@ -9,7 +9,7 @@
 {% endblock %}
 
 {% block content %}
-    <div class="max-w-2xl mx-auto px-4 sm:px-6 py-5 space-y-4">
+    <div class="mx-auto max-w-form px-4 sm:px-6 py-5 space-y-4">
         <h1 class="text-xl font-semibold text-strong flex items-center gap-2">{{ 'admin.workspace.delete_title'|trans({ '%name%': workspace.name }) }} <twig:Ui:Chip>{{ workspace.key }}</twig:Ui:Chip></h1>
         <section class="rounded-lg border border-line bg-surface p-4 space-y-3">
             <p class="text-sm text-body">{{ 'admin.workspace.delete_contents'|trans({ '%count%': contents|length, '%members%': members }) }}</p>

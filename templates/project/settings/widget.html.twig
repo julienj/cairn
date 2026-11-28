@@ -13,11 +13,11 @@
 
 {% block settings_content %}
     {% if sites is empty %}
-        <div class="mx-auto max-w-3xl">
+        <div>
             <twig:Ui:EmptyState :title="'widget.site.empty'|trans" icon="message-square" bordered>{{ 'widget.site.empty_hint'|trans }}</twig:Ui:EmptyState>
         </div>
     {% else %}
-        <ul class="mx-auto max-w-3xl space-y-4">
+        <ul class="space-y-4">
             {% for site in sites %}
                 {% set siteScheme = site.origin|split('://')[0] ~ '://' %}
                 {% set siteLink = site.origin ~ '/?cairn=' %}

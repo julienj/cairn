@@ -10,7 +10,7 @@
 {% endblock %}
 
 {% block settings_content %}
-    <div class="mx-auto max-w-4xl space-y-4">
+    <div class="space-y-4">
         <twig:Membership:Grants :project="project" :adding="adding" />
         <twig:Team:Accesses :project="project" />
     </div>

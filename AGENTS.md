@@ -195,6 +195,15 @@ src/
   (`Project::isReadOnly()`) are refused by `AccessControl` for every
   permission, so no controller checks it. A list with another scope is
   another route, never a query parameter that switches the scope.
+- **A page has one of three widths, centred, and says which by a name.**
+  A table or a board takes the whole width; a list of cards or of lines
+  is a column of `max-w-page`; one form is a column of `max-w-form`. The
+  two are tokens of the theme (`--container-page`, `--container-form`):
+  no page writes a step of the scale (`max-w-5xl`) for its column. The
+  band of a page of a project (`Ui:PageHeader`) keeps the whole width
+  whatever is under it. A page of the configuration of a project names
+  its width to its base (`settings_width`), a page of the account to its
+  layout (`page_width`).
 - **A new subject is a route, a page and a navigation item**, never a tab
   nor a card added to another page (`project/settings/base.html.twig`,
   `layout/account.html.twig`).

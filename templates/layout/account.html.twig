@@ -1,5 +1,5 @@
 {# Base of the pages of one's own account (`/account/…`): the header, with the burger of the sidebar, and the account navigation.
-   Pages fill `page_title` and `content`; `page_intro` is a sentence under the title, `page_actions` sits at its right, `page_width` widens the column of a page that needs it.
+   Pages fill `page_title` and `content`; `page_intro` is a sentence under the title, `page_actions` sits at its right, `page_width` is the width of the page: one form (`max-w-form`) unless it says it is a list (`max-w-page`).
    The blocks are captured before the shell component, whose own blocks would otherwise hide them. #}
 {% extends 'base.html.twig' %}
 
@@ -9,7 +9,7 @@
     {% set layoutPageTitle %}{% block page_title %}{% endblock %}{% endset %}
     {% set layoutPageIntro %}{% block page_intro %}{% endblock %}{% endset %}
     {% set layoutPageActions %}{% block page_actions %}{% endblock %}{% endset %}
-    {% set layoutPageWidth %}{% block page_width %}max-w-3xl{% endblock %}{% endset %}
+    {% set layoutPageWidth %}{% block page_width %}max-w-form{% endblock %}{% endset %}
     {% set layoutPageContent %}{% block content %}{% endblock %}{% endset %}
     <twig:Ui:Layout:Shell>
         <twig:block name="header"><twig:Layout:Header sidebar /></twig:block>

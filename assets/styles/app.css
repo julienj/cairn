@@ -56,6 +56,11 @@
        page sits under (`top-header`). */
     --spacing-header: 3rem;
 
+    /* The widths of a page: what is a list of cards or of lines (`max-w-page`), and what is one
+       form (`max-w-form`). A table or a board takes the whole width and names none. */
+    --container-page: 64rem;
+    --container-form: 42rem;
+
     /* Colours are roles, each with its light and its dark value: templates write `bg-surface`,
        `text-muted`, `border-line`, `bg-red-soft`, never a step of the palette. `color-scheme`
        on <html> picks the side (see below). ColourRolesTest reads these lines: keep one

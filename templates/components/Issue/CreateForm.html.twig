@@ -11,7 +11,7 @@
     low: 'has-[:checked]:bg-sunken has-[:checked]:text-strong has-[:checked]:ring-line-strong',
 } %}
 <div data-draft {{ attributes }}>
-    <div class="mx-auto max-w-6xl space-y-5 px-4 pb-6 sm:px-6">
+    <div class="mx-auto max-w-page space-y-5 px-4 pb-6 sm:px-6">
         <section>
             <div class="flex items-baseline gap-2 mb-2">
                 <h2 class="font-semibold text-strong">{{ 'issue.create.choose'|trans }}</h2>
@@ -131,7 +131,7 @@
     {% if createTracker %}
         <div class="sticky bottom-0 z-20 border-t border-line bg-surface/90 shadow-[0_-6px_16px_-12px_rgb(0_0_0/0.35)] backdrop-blur-md">
             {# In the axis of the form above. #}
-            <div class="mx-auto flex max-w-6xl flex-wrap items-center gap-2 px-4 py-2.5 sm:px-6">
+            <div class="mx-auto flex max-w-page flex-wrap items-center gap-2 px-4 py-2.5 sm:px-6">
                 <twig:Ui:Button variant="primary" type="submit" form="issue-form" data-loading="addAttribute(disabled)">{{ 'issue.create.submit'|trans }}</twig:Ui:Button>
                 {# Not a submit button: the form would send `save` a second time. #}
                 <twig:Ui:Button variant="secondary" type="button" data-action="live#action" data-live-action-param="save" data-live-continue-param="1" data-loading="addAttribute(disabled)">{{ 'issue.create.submit_continue'|trans }}</twig:Ui:Button>

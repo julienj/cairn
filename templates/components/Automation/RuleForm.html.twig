@@ -17,7 +17,7 @@
 {% set ruleFormJoinClasses = 'ml-5 flex h-7 items-center border-l-2 pl-3 text-[11px] font-semibold uppercase tracking-wide' %}
 {% set ruleFormValuesClasses = 'space-y-1.5 border-t border-line-subtle pt-2.5' %}
 {% set ruleFormValuesLabelClasses = 'text-xs font-medium text-muted' %}
-<div {{ attributes }} class="mx-auto grid max-w-6xl items-start gap-5 lg:grid-cols-[minmax(0,1fr)_18rem]" data-loading="addClass(opacity-60)">
+<div {{ attributes }} class="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_18rem]" data-loading="addClass(opacity-60)">
     {{ form_start(form, { attr: form.vars.attr|merge({ class: 'space-y-4', 'data-action': 'live#action:prevent', 'data-live-action-param': 'save' }) }) }}
         {{ form_errors(form) }}
         {% if error %}<twig:Ui:Callout tone="danger" size="sm" role="alert">{{ error }}</twig:Ui:Callout>{% endif %}

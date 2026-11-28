@@ -1,4 +1,4 @@
-{# Base of the configuration pages of a project, one per item of the navigation's Configuration section: the band of the page (`Ui:PageHeader`) with the title of the subject (`settings_title`), its count, its sentence (`settings_intro`), its main action at the right (`settings_actions`) and its tabs (`settings_tabs`), then the page (`settings_content`).
+{# Base of the configuration pages of a project, one per item of the navigation's Configuration section: the band of the page (`Ui:PageHeader`) with the title of the subject (`settings_title`), its count, its sentence (`settings_intro`), its main action at the right (`settings_actions`) and its tabs (`settings_tabs`), then the page (`settings_content`), in the width `settings_width` names: a list (`page`) unless it is one form (`form`); no page of the configuration writes a width itself.
    The blocks are captured before the component, whose own blocks would otherwise hide them. #}
 {% extends 'layout/project.html.twig' %}
 
@@ -13,12 +13,15 @@
     {% set settingsIntro %}{% block settings_intro %}{% endblock %}{% endset %}
     {% set settingsActions %}{% block settings_actions %}{% endblock %}{% endset %}
     {% set settingsTabs %}{% block settings_tabs %}{% endblock %}{% endset %}
+    {% set settingsWidth %}{% block settings_width %}page{% endblock %}{% endset %}
+    {# a plain string: it is the key of a recipe #}
+    {% set settingsWidth = '' ~ settingsWidth|trim %}
     <twig:Ui:PageHeader :title="settingsTitle" :count="settingsCount|trim is empty ? null : settingsCount|trim">
         <twig:block name="actions">{{ settingsActions }}</twig:block>
         <twig:block name="description">{{ settingsIntro }}</twig:block>
         <twig:block name="tabs">{{ settingsTabs }}</twig:block>
     </twig:Ui:PageHeader>
-    <div class="px-4 sm:px-6 py-5 space-y-4">
+    <div class="{{ { page: 'max-w-page', form: 'max-w-form' }[settingsWidth] }} mx-auto space-y-4 px-4 py-5 sm:px-6">
         {% block settings_content %}{% endblock %}
     </div>
 {% endblock %}
