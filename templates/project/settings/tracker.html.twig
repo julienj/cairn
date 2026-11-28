@@ -3,6 +3,8 @@
 {# The page of one tracker: the trackers in their order beside it, the workflow it keeps for good, named first with the steps of its path, its settings, then what archives it or, when it holds no issue, deletes it. The diagram of the workflow is a dialog of the page (`/workflow`); the dialog creating another tracker loads in the same `modal` frame. #}
 {% block settings_title %}{{ 'nav.project.configuration.trackers'|trans }}{% endblock %}
 
+{% block settings_intro %}{{ 'project.settings.trackers_intro'|trans }}{% endblock %}
+
 {% block settings_actions %}
     <twig:Ui:Button variant="primary" icon="plus" href="{{ path('app_project_settings_tracker_new', settingsRoute) }}" data-turbo-frame="modal">{{ 'project.settings.tracker.new_title'|trans }}</twig:Ui:Button>
 {% endblock %}

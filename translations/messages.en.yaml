@@ -1247,6 +1247,8 @@ project:
         budget_unit_help: 'With a unit, the project has budgets. The unit is only what is shown: it can be changed at any time.'
         budget_unit_none: No budget
         key_fixed: 'The key %key% is part of the issue identifiers: it does not change. Archiving the project is done in the administration.'
+        general_intro: "The name and description of the project, and the unit its budgets are counted in."
+        trackers_intro: "The kinds of issues that can be created in this project. Each follows its own workflow."
         tracker:
             new_title: New category
             create: Create the category
@@ -1284,7 +1286,7 @@ project:
                 unarchive: 'Category "%name%" unarchived.'
                 delete: 'Category "%name%" deleted.'
         repository:
-            intro: "Commits and merge requests of the linked repositories that mention an issue of the project (%prefix%-12) show on its page, for internal users only."
+            intro: "Link your code repositories: commits and merge requests that mention an issue (%prefix%-12) show on its page, for internal users only."
             new: Link a repository
             forge: Forge
             path: Repository path
@@ -1331,7 +1333,7 @@ project:
         add_title: 'Add someone to %project%'
         grant_submit: Give access
         invite_hint: An invitation will be sent by email.
-        intro: 'Roles held on the workspace %workspace% apply to all of its projects. A role granted here applies to this project only and may only widen the inherited one.'
+        intro: "Who takes part in this project, and with which role. The roles of the workspace %workspace% already apply here; a role given on the project can only widen them."
         inherited: 'Inherited from the workspace %workspace%'
         teams_inherited: 'Teams of the workspace %workspace%'
         edit_in_workspace: Edit in the workspace →
@@ -1369,7 +1371,7 @@ workflow:
         comment: '💬: comment required'
 
 tag:
-    intro: Tags sort the issues of the project by what they are about, a part of the product for instance. An issue carries several, and every list filters by them.
+    intro: "Keywords to sort issues by subject, then filter the lists. An issue may carry several."
     new: New tag
     create: Create the tag
     save: Save
@@ -1415,7 +1417,7 @@ widget:
     open_project: Open the project in Cairn
     title: Report a problem
     close: Close the panel
-    intro: The widget lets the people of the project report a problem from the site being reviewed, without leaving it. It only shows on the sites declared here, to everybody or to whoever asks for it; everyone signs in with their own Cairn account.
+    intro: "A button on the site being reviewed to report a problem without leaving it. It only shows on the sites declared here, and everyone signs in with their Cairn account."
     alone: This page is shown by the widget, on a site of the project.
     site:
         new: New site
@@ -2001,7 +2003,7 @@ field_type:
 automation:
     signature: automation
     title: Automations
-    intro: 'Rules that act on the issues of this project by themselves: when something happens, or when nothing happens any more.'
+    intro: "Rules that take care of the repetitive work for you: assign an issue, remind a client, close what no longer moves."
     new: New rule
     new_title: New rule
     edit_title: Edit the rule

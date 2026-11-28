@@ -1247,6 +1247,8 @@ project:
         budget_unit_help: "Avec une unité, le projet a des budgets. L'unité n'est qu'un affichage : elle peut être changée à tout moment."
         budget_unit_none: Aucun budget
         key_fixed: "Le code %key% fait partie des identifiants des demandes : il ne change pas. L'archivage du projet se fait dans l'administration."
+        general_intro: "Le nom et la description du projet, et l'unité dans laquelle ses budgets se comptent."
+        trackers_intro: "Les types de demandes que l'on peut créer dans ce projet. Chacune suit son propre workflow."
         tracker:
             new_title: Nouvelle catégorie
             create: Créer la catégorie
@@ -1284,7 +1286,7 @@ project:
                 unarchive: 'Catégorie « %name% » désarchivée.'
                 delete: 'Catégorie « %name% » supprimée.'
         repository:
-            intro: "Les commits et les merge requests des dépôts liés qui citent une demande du projet (%prefix%-12) apparaissent sur sa fiche, pour les utilisateurs internes seulement."
+            intro: "Reliez vos dépôts de code : les commits et merge requests qui citent une demande (%prefix%-12) s'affichent sur sa page, pour les internes uniquement."
             new: Lier un dépôt
             forge: Forge
             path: Chemin du dépôt
@@ -1331,7 +1333,7 @@ project:
         add_title: 'Ajouter une personne à %project%'
         grant_submit: Donner l'accès
         invite_hint: Une invitation sera envoyée par e-mail.
-        intro: "Les rôles détenus sur l'espace %workspace% valent pour tous ses projets. Un rôle accordé ici ne vaut que pour ce projet et ne peut qu'élargir le rôle hérité."
+        intro: "Qui participe à ce projet, et avec quel rôle. Les rôles de l'espace %workspace% s'appliquent déjà ici ; un rôle donné sur le projet ne peut que les élargir."
         inherited: "Hérités de l'espace %workspace%"
         teams_inherited: "Équipes de l'espace %workspace%"
         edit_in_workspace: "Modifier dans l'espace →"
@@ -1369,7 +1371,7 @@ workflow:
         comment: '💬 : commentaire obligatoire'
 
 tag:
-    intro: Les étiquettes classent les demandes du projet par ce qu'elles concernent, une partie du produit par exemple. Une demande en porte plusieurs, et chaque liste se filtre par elles.
+    intro: "Des mots-clés pour classer les demandes par sujet, puis filtrer les listes. Une demande peut en porter plusieurs."
     new: Nouvelle étiquette
     create: Créer l'étiquette
     save: Enregistrer
@@ -1415,7 +1417,7 @@ widget:
     open_project: Ouvrir le projet dans Cairn
     title: Signaler un problème
     close: Fermer le panneau
-    intro: Le widget permet aux personnes du projet de signaler un problème depuis le site en recette, sans le quitter. Il ne s'affiche que sur les sites déclarés ici, pour tout le monde ou pour qui le demande ; chacun se connecte avec son propre compte Cairn.
+    intro: "Un bouton sur le site en recette pour signaler un problème sans le quitter. Il ne s'affiche que sur les sites déclarés ici, et chacun s'y connecte avec son compte Cairn."
     alone: Cette page est affichée par le widget, sur un site du projet.
     site:
         new: Nouveau site
@@ -2001,7 +2003,7 @@ field_type:
 automation:
     signature: automatisation
     title: Automatisations
-    intro: 'Des règles qui agissent seules sur les demandes de ce projet : quand il se passe quelque chose, ou quand il ne se passe plus rien.'
+    intro: "Des règles qui s'occupent du répétitif à votre place : assigner une demande, relancer un client, clore ce qui n'avance plus."
     new: Nouvelle règle
     new_title: Nouvelle règle
     edit_title: Modifier la règle
