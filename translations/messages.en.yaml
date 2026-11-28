@@ -1264,6 +1264,7 @@ project:
             workflow: Workflow
             workflow_help: It never changes once the category is created.
             workflow_fixed: Chosen when the category was created, it does not change. Its places, fields and actions are defined in the configuration of the instance.
+            workflow_path: Path of the workflow
             private: Internal users only
             private_help: External users neither see its issues nor create any.
             archive: Archive

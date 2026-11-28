@@ -193,7 +193,19 @@ final class SettingsTest extends WebTestCase
 
         $this->client->request('GET', $url);
         self::assertResponseIsSuccessful();
-        self::assertSelectorExists('[data-controller="workflow-diagram"]');
+        self::assertSelectorNotExists('[data-controller="workflow-diagram"]', 'the diagram is a dialog of the page');
+        self::assertSelectorExists(\sprintf('main a[href="%s/workflow"][data-turbo-frame="modal"]', $url), 'the workflow the category keeps is named, and opens');
+        self::assertSelectorExists('main ol[aria-label="Path of the workflow"] li', 'with the steps of its path');
+
+        $this->client->request('GET', $url.'/workflow', server: ['HTTP_TURBO_FRAME' => 'modal']);
+        self::assertResponseIsSuccessful();
+        self::assertSelectorExists('turbo-frame#modal [data-controller="workflow-diagram"]', 'drawn alone for the frame');
+        self::assertSelectorNotExists('main');
+        $this->client->request('GET', $url.'/workflow');
+        self::assertSelectorExists('main form[name="tracker"]', 'and over the page when the address is opened');
+        self::assertSelectorExists('turbo-frame#modal [data-controller="workflow-diagram"]');
+
+        $this->client->request('GET', $url);
 
         $this->client->submitForm('Save', ['tracker[name]' => 'Features']);
         self::assertResponseRedirects($url);

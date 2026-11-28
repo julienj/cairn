@@ -125,12 +125,9 @@ final class SettingsController extends AbstractController
             // where the dialog creating a tracker leads: the frame is answered its empty self
             return $this->renderWithDialog($request, 'project/settings/tracker.html.twig', ['project' => $project], static fn (): array => []);
         }
-        $data = new TrackerData();
-        $data->name = $tracker->getName();
-        $data->description = $tracker->getDescription();
-        $data->private = $tracker->isPrivate();
-        $form = $this->createForm(TrackerType::class, $data);
+        $form = $this->trackerForm($tracker);
         $form->handleRequest($request);
+        $data = $form->getData();
         if ($form->isSubmitted() && $form->isValid()) {
             $this->commands->dispatch(new UpdateTracker((int) $actor->getId(), (int) $tracker->getId(), (string) $data->name, (string) $data->description, $data->private));
             $this->addFlash('success', $this->translator->trans('project.settings.saved'));
@@ -138,16 +135,65 @@ final class SettingsController extends AbstractController
             return $this->redirectToRoute('app_project_settings_tracker', self::route($project) + ['tracker' => $tracker->getId()]);
         }
 
-        $definition = $this->config->definition();
+        return $this->render('project/settings/tracker.html.twig', $this->trackerPage($project, $tracker, $form, $issues, $rules), new Response(null, $form->isSubmitted() ? 422 : 200));
+    }
 
-        return $this->render('project/settings/tracker.html.twig', [
+    /**
+     * The workflow of a tracker, drawn in a dialog over its page: the page
+     * names it and the steps of its path, the diagram is for whoever asks.
+     */
+    #[Route('/trackers/{tracker}/workflow', name: 'app_project_settings_tracker_workflow', requirements: ['tracker' => '\d+'], methods: ['GET'])]
+    #[IsGranted('tracker.manage', subject: 'project')]
+    public function trackerWorkflow(#[CurrentProject] Project $project, #[MapEntity(id: 'tracker')] Tracker $tracker, Request $request, IssueRepository $issues, AutomationRuleRepository $rules): Response
+    {
+        if ($tracker->getProject()->getId() !== $project->getId()) {
+            throw new NotFoundHttpException();
+        }
+
+        return $this->renderWithDialog($request, 'project/settings/tracker.html.twig', [
             'project' => $project,
             'tracker' => $tracker,
-            'workflow' => $definition->workflow($tracker->getWorkflowId()),
+            'workflow' => $this->config->definition()->workflow($tracker->getWorkflowId()),
+            'diagram' => true,
+        ], fn (): array => $this->trackerPage($project, $tracker, $this->trackerForm($tracker), $issues, $rules));
+    }
+
+    /**
+     * The settings of a tracker, as they stand.
+     *
+     * @return FormInterface<TrackerData>
+     */
+    private function trackerForm(Tracker $tracker): FormInterface
+    {
+        $data = new TrackerData();
+        $data->name = $tracker->getName();
+        $data->description = $tracker->getDescription();
+        $data->private = $tracker->isPrivate();
+
+        return $this->createForm(TrackerType::class, $data);
+    }
+
+    /**
+     * What the page of a tracker reads.
+     *
+     * @param FormInterface<TrackerData> $form
+     *
+     * @return array<string, mixed>
+     */
+    private function trackerPage(Project $project, Tracker $tracker, FormInterface $form, IssueRepository $issues, AutomationRuleRepository $rules): array
+    {
+        $definition = $this->config->definition();
+        $workflow = $definition->workflow($tracker->getWorkflowId());
+
+        return [
+            'project' => $project,
+            'tracker' => $tracker,
+            'workflow' => $workflow,
+            'path' => array_map(static fn (string $place): string => $definition->place($place)->label, $workflow->path()),
             'form' => $form,
             'issueCount' => $issues->count(['tracker' => $tracker]),
             'ruleCount' => $rules->count(['tracker' => $tracker]),
-        ], new Response(null, $form->isSubmitted() ? 422 : 200));
+        ];
     }
 
     /**

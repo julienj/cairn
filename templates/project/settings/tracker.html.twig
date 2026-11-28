@@ -1,6 +1,6 @@
 {% extends 'project/settings/base.html.twig' %}
 
-{# The page of one tracker: the trackers in their order beside it, its settings, its workflow drawn, which it keeps, then what archives it or, when it holds no issue, deletes it. The dialog creating another loads in the `modal` frame of the layout. #}
+{# The page of one tracker: the trackers in their order beside it, the workflow it keeps for good, named first with the steps of its path, its settings, then what archives it or, when it holds no issue, deletes it. The diagram of the workflow is a dialog of the page (`/workflow`); the dialog creating another tracker loads in the same `modal` frame. #}
 {% block settings_title %}{{ 'nav.project.configuration.trackers'|trans }}{% endblock %}
 
 {% block settings_actions %}
@@ -11,6 +11,25 @@
     <div class="grid gap-4 lg:grid-cols-[20rem_1fr] items-start">
         <twig:Tracker:Order :project="project" :current="tracker.id" />
         <div class="space-y-4 min-w-0">
+            {% set trackerAction = settingsRoute|merge({ tracker: tracker.id }) %}
+            {# What the category is for good: its workflow, chosen once. Said first and plainly; its diagram opens over the page. #}
+            <section class="rounded-lg border border-line bg-surface p-4">
+                <div class="flex flex-wrap items-center gap-3">
+                    <span class="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-brand-soft text-brand"><twig:ux:icon name="lucide:workflow" class="h-5 w-5" /></span>
+                    <div class="min-w-0 flex-1 basis-48 leading-tight">
+                        <div class="text-xs text-muted">{{ 'project.settings.tracker.workflow'|trans }}</div>
+                        <h2 class="truncate text-base font-semibold text-strong">{{ workflow.label }}</h2>
+                    </div>
+                    <twig:Ui:Button icon="workflow" href="{{ path('app_project_settings_tracker_workflow', trackerAction) }}" data-turbo-frame="modal">{{ 'issue.show.workflow'|trans }}</twig:Ui:Button>
+                </div>
+                <ol class="mt-3 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-body" aria-label="{{ 'project.settings.tracker.workflow_path'|trans }}">
+                    {% for step in path %}
+                        {% if not loop.first %}<li aria-hidden="true" class="text-ghost"><twig:ux:icon name="lucide:chevron-right" class="h-3 w-3" /></li>{% endif %}
+                        <li class="rounded-md bg-subtle px-1.5 py-0.5 ring-1 ring-inset ring-line">{{ step }}</li>
+                    {% endfor %}
+                </ol>
+                <p class="mt-3 flex items-start gap-1.5 text-xs text-muted"><twig:ux:icon name="lucide:lock" class="mt-0.5 h-3 w-3 shrink-0" />{{ 'project.settings.tracker.workflow_fixed'|trans }}</p>
+            </section>
             {{ form_start(form, { attr: { class: 'rounded-lg border border-line bg-surface p-4 space-y-4' } }) }}
                 <h2 class="flex items-center gap-2 font-semibold text-strong">{{ tracker.name }}{% if tracker.archived %} <twig:Ui:Badge tone="amber" icon="archive">{{ 'project.settings.tracker.archived_badge'|trans }}</twig:Ui:Badge>{% endif %}</h2>
                 {{ form_errors(form) }}
@@ -19,14 +38,6 @@
                 {{ form_row(form.private) }}
                 <twig:Ui:Button type="submit" variant="primary">{{ 'project.settings.save'|trans }}</twig:Ui:Button>
             {{ form_end(form) }}
-            <section class="rounded-lg border border-line bg-surface p-4 space-y-3">
-                <div>
-                    <h2 class="font-semibold text-strong">{{ 'project.settings.tracker.workflow'|trans }} · {{ workflow.label }}</h2>
-                    <p class="text-xs text-muted">{{ 'project.settings.tracker.workflow_fixed'|trans }}</p>
-                </div>
-                <twig:Workflow:Diagram :workflow="workflow" />
-            </section>
-            {% set trackerAction = settingsRoute|merge({ tracker: tracker.id }) %}
             <twig:Ui:Callout :tone="tracker.archived ? 'amber' : 'gray'" class="flex flex-wrap items-center gap-3">
                 <div class="flex-1 basis-64">
                     <h2 class="font-semibold text-strong">{{ (tracker.archived ? 'project.settings.tracker.archived_title' : 'project.settings.tracker.archive_title')|trans }}</h2>
@@ -56,4 +67,22 @@
             </twig:Ui:Callout>
         </div>
     </div>
+{% endblock %}
+
+{# The diagram of the workflow, over the page when the address asks for it (`/workflow`). The block is rendered alone for the frame: it reads `tracker` and `workflow`, not what the page sets. #}
+{% block modal %}
+    {% if diagram|default(false) %}
+        <turbo-frame id="modal" data-controller="modal-frame" data-action="turbo:submit-end->modal-frame#submitted">
+            <twig:Ui:Dialog :title="'issue.workflow.title'|trans({ '%workflow%': workflow.label })" :closeHref="path('app_project_settings_tracker', { workspaceKey: project.workspace.key, projectKey: project.key, tracker: tracker.id })" size="xl">
+                <twig:block name="description">
+                    <p class="truncate">{{ tracker.name }}</p>
+                </twig:block>
+                <twig:block name="content">
+                    <twig:Workflow:Diagram :workflow="workflow" />
+                </twig:block>
+            </twig:Ui:Dialog>
+        </turbo-frame>
+    {% else %}
+        {{ parent() }}
+    {% endif %}
 {% endblock %}

@@ -1264,6 +1264,7 @@ project:
             workflow: Workflow
             workflow_help: Il ne change plus une fois la catégorie créée.
             workflow_fixed: "Choisi à la création de la catégorie, il ne change plus. Ses étapes, ses champs et ses actions sont définis dans la configuration de l'instance."
+            workflow_path: Parcours du workflow
             private: Réservée aux internes
             private_help: Les externes ne voient pas ses demandes et n'en créent pas.
             archive: Archiver
