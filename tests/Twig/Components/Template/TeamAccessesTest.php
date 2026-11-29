@@ -71,11 +71,14 @@ final class TeamAccessesTest extends KernelTestCase
         $component->call('chooseTeam', ['team' => $this->hosting->getId()])->set('newRole', 'developer')->call('grant');
         self::assertNotNull($component->getDispatchedBrowserEvent($component->render(), 'toast:show'));
         self::assertSame(['Hosting' => 'developer'], $this->roles());
-        self::assertStringNotContainsString('data-live-team-param="'.$this->hosting->getId().'"', (string) $component->render(), 'a team is named once');
+        $render = (string) $component->render();
+        self::assertDoesNotMatchRegularExpression(\sprintf('/chooseTeam"[^>]*data-live-team-param="%d"/', $this->hosting->getId()), $render, 'a team is named once');
+        self::assertStringContainsString(\sprintf('data-team="%d"', $this->hosting->getId()), explode('data-role="developer"', $render)[1], 'under the role it gets, as on the page of a project');
 
-        $access = self::getContainer()->get(TemplateTeamAccessRepository::class)->findByTemplate($this->template)[0];
-        $component->set('roles.'.$access->getId(), 'project_manager')->call('changeRole', ['access' => $access->getId()]);
+        $render = (string) $component->call('setTeamRole', ['team' => $this->hosting->getId(), 'role' => 'project_manager'])->render();
         self::assertSame(['Hosting' => 'project_manager'], $this->roles());
+        self::assertStringContainsString(\sprintf('data-team="%d"', $this->hosting->getId()), explode('data-role="project_manager"', $render)[1], 'which moves it under its new role');
+        $access = self::getContainer()->get(TemplateTeamAccessRepository::class)->findByTemplate($this->template)[0];
 
         $component->call('confirmRevoke', ['access' => $access->getId()]);
         self::assertStringContainsString('Revoke this access?', (string) $component->render());

@@ -61,16 +61,18 @@ final class ListVisibleProjectsTest extends KernelTestCase
         $project = ProjectFactory::createOne();
         $tracker = TrackerFactory::createOne(['project' => $project]);
         $author = UserFactory::new()->internal()->create();
+        self::mockTime('2026-10-01 10:00');
         $builder->issue($tracker, $author, 'Fresh');
         $builder->issue($tracker, $author, 'To test', place: 'to_test');
         $builder->issue($tracker, $author, 'Blocking', criticality: Criticality::Blocking);
         $builder->issue($tracker, $author, 'Finished', place: 'done', criticality: Criticality::Blocking);
+        self::mockTime('2026-10-02 10:00');
         $builder->issue($tracker, $author, 'Private', place: 'to_test', private: true);
         $client = UserFactory::createOne();
         MembershipFactory::createOne(['user' => $client, 'project' => $project, 'role' => 'client']);
 
-        self::assertEquals([new ProjectSummary($project, open: 4, waiting: 2, blocking: 1)], self::queryBus()->ask(new ListVisibleProjects($author)));
-        self::assertEquals([new ProjectSummary($project, open: 3, waiting: 1, blocking: 1)], self::queryBus()->ask(new ListVisibleProjects($client)), 'private issues are not counted');
+        self::assertEquals([new ProjectSummary($project, open: 4, waiting: 2, blocking: 1, lastActivityAt: new \DateTimeImmutable('2026-10-02 10:00'))], self::queryBus()->ask(new ListVisibleProjects($author)));
+        self::assertEquals([new ProjectSummary($project, open: 3, waiting: 1, blocking: 1, lastActivityAt: new \DateTimeImmutable('2026-10-01 10:00'))], self::queryBus()->ask(new ListVisibleProjects($client)), 'private issues are not counted, nor when they moved');
     }
 
     public function testRecentKeepsTheActiveProjectsThatMovedLast(): void
@@ -98,6 +100,7 @@ final class ListVisibleProjectsTest extends KernelTestCase
 
         $names = static fn (array $summaries): array => array_map(static fn (ProjectSummary $summary): string => $summary->project->getName(), $summaries);
         self::assertSame(['C busy', 'B old', 'A quiet'], $names(self::queryBus()->ask(new ListVisibleProjects($viewer, recent: 8))));
+        self::assertNull(self::queryBus()->ask(new ListVisibleProjects($viewer, recent: 8))[2]->lastActivityAt, 'a project without an issue never moved');
         self::assertSame(['C busy', 'B old'], $names(self::queryBus()->ask(new ListVisibleProjects($viewer, recent: 2))));
         self::assertContains('D archived', $names(self::queryBus()->ask(new ListVisibleProjects($viewer))), 'the full list keeps the archived ones');
         self::assertSame(['B old'], $names(self::queryBus()->ask(new ListVisibleProjects($viewer, q: 'old'))));

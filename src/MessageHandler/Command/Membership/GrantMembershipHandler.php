@@ -12,6 +12,7 @@ use App\Entity\User;
 use App\Message\Command\Membership\GrantMembership;
 use App\MessageHandler\Command\ProjectActor;
 use App\Repository\MembershipRepository;
+use App\Repository\ProjectReferentRepository;
 use App\Repository\ProjectRepository;
 use App\Repository\UserRepository;
 use App\Repository\WorkspaceRepository;
@@ -34,6 +35,7 @@ final class GrantMembershipHandler
         private readonly WorkspaceRepository $workspaces,
         private readonly ProjectRepository $projects,
         private readonly MembershipRepository $memberships,
+        private readonly ProjectReferentRepository $projectReferents,
         private readonly ConfigRegistry $config,
         private readonly EntityManagerInterface $entityManager,
         private readonly ProjectActor $actor,
@@ -66,6 +68,10 @@ final class GrantMembershipHandler
             $membership = $this->memberships->findOneBy(['user' => $user, 'workspace' => $workspace]) ?? Membership::onWorkspace($user, $workspace, $granted);
         }
 
+        if (null !== $membership->getId() && $membership->getRole() !== $granted->getId()) {
+            // a referent is the referent of a role: the projects that named this membership named it for the former one
+            $this->projectReferents->forget($membership);
+        }
         $membership->changeRole($granted);
         $this->entityManager->persist($membership);
     }

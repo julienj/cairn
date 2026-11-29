@@ -38,6 +38,7 @@ issue:
         views: Vues de la catégorie
         more: 'Afficher plus (%count%)'
         fold: Replier
+        empty: Aucune demande
         unfold: 'Déplier %place%'
         not_allowed: Cette demande ne peut pas aller à cette étape.
         choose: Quelle action ?
@@ -96,6 +97,12 @@ issue:
         change_property: 'Modifier « %property% »'
         workflow: Voir le workflow
         search_member: Rechercher un membre…
+        edit_fields: Modifier les champs
+        copy_url: Copier l'adresse
+        url_copied: Copié
+        search_tag: Rechercher une étiquette…
+        no_tag_match: Aucune étiquette ne correspond.
+        manage_tags: Gérer les étiquettes
         team: Équipe
         no_member: Aucun membre ne correspond.
         system: Cairn
@@ -141,9 +148,11 @@ issue:
     code:
         title: Code
         commits_count: '{1} 1 commit|]1,Inf[ %count% commits'
-        by: 'par %author%'
+        branch: Branche
+        repository: Dépôt
+        author: Auteur
+        open: 'Ouvrir dans %forge%'
         heading:
-            commits: '{1} 1 commit sur %branch%|]1,Inf[ %count% commits sur %branch%'
             merge_request: 'Merge request !%number%'
         state:
             opened: Ouverte
@@ -160,11 +169,13 @@ issue:
         delete_confirm: Supprimer ce commentaire ? Son texte restera dans l'historique.
         delete_yes: Supprimer
         deleted: Commentaire supprimé.
-        edit_hint: ⌘ Entrée pour enregistrer · Échap pour annuler
+        edit_hint: Entrée pour enregistrer · Échap pour annuler
         updated: Commentaire modifié.
         submit: Commenter
         submit_private: Commenter en privé
         private: Privé
+        private_help: Invisible pour les externes
+        send_hint: Entrée pour envoyer
         private_badge: Privé · invisible pour les externes
         empty: Le commentaire est vide.
         added: Commentaire ajouté.
@@ -172,9 +183,8 @@ issue:
         edit_title: Modifier le titre
         edit_description: Modifier la description
         title_hint: Entrée pour enregistrer · Échap pour annuler
-        description_hint: ⌘ Entrée pour enregistrer · Échap pour annuler
+        description_hint: Entrée pour enregistrer · Échap pour annuler
         title_invalid: Le titre est obligatoire et ne dépasse pas 200 caractères.
-        edit: Modifier
         save: Enregistrer
         cancel: Annuler
     action:
@@ -182,6 +192,8 @@ issue:
         refused: L'action n'a pas pu être appliquée.
     transition:
         comment_required: Cette action demande un commentaire.
+        confirm_hint: Entrée pour confirmer
+        leads_to: La demande passera à cette étape
         applied: '%key% : « %transition% » appliquée.'
     respond:
         question: Que souhaitez-vous faire ?
@@ -201,10 +213,9 @@ issue:
         choose_hint: Chaque catégorie a son propre circuit de traitement.
         internal: Interne
         describe: Décrivez la demande
-        qualification: Qualification
-        qualification_hint: 'Facultatif : tout peut se faire après la création.'
         submit: Créer la demande
         submit_continue: Créer et continuer
+        submit_hint: Entrée pour créer
         cancel: Annuler
         created: '%key% créée.'
         refused: La demande n'a pas pu être créée.
@@ -304,7 +315,6 @@ filter:
     clear: Tout effacer
 
 nav:
-    account: Mon compte
     home: Accueil
     my_issues: Mes demandes
     projects: Projets
@@ -397,6 +407,8 @@ auth:
 home:
     greeting: 'Bonjour %name%'
     assigned_count: '{0}Aucune demande ouverte ne vous est assignée|{1}1 demande ouverte vous est assignée|]1,Inf[ %count% demandes ouvertes vous sont assignées'
+    blocking_count: '{1}, dont 1 bloquante|]1,Inf[, dont %count% bloquantes'
+    mine: Mes demandes
     projects:
         title: Mes projets
         hint: les plus actifs d'abord
@@ -407,7 +419,7 @@ home:
     signals:
         title: À regarder en premier
         blocking: Bloquante, assignée à vous
-        waiting: Votre demande est en attente
+        waiting: En attente, assignée à vous
 
 my_issues:
     heading: Mes demandes
@@ -419,7 +431,12 @@ my_issues:
 
 projects:
     title: Projets
-    search: Nom ou code du projet, nom de l'espace…
+    search: Projet, code ou espace
+    intro: Les projets que vous pouvez ouvrir, espace par espace.
+    active: Actifs
+    archived: Archivés
+    none_active: Aucun projet actif
+    none_archived: Aucun projet archivé
     count: '{1}1 projet|]1,Inf[ %count% projets'
     no_match: Aucun projet ne correspond.
 
@@ -454,6 +471,9 @@ attachment:
     choose: Glissez des fichiers ici ou parcourez
     limit: Captures, exports, logs · 10 Mo max par fichier
     refused: Ce fichier n'a pas pu être envoyé.
+    add_help: Ou déposez un fichier sur la description
+    drop: Déposer pour joindre à la demande
+    lightbox_hint: Échap pour fermer
     unit:
         b: '%size% o'
         kb: '%size% Ko'
@@ -611,13 +631,8 @@ admin:
             access: Accès
             settings: Paramètres
         access:
-            title: Équipes
             intro: Chaque membre de l'équipe tient le rôle accordé ici. L'accès à un espace vaut pour tous ses projets ; un accès direct à un projet ne peut que l'élargir.
-            help_workspace: chaque membre d'une équipe tient son rôle sur tous les projets de l'espace
-            help_project: chaque membre d'une équipe tient son rôle sur ce projet
             empty_team: Cette équipe n'a pas encore d'accès.
-            empty_workspace: Aucune équipe n'a encore accès à cet espace.
-            empty_project: Aucune équipe ne tient de rôle directement sur ce projet.
             choose_team: Choisir une équipe…
             search_team: Rechercher une équipe…
             incomplete: Choisissez l'équipe ou l'endroit où accorder l'accès, et le rôle.
@@ -651,30 +666,19 @@ admin:
         revoke: Retirer l'accès
         revoke_confirm: Retirer cet accès ?
         revoked: Accès retiré.
+        no_one_matches: "Aucun compte ni aucune équipe ne correspond."
+        own_role: 'son accès : « %role% »'
         referent_designated: Référent désigné.
         referent_withdrawn: Ce rôle n'a plus de référent ici.
         referents:
-            title: Référents
-            help_project: "la personne par qui chaque rôle répond sur ce projet ; celle désignée ici remplace celle de l'espace"
-            help_workspace: "la personne par qui chaque rôle répond sur les projets de l'espace, sauf ceux qui désignent la leur"
-            nobody: Personne
-            from_project: Désigné sur ce projet
-            from_workspace: Hérité de l'espace
-            none: "Aucun référent : ce que les automatisations lui adressent est sauté."
-            none_workspace_only: "Aucun référent. Ce rôle n'est détenu que sur l'espace : son référent s'y désigne."
-            workspace: "Répond sur les projets de l'espace qui ne désignent pas le leur."
-            replaces: "Remplace %name%, référent de l'espace, sur ce projet seulement."
-            inherited: "Référent de l'espace : vaut ici tant que le projet ne désigne pas le sien."
-            inherited_only: "Référent de l'espace. Personne ne détient ce rôle directement sur le projet pour le remplacer."
-            inherited_idle: "%name%, référent de l'espace, ne répond pas ici (compte désactivé, ou autre rôle sur ce projet)."
-            own_idle: "%name% est désigné ici mais ne répond pas (compte désactivé, ou autre rôle depuis)."
-            own_idle_fallback: "%name% est désigné ici mais ne répond pas (compte désactivé, ou autre rôle depuis) : le référent de l'espace reprend."
-            designate: Désigner
-            change: Changer
-            choose: 'Choisir le référent « %role% »'
-            use_workspace: "Celui de l'espace : %name%"
-            use_nobody: Aucun référent propre au projet
-            designate_in_workspace: "Désigner dans l'espace →"
+            none: "Aucun référent"
+            idle: "%name% est désigné mais ne répond pas (compte désactivé, ou autre rôle depuis)."
+            choose: "Choisir le référent « %role% »"
+            withdraw: "Aucun référent"
+            badge: "Référent"
+            designate_row: "Désigner comme référent"
+            withdraw_row: "Ne plus être référent"
+            nobody_to_name: "Personne ne tient ce rôle par un accès à son nom."
         search_user: Rechercher une personne…
         search_target: Rechercher un espace ou un projet…
         no_match: Rien ne correspond.
@@ -1170,6 +1174,7 @@ admin:
         unknown_role: 'Le rôle « %role% » n''existe pas dans la configuration.'
         internal_only_role: '%name% est externe : le rôle « %role% » est réservé aux internes.'
         not_wider: 'Le rôle « %role% » n''élargit pas le rôle « %inherited% » hérité de l''espace.'
+        cannot_answer: '%name% ne peut pas être référent « %role% » ici : ce n''est pas son rôle sur ce projet, ou son compte est désactivé.'
         email_taken: 'Un compte utilise déjà l''adresse %email%.'
         last_admin: Il doit rester au moins un administrateur actif.
         has_history: '%name% a écrit ou porte des demandes, des commentaires ou des fichiers : désactivez plutôt le compte.'
@@ -1219,7 +1224,7 @@ project:
         waiting: En attente
         blocking: Bloquantes ouvertes
         archived: Archivé
-        read_only: Archivé · lecture seule
+        moved: Dernier mouvement
     read_only:
         archived: 'Ce projet est archivé : il est en lecture seule, plus rien n''y peut être modifié.'
         workspace_archived: 'L''espace %workspace% est archivé : ce projet est en lecture seule, plus rien n''y peut être modifié.'
@@ -1234,6 +1239,8 @@ project:
         budget_unit_help: "Avec une unité, le projet a des budgets. L'unité n'est qu'un affichage : elle peut être changée à tout moment."
         budget_unit_none: Aucun budget
         key_fixed: "Le code %key% fait partie des identifiants des demandes : il ne change pas. L'archivage du projet se fait dans l'administration."
+        general_intro: "Le nom et la description du projet, et l'unité dans laquelle ses budgets se comptent."
+        trackers_intro: "Les types de demandes que l'on peut créer dans ce projet. Chacune suit son propre workflow."
         tracker:
             new_title: Nouvelle catégorie
             create: Créer la catégorie
@@ -1251,6 +1258,7 @@ project:
             workflow: Workflow
             workflow_help: Il ne change plus une fois la catégorie créée.
             workflow_fixed: "Choisi à la création de la catégorie, il ne change plus. Ses étapes, ses champs et ses actions sont définis dans la configuration de l'instance."
+            workflow_path: Parcours du workflow
             private: Réservée aux internes
             private_help: Les externes ne voient pas ses demandes et n'en créent pas.
             archive: Archiver
@@ -1270,7 +1278,7 @@ project:
                 unarchive: 'Catégorie « %name% » désarchivée.'
                 delete: 'Catégorie « %name% » supprimée.'
         repository:
-            intro: "Les commits et les merge requests des dépôts liés qui citent une demande du projet (%prefix%-12) apparaissent sur sa fiche, pour les utilisateurs internes seulement."
+            intro: "Reliez vos dépôts de code : les commits et merge requests qui citent une demande (%prefix%-12) s'affichent sur sa page, pour les internes uniquement."
             new: Lier un dépôt
             forge: Forge
             path: Chemin du dépôt
@@ -1313,37 +1321,39 @@ project:
             tracker_has_issues: 'La catégorie « %name% » contient encore des demandes (%count%) : elle peut être archivée, pas supprimée.'
     access:
         title: Accès
-        add: Ajouter une personne
-        add_title: 'Ajouter une personne à %project%'
-        grant_submit: Donner l'accès
+        add: "Inviter une personne"
+        invite_title: "Inviter une personne sur %project%"
+        invite_help: "Pour quelqu'un qui n'a pas encore de compte dans Cairn. Une personne ou une équipe qui existe s'ajoute sous la liste."
+        invite_placeholder: nom@societe.fr
+        known_account: "Un compte utilise déjà cette adresse : ajoutez-le depuis le champ sous la liste."
+        invite_incomplete: "Donnez une adresse e-mail valide et un rôle."
         invite_hint: Une invitation sera envoyée par e-mail.
-        intro: "Les rôles détenus sur l'espace %workspace% valent pour tous ses projets. Un rôle accordé ici ne vaut que pour ce projet et ne peut qu'élargir le rôle hérité."
-        inherited: "Hérités de l'espace %workspace%"
-        teams_inherited: "Équipes de l'espace %workspace%"
-        edit_in_workspace: "Modifier dans l'espace →"
-        no_inherited: "Personne n'a de rôle sur l'espace."
-        direct: Accès du projet
-        direct_help: ajoutés ou élargis ici, valables sur ce projet seulement
-        empty: "Personne n'a de rôle directement sur ce projet."
+        intro: "Qui participe à ce projet, et avec quel rôle. Les rôles de l'espace %workspace% s'appliquent déjà ici ; un rôle donné sur le projet ne peut que les élargir."
         inherits: "hérite « %role% » de l'espace"
-        search: Nom ou adresse e-mail
-        search_help: "Choisissez un compte existant pour lui donner un rôle ; saisissez l'adresse d'une nouvelle personne pour créer son compte et l'inviter par e-mail."
-        search_placeholder: Claire Martin, Maison Dupont, nom@societe.fr…
+        search: "Personne ou équipe à ajouter"
+        search_placeholder: "Ajouter une personne ou une équipe : nom, société, e-mail…"
         state:
             member: A déjà un rôle ici
-            ceiling: Hérite du rôle le plus large
+            ceiling: "Aucun rôle plus large à lui donner"
             deactivated: Compte désactivé
-            new: Nouveau compte
         more_accounts: 'Un autre compte correspond : précisez la recherche.|%count% autres comptes correspondent : précisez la recherche.'
-        no_match: "Aucun compte ne correspond. Saisissez une adresse e-mail pour inviter quelqu'un."
-        invite_address: 'Inviter %email%'
+        no_match: "Aucun compte ni aucune équipe ne correspond. Pour quelqu'un qui n'a pas de compte, utilisez « Inviter une personne »."
         choose_another: Choisir une autre personne
-        new_account: "Aucun compte n'utilise %email% : un compte externe sera créé et invité par e-mail."
         invalid_account: Donnez un prénom et un nom à la personne.
         invite: Créer et inviter
         invited: Compte créé, invitation envoyée.
         resend: Renvoyer l'invitation
         resent: Invitation envoyée.
+        empty: "Personne n'a encore de rôle sur ce projet."
+        widen_menu: "Élargir sur ce projet"
+        role_menu: "Rôle sur ce projet"
+        row_actions: 'Actions sur %name%'
+        by_teams: "par l'équipe %teams%"
+        idle_direct: "« %role% » donné ici, sans effet"
+        source:
+            project: "Projet"
+            workspace: "Espace"
+            team: "Équipe"
 
 workflow:
     diagram:
@@ -1355,7 +1365,7 @@ workflow:
         comment: '💬 : commentaire obligatoire'
 
 tag:
-    intro: Les étiquettes classent les demandes du projet par ce qu'elles concernent, une partie du produit par exemple. Une demande en porte plusieurs, et chaque liste se filtre par elles.
+    intro: "Des mots-clés pour classer les demandes par sujet, puis filtrer les listes. Une demande peut en porter plusieurs."
     new: Nouvelle étiquette
     create: Créer l'étiquette
     save: Enregistrer
@@ -1401,7 +1411,7 @@ widget:
     open_project: Ouvrir le projet dans Cairn
     title: Signaler un problème
     close: Fermer le panneau
-    intro: Le widget permet aux personnes du projet de signaler un problème depuis le site en recette, sans le quitter. Il ne s'affiche que sur les sites déclarés ici, pour tout le monde ou pour qui le demande ; chacun se connecte avec son propre compte Cairn.
+    intro: "Un bouton sur le site en recette pour signaler un problème sans le quitter. Il ne s'affiche que sur les sites déclarés ici, et chacun s'y connecte avec son compte Cairn."
     alone: Cette page est affichée par le widget, sur un site du projet.
     site:
         new: Nouveau site
@@ -1580,16 +1590,23 @@ connected_site:
 
 release:
     title: Versions
-    intro: Une version regroupe les demandes d'une même livraison. Le rattachement se fait depuis la fiche demande, propriété Version, ou pour plusieurs depuis la sélection.
+    intro: "Une version regroupe les demandes d'une même livraison ; on y rattache une demande depuis sa fiche, ou plusieurs depuis la sélection."
     new: Nouvelle version
     create: Créer la version
     created: 'Version %name% créée.'
     edit: Modifier
     save: Enregistrer
     saved: Version enregistrée.
-    planned_on: 'prévue le %date%'
-    delivered_on: 'le %date%'
-    finished: '{0}aucune terminée|{1}1 terminée|]1,Inf[ %count% terminées'
+    planned: Date de livraison prévue
+    late: Date de livraison dépassée
+    done: 'Terminées :'
+    out_of: sur
+    left: 'Reste :'
+    see_step: Voir ces demandes
+    to_finish: '{0}Tout est terminé|[1,Inf[ %count% à terminer avant la livraison'
+    urgent:
+        blocking: '{1}1 bloquante|]1,Inf[ %count% bloquantes'
+        high: '{1}1 haute|]1,Inf[ %count% hautes'
     see_issues: Voir les demandes
     past: Livrées et abandonnées
     empty: Aucune version en préparation
@@ -1865,10 +1882,15 @@ budget:
     delete_help: Un budget clos se supprime avec toutes ses lignes, définitivement.
     delete_confirm: Supprimer définitivement ce budget et toutes ses lignes ?
     deleted: 'Budget %name% supprimé.'
-    volume: Volume
     consumed: Consommé
     remaining: Reste
     pending: À valider
+    out_of: sur
+    remaining_after: Reste si tout est validé
+    used_up: Épuisé
+    overspent: 'Dépassé de %quantity%'
+    see_lines: 'Voir les %count% lignes'
+    all_lines: Toutes
     bar: '%consumed% consommés sur %volume%'
     lines: '{0}aucune ligne|{1}1 ligne|]1,Inf[ %count% lignes'
     total:
@@ -1877,6 +1899,7 @@ budget:
         consumed_caption: lignes validées
         remaining: Restant
         remaining_caption: sur les budgets ouverts
+        remaining_after_caption: '%quantity% si tout est validé'
         pending_caption: en attente de validation
     statement_intro: Toutes les lignes de ce budget. Seules les lignes validées sont consommées.
     statement_intro_closed: "Ce budget est clos : il garde ses lignes et n'en prend plus."
@@ -1974,7 +1997,7 @@ field_type:
 automation:
     signature: automatisation
     title: Automatisations
-    intro: 'Des règles qui agissent seules sur les demandes de ce projet : quand il se passe quelque chose, ou quand il ne se passe plus rien.'
+    intro: "Des règles qui s'occupent du répétitif à votre place : assigner une demande, relancer un client, clore ce qui n'avance plus."
     new: Nouvelle règle
     new_title: Nouvelle règle
     edit_title: Modifier la règle

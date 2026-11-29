@@ -45,7 +45,7 @@ final class ListVisibleProjectsHandler
             ->addSelect('SUM(CASE WHEN step.status != :closed THEN 1 ELSE 0 END) AS open')
             ->addSelect('SUM(CASE WHEN step.status = :waiting THEN 1 ELSE 0 END) AS waiting')
             ->addSelect('SUM(CASE WHEN step.status != :closed AND i.criticality = :blocking THEN 1 ELSE 0 END) AS blocking')
-            ->addSelect('MAX(i.updatedAt) AS HIDDEN lastActivity')
+            ->addSelect('MAX(i.updatedAt) AS lastActivity')
             ->from(Issue::class, 'i')
             ->join('i.tracker', 't')
             ->join('i.project', 'p')
@@ -59,10 +59,17 @@ final class ListVisibleProjectsHandler
             ->setParameter('blocking', Criticality::Blocking);
         $this->visibility->restrictIssues($counts, $query->viewer);
 
+        /** @var list<array{project: int|string, open: int|string, waiting: int|string, blocking: int|string, lastActivity: string|\DateTimeImmutable}> $rows */
+        $rows = $counts->getQuery()->getArrayResult();
+        $connection = $this->entityManager->getConnection();
+        $updatedAtType = (string) $this->entityManager->getClassMetadata(Issue::class)->getTypeOfField('updatedAt');
         $summaries = [];
-        foreach ($counts->getQuery()->getArrayResult() as $row) {
+        foreach ($rows as $row) {
             $id = (int) $row['project'];
-            $summaries[$id] = new ProjectSummary($projects[$id], (int) $row['open'], (int) $row['waiting'], (int) $row['blocking']);
+            // an aggregate comes back as the database wrote it: read as the column of the issue is
+            $lastActivity = $row['lastActivity'] instanceof \DateTimeImmutable ? $row['lastActivity'] : $connection->convertToPHPValue($row['lastActivity'], $updatedAtType);
+            \assert($lastActivity instanceof \DateTimeImmutable);
+            $summaries[$id] = new ProjectSummary($projects[$id], (int) $row['open'], (int) $row['waiting'], (int) $row['blocking'], $lastActivity);
         }
 
         if (null !== $query->recent) {

@@ -97,8 +97,9 @@ final class ApiTokenTest extends WebTestCase
         self::assertSelectorExists('a[href="/account/mcp"]');
         self::assertStringContainsString('claude mcp add --scope user --transport http cairn http://localhost/mcp --header "Authorization: Bearer', $crawler->filter('[data-test="mcp-command"]')->text());
         self::assertCount(1, $crawler->filter('[data-controller="clipboard"] button[data-action="clipboard#copy"]'));
-        self::assertSame('Copy command to clipboard', trim($crawler->filter('[role="tooltip"] [data-clipboard-target="idle"]')->text()));
-        self::assertSame('Copied!', trim($crawler->filter('[role="tooltip"] [data-clipboard-target="done"][hidden]')->text()));
+        self::assertSame('Copy command to clipboard', $crawler->filter('button[data-clipboard-said-param]')->attr('title'), 'what the tooltip of the page says');
+        self::assertSame('Copied!', $crawler->filter('button[data-clipboard-said-param]')->attr('data-clipboard-said-param'));
+        self::assertSame('Copied!', trim($crawler->filter('button [aria-live] [data-clipboard-target="done"][hidden]')->text()));
 
         $this->client->loginUser($this->scene->user('claire.martin@maison-dupont.test'));
         $this->client->request('GET', '/account');

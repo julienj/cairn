@@ -1,0 +1,4 @@
+# Composite: rendered by tooltip.html.twig next to this file. The bubble of the page, beside something whose title it shows.
+variants:
+    title: { args: { title: Collapse the sidebar, kbd: '' } }
+    with_shortcut: { args: { title: Collapse the sidebar, kbd: '⌘ B' } }

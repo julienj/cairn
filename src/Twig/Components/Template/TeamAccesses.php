@@ -89,6 +89,29 @@ final class TeamAccesses
     }
 
     /**
+     * The page, laid out by role as the accesses of a project are
+     * (Ui:RowGroup): one section per role the template gives, in the
+     * order of the configuration, with the teams that get it.
+     *
+     * @return list<array{role: string, label: string, rows: list<array{access: TemplateTeamAccess, roles: array<string, string>}>}>
+     */
+    public function getSections(): array
+    {
+        $rows = [];
+        foreach ($this->getAccesses() as $access) {
+            $rows[$access->getRole()][] = ['access' => $access, 'roles' => $this->rolesFor($access->getTeam())];
+        }
+        $sections = [];
+        foreach ($this->config->definition()->roles as $role) {
+            if (isset($rows[$role->id])) {
+                $sections[] = ['role' => $role->id, 'label' => $role->label, 'rows' => $rows[$role->id]];
+            }
+        }
+
+        return $sections;
+    }
+
+    /**
      * The teams the template names no role for yet.
      *
      * @return list<Team>
@@ -113,14 +136,7 @@ final class TeamAccesses
      */
     public function rolesFor(?Team $team): array
     {
-        $roles = [];
-        foreach ($this->config->definition()->roles as $role) {
-            if (!$role->internalOnly || false !== $team?->isInternal()) {
-                $roles[$role->id] = $role->label;
-            }
-        }
-
-        return $roles;
+        return $this->config->definition()->rolesFor($team?->isInternal() ?? true);
     }
 
     /**
@@ -153,21 +169,16 @@ final class TeamAccesses
         $this->done('admin.access.granted');
     }
 
+    /**
+     * Gives a team another role, from the menu of its row.
+     */
     #[LiveAction]
-    public function changeRole(CommandBus $commands, #[LiveArg] int $access): void
+    public function setTeamRole(CommandBus $commands, #[LiveArg] int $team, #[LiveArg] string $role): void
     {
         $this->error = null;
-        $current = $this->accesses->find($access);
-        if (null === $current || $current->getTemplate() !== $this->template) {
-            return;
+        if ($this->tryCommand($commands, new GrantTemplateTeamAccess((int) $this->template->getId(), $team, $role))) {
+            $this->done('admin.access.changed');
         }
-        if (!$this->tryCommand($commands, new GrantTemplateTeamAccess((int) $this->template->getId(), (int) $current->getTeam()->getId(), $this->roles[$access] ?? ''))) {
-            $this->align();
-
-            return;
-        }
-
-        $this->done('admin.access.changed');
     }
 
     #[LiveAction]
@@ -183,14 +194,10 @@ final class TeamAccesses
     }
 
     /**
-     * Aligns the role of each row with the database, read again.
+     * Reads the rows again.
      */
     private function align(): void
     {
         $this->loadedAccesses = null;
-        $this->roles = [];
-        foreach ($this->getAccesses() as $access) {
-            $this->roles[(int) $access->getId()] = $access->getRole();
-        }
     }
 }

@@ -11,6 +11,7 @@ use App\Entity\User;
 use App\Entity\Workspace;
 use App\Message\Command\Config\DeleteRole;
 use App\Message\Command\Config\UpdateRole;
+use App\Message\Command\Membership\SetReferent;
 use App\Message\Command\Team\AddTeamMember;
 use App\Message\Command\Team\CreateTeam;
 use App\Message\Command\Team\DeleteTeam;
@@ -195,8 +196,9 @@ final class TeamAccessHandlersTest extends KernelTestCase
     public function testAReferentGivenABroaderRoleByATeamNoLongerAnswersForTheirs(): void
     {
         $referents = self::getContainer()->get(Referents::class);
-        self::getContainer()->get(MembershipRepository::class)->findByUser($this->issues->developer)[0]->designateReferent();
-        $this->entityManager->flush();
+        $access = self::getContainer()->get(MembershipRepository::class)->findByUser($this->issues->developer)[0];
+        $this->commands->dispatch(new SetReferent((int) $this->fixtures->shop->getId(), (int) $access->getId()));
+        $this->commands->dispatch(new SetReferent((int) $this->fixtures->intranet->getId(), (int) $access->getId()));
         self::assertSame($this->issues->developer, $referents->of($this->fixtures->shop, 'developer'));
 
         $this->grant($this->team('Leads', true, $this->issues->developer), $this->fixtures->shop, 'project_manager');

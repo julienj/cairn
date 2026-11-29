@@ -1,0 +1,15 @@
+{# An issue to look at first, on the home page: a mark that says why (`signal`: blocking, or waiting), its title, then its key, its project and the `reason` in words, its step and when it moved last. The whole line opens the issue: the link of its title is stretched over it. #}
+{% set issueHref = path('app_issue_show', { workspaceKey: issue.project.workspace.key, projectKey: issue.project.key, number: issue.number }) %}
+{% set signalBlocking = signal == 'blocking' %}
+<li class="group relative flex items-center gap-3 px-4 py-2.5 hover:bg-subtle">
+    <span class="grid h-7 w-7 shrink-0 place-items-center rounded-[7px] ring-1 ring-inset {{ signalBlocking ? 'bg-red-soft text-red ring-red-line' : 'bg-violet-soft text-violet ring-violet-line' }}">
+        {{ ux_icon(signalBlocking ? 'lucide:chevrons-up' : 'lucide:hourglass', { class: signalBlocking ? 'h-3.5 w-3.5 [&_*]:stroke-3' : 'h-3.5 w-3.5' }) }}
+    </span>
+    <span class="min-w-0 flex-1">
+        <a href="{{ issueHref }}" title="{{ issue.title }}" class="block truncate font-medium text-strong group-hover:text-brand after:absolute after:inset-0 focus:outline-none focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-focus">{{ issue.title }}</a>
+        <span class="block truncate text-xs text-muted"><span class="font-mono">{{ issue.key }}</span> · {{ issue.project.name }} · <span class="{{ signalBlocking ? 'text-red' : 'text-violet' }}">{{ reason }}</span></span>
+    </span>
+    <span class="hidden sm:block w-32 shrink-0 truncate text-[13px]"><twig:Ui:Status:Step :status="issue_status(issue)" :label="issue_place(issue)" /></span>
+    <time datetime="{{ issue.updatedAt|date('c') }}" class="hidden md:block w-32 shrink-0 whitespace-nowrap text-right text-xs text-faint">{{ issue.updatedAt|format_date('medium') }} <span class="text-muted">{{ issue.updatedAt|format_time('short') }}</span></time>
+    <twig:ux:icon name="lucide:chevron-right" class="h-3.5 w-3.5 shrink-0 -translate-x-1 text-muted opacity-0 transition group-hover:translate-x-0 group-hover:opacity-100" />
+</li>

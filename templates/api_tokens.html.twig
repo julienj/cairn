@@ -6,7 +6,7 @@
 
 {% block page_actions %}<twig:Ui:Button icon="book-open" href="{{ path('api_doc') }}" data-turbo="false">{{ 'api_token.documentation'|trans }}</twig:Ui:Button>{% endblock %}
 
-{% block page_width %}max-w-5xl{% endblock %}
+{% block page_width %}max-w-page{% endblock %}
 
 {# The API tokens of the signed-in user: the `active` ones, each revoked after confirming in place, the `past` ones (revoked or expired) kept as a trace, and the form creating one.
    The secret of the token just created arrives once in the `api_token_secret` flash, read here before the toaster sees the flashes, with a request to copy and try. #}

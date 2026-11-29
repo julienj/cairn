@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Tests\Security;
 
 use App\Message\Command\Membership\GrantMembership;
+use App\Message\Command\Membership\RevokeMembership;
 use App\Message\Command\Membership\SetReferent;
 use App\Message\CommandBus;
-use App\Repository\MembershipRepository;
-use App\Security\AccessControl;
+use App\MessageHandler\Command\Membership\MembershipException;
 use App\Security\Referents;
 use App\Tests\KernelHelpers;
 use Doctrine\ORM\EntityManagerInterface;
@@ -17,7 +17,7 @@ use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 
 /**
  * The referent of a role on a project: nobody until someone is
- * designated, on the project or on its workspace. Test roles, broadest
+ * named, project by project, among those who hold the role there. Test roles, broadest
  * first: project_manager and developer (internal only), then client.
  */
 final class ReferentsTest extends KernelTestCase
@@ -36,117 +36,148 @@ final class ReferentsTest extends KernelTestCase
         $this->commands = self::commandBus();
         $this->entityManager = self::getContainer()->get(EntityManagerInterface::class);
         $this->fixtures = new AccessFixtures($this->entityManager);
-        $this->referents = new Referents(self::getContainer()->get(MembershipRepository::class), self::getContainer()->get(AccessControl::class));
+        $this->referents = self::getContainer()->get(Referents::class);
     }
 
-    public function testNobodyIsAReferentUntilDesignated(): void
+    public function testNobodyIsAReferentUntilNamed(): void
     {
         $nadia = $this->fixtures->user('nadia@agency.test', internal: true);
         $membership = $this->fixtures->grantOnProject($nadia, $this->fixtures->shop, 'developer');
 
         self::assertNull($this->referents->of($this->fixtures->shop, 'developer'), 'the only developer is not the referent by default');
 
-        $this->commands->dispatch(new SetReferent((int) $membership->getId(), true));
+        $this->commands->dispatch(new SetReferent($this->shop(), (int) $membership->getId()));
 
         self::assertSame($nadia, $this->referents->of($this->fixtures->shop, 'developer'));
-        self::assertNull($this->referents->of($this->fixtures->intranet, 'developer'), 'a project membership says nothing of the other projects');
+        self::assertNull($this->referents->of($this->fixtures->intranet, 'developer'), 'a referent is named project by project');
     }
 
-    public function testDesignatingAnotherMemberWithdrawsTheFirst(): void
+    public function testAProjectNamesSomeoneWhoHoldsTheRoleThroughItsWorkspace(): void
     {
-        $nadia = $this->fixtures->user('nadia@agency.test', internal: true);
-        $lea = $this->fixtures->user('lea@agency.test', internal: true);
-        $first = $this->fixtures->grantOnProject($nadia, $this->fixtures->shop, 'developer');
-        $second = $this->fixtures->grantOnProject($lea, $this->fixtures->shop, 'developer');
-
-        $this->commands->dispatch(new SetReferent((int) $first->getId(), true));
-        $this->commands->dispatch(new SetReferent((int) $second->getId(), true));
-
-        self::assertSame($lea, $this->referents->of($this->fixtures->shop, 'developer'));
-        self::assertFalse($first->isReferent());
-
-        $this->commands->dispatch(new SetReferent((int) $second->getId(), false));
-        self::assertNull($this->referents->of($this->fixtures->shop, 'developer'));
-    }
-
-    public function testAWorkspaceReferentAppliesToItsProjectsUnlessOneNamesItsOwn(): void
-    {
-        $thomas = $this->fixtures->user('thomas@agency.test', internal: true);
         $claire = $this->fixtures->user('claire@client.test');
-        $paul = $this->fixtures->user('paul@client.test');
-        $this->fixtures->grantOnWorkspace($thomas, $this->fixtures->workspace, 'project_manager');
-        $inherited = $this->fixtures->grantOnWorkspace($claire, $this->fixtures->workspace, 'client');
-        $direct = $this->fixtures->grantOnProject($paul, $this->fixtures->shop, 'client');
+        $access = $this->fixtures->grantOnWorkspace($claire, $this->fixtures->workspace, 'client');
 
-        $this->commands->dispatch(new SetReferent((int) $inherited->getId(), true));
+        $this->commands->dispatch(new SetReferent($this->shop(), (int) $access->getId()));
+
         self::assertSame($claire, $this->referents->of($this->fixtures->shop, 'client'));
-        self::assertSame($claire, $this->referents->of($this->fixtures->intranet, 'client'));
-        self::assertNull($this->referents->of($this->fixtures->otherProject, 'client'));
-
-        $this->commands->dispatch(new SetReferent((int) $direct->getId(), true));
-        self::assertSame($paul, $this->referents->of($this->fixtures->shop, 'client'), 'the project wins over its workspace');
-        self::assertSame($claire, $this->referents->of($this->fixtures->intranet, 'client'));
-        self::assertSame(['client' => $paul], $this->referents->all($this->fixtures->shop));
+        self::assertNull($this->referents->of($this->fixtures->intranet, 'client'), 'her role holds on every project of the workspace, her name on the one that gave it');
+        self::assertSame(['client' => $claire], $this->referents->all($this->fixtures->shop));
     }
 
-    public function testAProjectSaysWhichMarkAnswersAndWhichItReplaces(): void
+    public function testNamingAnotherWithdrawsTheFirstHoweverEachHoldsTheRole(): void
     {
         $claire = $this->fixtures->user('claire@client.test');
         $paul = $this->fixtures->user('paul@client.test');
         $inherited = $this->fixtures->grantOnWorkspace($claire, $this->fixtures->workspace, 'client');
         $direct = $this->fixtures->grantOnProject($paul, $this->fixtures->shop, 'client');
-        $this->commands->dispatch(new SetReferent((int) $inherited->getId(), true));
 
-        $client = $this->referents->resolve($this->fixtures->shop)['client'];
-        self::assertTrue($client->isInherited());
-        self::assertSame($inherited, $client->membership());
-        self::assertNull($client->replaced());
+        $this->commands->dispatch(new SetReferent($this->shop(), (int) $inherited->getId()));
+        $this->commands->dispatch(new SetReferent($this->shop(), (int) $direct->getId()));
+        self::assertSame($paul, $this->referents->of($this->fixtures->shop, 'client'), 'one referent per role');
 
-        $this->commands->dispatch(new SetReferent((int) $direct->getId(), true));
-        $client = $this->referents->resolve($this->fixtures->shop)['client'];
-        self::assertFalse($client->isInherited());
-        self::assertSame($direct, $client->membership());
-        self::assertSame($inherited, $client->replaced());
+        $this->commands->dispatch(new SetReferent($this->shop(), (int) $inherited->getId()));
+        self::assertSame($claire, $this->referents->of($this->fixtures->shop, 'client'));
 
-        $paul->deactivate();
-        $this->entityManager->flush();
-        $client = $this->referents->resolve($this->fixtures->shop)['client'];
-        self::assertSame($claire, $client->user(), 'the workspace answers again behind a project referent who cannot');
-        self::assertSame($paul, $client->marked());
-        self::assertFalse($client->ownHolds);
+        $this->commands->dispatch(new SetReferent($this->shop(), (int) $direct->getId(), false));
+        self::assertSame($claire, $this->referents->of($this->fixtures->shop, 'client'), 'withdrawing someone who is not the referent changes nothing');
+        $this->commands->dispatch(new SetReferent($this->shop(), (int) $inherited->getId(), false));
+        self::assertNull($this->referents->of($this->fixtures->shop, 'client'));
     }
 
-    public function testAMarkDoesNotOutliveTheRoleNorTheAccount(): void
+    public function testANameDoesNotOutliveTheRoleNorTheAccount(): void
     {
         $nadia = $this->fixtures->user('nadia@agency.test', internal: true);
         $lea = $this->fixtures->user('lea@agency.test', internal: true);
         $nadiaAccess = $this->fixtures->grantOnProject($nadia, $this->fixtures->shop, 'developer');
         $leaAccess = $this->fixtures->grantOnWorkspace($lea, $this->fixtures->workspace, 'developer');
 
-        $this->commands->dispatch(new SetReferent((int) $nadiaAccess->getId(), true));
-        $this->commands->dispatch(new GrantMembership((int) $nadia->getId(), null, $this->fixtures->shop->getId(), 'project_manager'));
-        self::assertFalse($nadiaAccess->isReferent(), 'another role takes the mark away');
+        $this->commands->dispatch(new SetReferent($this->shop(), (int) $nadiaAccess->getId()));
+        $this->commands->dispatch(new GrantMembership((int) $nadia->getId(), null, $this->shop(), 'project_manager'));
         self::assertNull($this->referents->of($this->fixtures->shop, 'developer'));
+        self::assertSame([], $this->referents->marked($this->fixtures->shop), 'another role takes the name away');
 
-        $this->commands->dispatch(new SetReferent((int) $leaAccess->getId(), true));
+        $this->commands->dispatch(new SetReferent($this->shop(), (int) $leaAccess->getId()));
         self::assertSame($lea, $this->referents->of($this->fixtures->shop, 'developer'));
+
+        // a broader role on the project: the one she was named for is no longer hers there
+        $this->commands->dispatch(new GrantMembership((int) $lea->getId(), null, $this->shop(), 'project_manager'));
+        $developer = $this->referents->resolve($this->fixtures->shop)['developer'];
+        self::assertNull($developer->user());
+        self::assertSame($lea, $developer->named(), 'which the page explains');
+        self::assertNull($this->referents->of($this->fixtures->shop, 'project_manager'), 'and she was not named for the new one');
+    }
+
+    public function testADeactivatedAccountAnswersForNothing(): void
+    {
+        $lea = $this->fixtures->user('lea@agency.test', internal: true);
+        $access = $this->fixtures->grantOnWorkspace($lea, $this->fixtures->workspace, 'developer');
+        $this->commands->dispatch(new SetReferent($this->shop(), (int) $access->getId()));
 
         $lea->deactivate();
         $this->entityManager->flush();
-        self::assertNull($this->referents->of($this->fixtures->shop, 'developer'), 'a deactivated account answers for nothing');
+
+        self::assertNull($this->referents->of($this->fixtures->shop, 'developer'));
+        self::assertSame(['developer' => $lea], $this->referents->marked($this->fixtures->shop));
     }
 
-    public function testAManagerDesignatesOnTheirProjectOnly(): void
+    public function testANameGoesWithTheAccessItWasGivenOn(): void
+    {
+        $claire = $this->fixtures->user('claire@client.test');
+        $access = $this->fixtures->grantOnWorkspace($claire, $this->fixtures->workspace, 'client');
+        $this->commands->dispatch(new SetReferent($this->shop(), (int) $access->getId()));
+
+        $this->commands->dispatch(new RevokeMembership((int) $access->getId()));
+        $this->entityManager->clear();
+
+        self::assertSame([], $this->referents->marked($this->fixtures->shop));
+    }
+
+    public function testAManagerNamesOnTheirProjectOnly(): void
     {
         $thomas = $this->fixtures->user('thomas@agency.test', internal: true);
+        $claire = $this->fixtures->user('claire@client.test');
+        $stranger = $this->fixtures->user('stranger@client.test');
+        $this->fixtures->grantOnProject($thomas, $this->fixtures->shop, 'project_manager');
+        $access = $this->fixtures->grantOnWorkspace($claire, $this->fixtures->workspace, 'client');
+        $elsewhere = $this->fixtures->grantOnWorkspace($stranger, $this->fixtures->otherWorkspace, 'client');
+
+        $this->commands->dispatch(new SetReferent($this->shop(), (int) $access->getId(), actorId: (int) $thomas->getId()));
+        self::assertSame($claire, $this->referents->of($this->fixtures->shop, 'client'), 'someone of the workspace, for the project they manage');
+
+        try {
+            $this->commands->dispatch(new SetReferent((int) $this->fixtures->intranet->getId(), (int) $access->getId(), actorId: (int) $thomas->getId()));
+            self::fail('A manager names nobody on a project that is not theirs.');
+        } catch (AccessDeniedException) {
+        }
+
+        $this->expectException(MembershipException::class);
+        $this->commands->dispatch(new SetReferent($this->shop(), (int) $elsewhere->getId()));
+    }
+
+    public function testOnlyWhoWouldAnswerIsNamed(): void
+    {
         $nadia = $this->fixtures->user('nadia@agency.test', internal: true);
-        $managerAccess = $this->fixtures->grantOnWorkspace($thomas, $this->fixtures->workspace, 'project_manager');
-        $direct = $this->fixtures->grantOnProject($nadia, $this->fixtures->shop, 'developer');
+        $inherited = $this->fixtures->grantOnWorkspace($nadia, $this->fixtures->workspace, 'developer');
+        $this->fixtures->grantOnProject($nadia, $this->fixtures->shop, 'project_manager');
 
-        $this->commands->dispatch(new SetReferent((int) $direct->getId(), true, (int) $thomas->getId()));
-        self::assertTrue($direct->isReferent());
+        try {
+            $this->commands->dispatch(new SetReferent($this->shop(), (int) $inherited->getId()));
+            self::fail('On the shop she manages: the role she inherits is not hers there.');
+        } catch (MembershipException) {
+        }
 
-        $this->expectException(AccessDeniedException::class);
-        $this->commands->dispatch(new SetReferent((int) $managerAccess->getId(), true, (int) $thomas->getId()));
+        $this->commands->dispatch(new SetReferent((int) $this->fixtures->intranet->getId(), (int) $inherited->getId()));
+        self::assertSame($nadia, $this->referents->of($this->fixtures->intranet, 'developer'), 'where she only inherits it, it is');
+
+        $this->commands->dispatch(new SetReferent((int) $this->fixtures->intranet->getId(), (int) $inherited->getId(), false));
+        $nadia->deactivate();
+        $this->entityManager->flush();
+        $this->expectException(MembershipException::class);
+        $this->commands->dispatch(new SetReferent((int) $this->fixtures->intranet->getId(), (int) $inherited->getId()));
+    }
+
+    private function shop(): int
+    {
+        return (int) $this->fixtures->shop->getId();
     }
 }

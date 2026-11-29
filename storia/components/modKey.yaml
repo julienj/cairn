@@ -1,0 +1,4 @@
+# Composite: rendered by modKey.html.twig next to this file. The key in a hint, as each keyboard names it.
+variants:
+    elsewhere: { args: { mac: false } }
+    on_a_mac: { args: { mac: true } }

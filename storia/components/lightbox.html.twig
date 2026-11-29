@@ -1,0 +1,5 @@
+{% set lightboxPicture = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='400'%3E%3Crect width='640' height='400' fill='%23cbd5e1'/%3E%3C/svg%3E" %}
+<span data-controller="lightbox" data-lightbox-src-value="{{ lightboxPicture }}" data-lightbox-caption-value="{{ caption }}">
+    <a href="{{ lightboxPicture }}" class="text-sm text-brand hover:underline" data-action="click->lightbox#open">{{ caption }}</a>
+</span>
+<twig:Ui:Lightbox />

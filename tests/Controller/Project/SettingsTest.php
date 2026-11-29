@@ -114,7 +114,7 @@ final class SettingsTest extends WebTestCase
         self::assertSame(\count($refused), $denied, 'managing the tags opens neither the trackers nor the general settings');
     }
 
-    public function testTheAccessPageListsPeopleThenTheTeams(): void
+    public function testTheAccessPageListsTheTeamsAmongThePeople(): void
     {
         $commands = self::getContainer()->get(CommandBus::class);
         $team = $commands->dispatch(new CreateTeam('Hosting', true));
@@ -127,8 +127,7 @@ final class SettingsTest extends WebTestCase
 
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('main', 'Nadia Benali');
-        self::assertSelectorTextContains('main', 'Teams');
-        self::assertSelectorTextContains('main', 'Hosting');
+        self::assertSelectorTextContains('main [data-role="developer"]', 'Hosting', 'a team stands among the people, under the role it holds');
         self::assertSelectorTextContains('main', 'Marc Petit');
     }
 
@@ -193,7 +192,19 @@ final class SettingsTest extends WebTestCase
 
         $this->client->request('GET', $url);
         self::assertResponseIsSuccessful();
-        self::assertSelectorExists('[data-controller="workflow-diagram"]');
+        self::assertSelectorNotExists('[data-controller="workflow-diagram"]', 'the diagram is a dialog of the page');
+        self::assertSelectorExists(\sprintf('main a[href="%s/workflow"][data-turbo-frame="modal"]', $url), 'the workflow the category keeps is named, and opens');
+        self::assertSelectorExists('main ol[aria-label="Path of the workflow"] li', 'with the steps of its path');
+
+        $this->client->request('GET', $url.'/workflow', server: ['HTTP_TURBO_FRAME' => 'modal']);
+        self::assertResponseIsSuccessful();
+        self::assertSelectorExists('turbo-frame#modal [data-controller="workflow-diagram"]', 'drawn alone for the frame');
+        self::assertSelectorNotExists('main');
+        $this->client->request('GET', $url.'/workflow');
+        self::assertSelectorExists('main form[name="tracker"]', 'and over the page when the address is opened');
+        self::assertSelectorExists('turbo-frame#modal [data-controller="workflow-diagram"]');
+
+        $this->client->request('GET', $url);
 
         $this->client->submitForm('Save', ['tracker[name]' => 'Features']);
         self::assertResponseRedirects($url);
@@ -261,23 +272,22 @@ final class SettingsTest extends WebTestCase
         self::assertSelectorTextContains('textarea', 'The public site and the back office.');
     }
 
-    public function testTheAccessPageShowsTheReferentsTheInheritedRolesThenTheDirectOnes(): void
+    public function testTheAccessPageIsLaidOutByRoleWithItsReferents(): void
     {
         $this->signInAs('thomas.girard@cairn.test');
 
         $this->client->request('GET', '/MD/SPT/access');
 
         self::assertResponseIsSuccessful();
-        $sections = $this->client->getCrawler()->filter('main section');
-        self::assertStringContainsString('Referents', $sections->eq(0)->text(), 'who answers for each role comes first');
-        self::assertStringContainsString('Claire Martin', $sections->eq(1)->text(), 'inherited from Maison Dupont');
-        self::assertStringContainsString('Nadia Benali', $sections->eq(2)->text(), 'held on the shop');
-        self::assertStringNotContainsString('Claire Martin', $sections->eq(2)->filter('ul')->text());
+        self::assertSelectorTextContains('main [data-role="developer"]', 'Nadia Benali', 'held on the shop');
+        self::assertSelectorTextContains('main [data-role="client"]', 'Claire Martin', 'inherited from Maison Dupont, under the same roof');
+        self::assertSelectorTextContains('main [data-role="developer"] header', 'No referent', 'the head of a role names who answers for it');
+        self::assertSelectorExists('main section input#grants-search', 'under the roles, the field that adds a person or a team');
         self::assertSelectorNotExists('[role="dialog"]');
 
-        $this->client->clickLink('Add someone');
+        $this->client->clickLink('Invite someone');
         self::assertResponseIsSuccessful();
-        self::assertSelectorTextContains('[role="dialog"]', 'Add someone to Online shop');
+        self::assertSelectorTextContains('[role="dialog"]', 'Invite someone to Online shop');
     }
 
     private function signInAs(string $email): void

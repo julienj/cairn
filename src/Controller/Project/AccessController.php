@@ -13,9 +13,9 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 /**
- * Who has access to a project: the roles inherited from its workspace,
- * read-only here, and the roles held on the project, which its manager
- * grants, changes and revokes through Membership:Grants.
+ * Who holds which role on a project, people and teams, role by role:
+ * what its manager grants, changes and takes back there, and the
+ * referent of each role (Access:Project).
  */
 final class AccessController extends AbstractController
 {
@@ -28,7 +28,7 @@ final class AccessController extends AbstractController
     #[IsGranted('project.manage_members', subject: 'project')]
     public function __invoke(#[CurrentProject] Project $project, Request $request): Response
     {
-        // `?add=1` opens the page with the dialog adding someone
+        // `?add=1` opens the page with the dialog inviting someone
         return $this->render('project/access.html.twig', ['project' => $project, 'adding' => $request->query->getBoolean('add')]);
     }
 }

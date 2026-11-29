@@ -318,6 +318,29 @@ final class AccessControl implements ResetInterface
     }
 
     /**
+     * Reads what several users were granted at once, for a page that asks
+     * about each of them (the accesses of a project): two queries instead
+     * of two per person. It changes no answer.
+     *
+     * @param list<User> $users
+     */
+    public function warm(array $users): void
+    {
+        $users = array_values(array_filter($users, fn (User $user): bool => !isset($this->grants[(int) $user->getId()])));
+        if ([] === $users) {
+            return;
+        }
+        $grants = array_fill_keys(array_map(static fn (User $user): int => (int) $user->getId(), $users), []);
+        foreach ($this->membershipRepository->findByUsers($users) as $membership) {
+            $grants[(int) $membership->getUser()->getId()][] = $membership;
+        }
+        foreach ($this->teamAccessRepository->findByMembers($users) as $userId => $accesses) {
+            $grants[$userId] = [...$grants[$userId], ...$accesses];
+        }
+        $this->grants = $grants + $this->grants;
+    }
+
+    /**
      * @return list<RoleGrant>
      */
     private function grantsOf(User $user): array

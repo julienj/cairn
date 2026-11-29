@@ -8,7 +8,7 @@
 {% endblock %}
 
 {% block content %}
-    <div class="max-w-2xl mx-auto px-4 sm:px-6 py-5 space-y-4">
+    <div class="mx-auto max-w-form px-4 sm:px-6 py-5 space-y-4">
         <h1 class="text-xl font-semibold text-strong">{{ 'admin.import.new'|trans }}</h1>
         <p class="text-sm text-muted">{{ 'admin.import.new_intro'|trans }} <a href="{{ path('app_admin_import_format') }}" class="text-brand hover:underline">{{ 'admin.import.format.link'|trans }}</a></p>
         {{ form_start(form, { attr: { class: 'rounded-lg border border-line bg-surface p-4 space-y-4' } }) }}

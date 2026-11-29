@@ -1,0 +1,11 @@
+{# A group of rows in a list that is laid out by what its rows share (the accesses of a project by role): its `label` and how many rows it holds (`count`), what its head adds at the right (`head`), then its rows, the content, one `<li>` each. #}
+{% props label, count = null %}
+{% set rowGroupClasses = html_cva(base: 'border-b border-line-subtle last:border-b-0') %}
+<div class="{{ rowGroupClasses.apply({}, attributes.render('class'))|tailwind_merge }}" {{ attributes }}>
+    <header class="flex flex-wrap items-center gap-x-3 gap-y-1 bg-subtle/60 px-4 py-2">
+        <h2 class="text-sm font-semibold text-strong">{{ label }}</h2>
+        {% if count is not null %}<span class="text-xs text-faint">{{ count }}</span>{% endif %}
+        <div class="ml-auto flex shrink-0 items-center">{% block head %}{% endblock %}</div>
+    </header>
+    <ul class="divide-y divide-line-subtle">{% block content %}{% endblock %}</ul>
+</div>

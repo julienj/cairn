@@ -30,6 +30,18 @@ class MembershipRepository extends ServiceEntityRepository
     }
 
     /**
+     * The roles of several users at once, for a page that asks about each.
+     *
+     * @param list<User> $users
+     *
+     * @return list<Membership>
+     */
+    public function findByUsers(array $users): array
+    {
+        return [] === $users ? [] : $this->findBy(['user' => $users]);
+    }
+
+    /**
      * The roles granted directly on a project, with their users, by name.
      *
      * @return list<Membership>
@@ -63,39 +75,6 @@ class MembershipRepository extends ServiceEntityRepository
             ->setParameter('workspace', $workspace)
             ->orderBy('u.lastName')
             ->addOrderBy('u.firstName')
-            ->getQuery()
-            ->getResult();
-    }
-
-    /**
-     * The referent of a role marked on a project, or on a workspace: the
-     * mark is held by one membership at most there (SetReferent).
-     */
-    public function findReferent(Project|Workspace $scope, string $role): ?Membership
-    {
-        return $this->findOneBy([$scope instanceof Project ? 'project' : 'workspace' => $scope, 'role' => $role, 'referent' => true]);
-    }
-
-    /**
-     * Every membership marked as referent that applies to a project, by
-     * the role or the other: those of the project first, then those of
-     * its workspace.
-     *
-     * @return list<Membership>
-     */
-    public function findReferentsApplyingTo(Project $project): array
-    {
-        /* @var list<Membership> */
-        return $this->createQueryBuilder('m')
-            ->addSelect('u')
-            ->join('m.user', 'u')
-            ->andWhere('m.referent = true')
-            ->andWhere('m.project = :project OR m.workspace = :workspace')
-            ->setParameter('project', $project)
-            ->setParameter('workspace', $project->getWorkspace())
-            ->addSelect('CASE WHEN m.project IS NULL THEN 1 ELSE 0 END AS HIDDEN scopeOrder')
-            ->orderBy('scopeOrder')
-            ->addOrderBy('m.id')
             ->getQuery()
             ->getResult();
     }

@@ -44,6 +44,11 @@ final class MembershipException extends \DomainException implements Translatable
         return new self(\sprintf('Role "%s" does not widen the role "%s" inherited from the workspace.', $roleLabel, $inheritedLabel), 'admin.refused.not_wider', ['%role%' => $roleLabel, '%inherited%' => $inheritedLabel]);
     }
 
+    public static function cannotAnswer(string $userName, string $roleLabel): self
+    {
+        return new self(\sprintf('%s does not hold the role "%s" on the project, or their account is deactivated: they cannot be its referent.', $userName, $roleLabel), 'admin.refused.cannot_answer', ['%name%' => $userName, '%role%' => $roleLabel]);
+    }
+
     public function trans(TranslatorInterface $translator, ?string $locale = null): string
     {
         return $translator->trans($this->reason, $this->parameters, null, $locale);

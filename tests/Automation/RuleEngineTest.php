@@ -426,7 +426,7 @@ final class RuleEngineTest extends KernelTestCase
     {
         $membership = $this->entityManager->getRepository(Membership::class)->findOneBy(['user' => $user]);
         self::assertNotNull($membership);
-        $this->commands->dispatch(new SetReferent((int) $membership->getId(), true));
+        $this->commands->dispatch(new SetReferent((int) $this->fixtures->access->shop->getId(), (int) $membership->getId()));
     }
 
     /**

@@ -1,0 +1,14 @@
+<div class="flex items-center justify-end gap-3 rounded-lg border border-line bg-surface px-4 py-2">
+    <span class="min-w-0 flex-1 text-sm text-body">Nadia Benali</span>
+    <twig:Ui:RowMenu label="Actions on Nadia Benali" :choicesLabel="choicesLabel">
+        <twig:block name="choices">
+            {% for choiceValue, choiceLabel in choices %}
+                <twig:Ui:Dropdown:Item :active="choiceValue == current">
+                    <span class="min-w-0 flex-1 truncate">{{ choiceLabel }}</span>
+                    {% if choiceValue == current %}<twig:ux:icon name="lucide:check" class="h-4 w-4 shrink-0 text-brand" />{% endif %}
+                </twig:Ui:Dropdown:Item>
+            {% endfor %}
+        </twig:block>
+        {% if extra %}<twig:Ui:Dropdown:Item icon="x" class="text-red"><span class="min-w-0 flex-1 truncate">Revoke access</span></twig:Ui:Dropdown:Item>{% endif %}
+    </twig:Ui:RowMenu>
+</div>

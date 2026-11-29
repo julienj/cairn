@@ -40,6 +40,38 @@ class TeamAccessRepository extends ServiceEntityRepository
     }
 
     /**
+     * The same for several people at once, with the teams, for a page that
+     * asks about each.
+     *
+     * @param list<User> $users
+     *
+     * @return array<int, list<TeamAccess>> by user id; whoever is part of no team that holds a role has no entry
+     */
+    public function findByMembers(array $users): array
+    {
+        if ([] === $users) {
+            return [];
+        }
+        /** @var list<array{0: TeamAccess, member: int|string}> $rows */
+        $rows = $this->createQueryBuilder('a')
+            ->addSelect('t')
+            ->addSelect('IDENTITY(m.user) AS member')
+            ->join('a.team', 't')
+            ->join(TeamMember::class, 'm', 'WITH', 'm.team = a.team')
+            ->where('m.user IN (:users)')
+            ->setParameter('users', $users)
+            ->orderBy('t.name')
+            ->getQuery()
+            ->getResult();
+        $accesses = [];
+        foreach ($rows as $row) {
+            $accesses[(int) $row['member']][] = $row[0];
+        }
+
+        return $accesses;
+    }
+
+    /**
      * The roles granted to teams directly on a project, with the teams,
      * by name.
      *

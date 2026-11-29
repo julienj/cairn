@@ -1,0 +1,61 @@
+{% set accessSelectClasses = 'h-8 rounded-md border border-line-strong bg-surface py-0 pl-2 pr-8 text-sm text-body focus:border-focus focus:outline-none focus:ring-0' %}
+{# The field closing a list of accesses (Access:Project, Access:Workspace): one field finds who gets a role there, a person or a team, among those Cairn knows; whoever cannot be chosen shows with the reason. Read from the live component that includes it (AddsFromOneField), whose `grant` action it calls. #}
+{% set accessChosen = this.chosen %}
+{% set accessChosenTeam = this.chosenTeam %}
+{% set accessFound = this.suggestions %}
+{% set accessFormRoles = accessChosen ? this.rolesFor(accessChosen) : (accessChosenTeam ? this.teamRolesFor(accessChosenTeam) : []) %}
+{% set accessOptionClass = 'flex w-full items-center gap-3 px-3 py-2 text-left hover:bg-subtle aria-selected:bg-brand-soft disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:bg-transparent' %}
+<div class="rounded-b-lg border-t border-line-subtle bg-subtle/60 px-4 py-3">
+    <form class="flex flex-wrap items-start gap-2" data-action="live#action:prevent" data-live-action-param="grant">
+        <div class="min-w-0 flex-1 basis-64" data-controller="suggestions" data-suggestions-for-value="{{ search|trim }}">
+            {% if accessChosen %}
+                <div class="flex h-9 items-center gap-2.5 rounded-md border border-line-strong bg-surface pl-2.5 pr-1 text-sm">
+                    <twig:User:Line :user="accessChosen" hint />
+                    <twig:Ui:IconButton icon="x" size="sm" :label="'project.access.choose_another'|trans" data-action="live#action" data-live-action-param="unchoose" />
+                </div>
+            {% elseif accessChosenTeam %}
+                <div class="flex h-9 items-center gap-2.5 rounded-md border border-line-strong bg-surface pl-2.5 pr-1 text-sm">
+                    <twig:Team:Line :team="accessChosenTeam" />
+                    <twig:Ui:IconButton icon="x" size="sm" :label="'project.access.choose_another'|trans" data-action="live#action" data-live-action-param="unchoose" />
+                </div>
+            {% else %}
+                <twig:Ui:Form:Input type="search" id="grants-search" model="debounce(300)|search" :value="search" :placeholder="'project.access.search_placeholder'|trans" aria-label="{{ 'project.access.search'|trans }}" autocomplete="off" data-action="keydown->suggestions#navigate" />
+                {% if accessFound.accounts is not empty or accessFound.teams is not empty %}
+                    <ul role="listbox" aria-label="{{ 'project.access.search'|trans }}" class="mt-2 divide-y divide-line-subtle overflow-hidden rounded-md border border-line bg-surface">
+                        {% for accessRow in accessFound.accounts %}
+                            {% set accessAccount = accessRow.user %}
+                            <li>
+                                <button type="button" role="option" tabindex="-1" class="{{ accessOptionClass }}" {% if accessRow.state == 'existing' %}data-suggestions-target="option" data-action="live#action" data-live-action-param="choose" data-live-user-param="{{ accessAccount.id }}"{% else %}disabled{% endif %}>
+                                    <twig:User:Identity :user="accessAccount" size="md" />
+                                    {% if accessRow.state != 'existing' %}<span class="shrink-0 text-xs text-muted">{{ ('project.access.state.' ~ accessRow.state)|trans }}</span>{% endif %}
+                                </button>
+                            </li>
+                        {% endfor %}
+                        {% for accessRow in accessFound.teams %}
+                            {% set accessTeam = accessRow.team %}
+                            <li>
+                                <button type="button" role="option" tabindex="-1" class="{{ accessOptionClass }} text-sm" {% if accessRow.state == 'existing' %}data-suggestions-target="option" data-action="live#action" data-live-action-param="chooseTeam" data-live-team-param="{{ accessTeam.id }}"{% else %}disabled{% endif %}>
+                                    <twig:Team:Line :team="accessTeam" :hint="accessRow.state == 'existing' ? 'team' : false" />
+                                    {% if accessRow.state != 'existing' %}<span class="shrink-0 text-xs text-muted">{{ ('project.access.state.' ~ accessRow.state)|trans }}</span>{% endif %}
+                                </button>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                    {% if accessFound.more > 0 %}
+                        <p class="mt-1 text-xs text-faint">{{ 'project.access.more_accounts'|trans({ '%count%': accessFound.more }) }}</p>
+                    {% endif %}
+                {% elseif search|trim|length >= 2 %}
+                    <p class="mt-2 text-xs text-muted">{{ addNoMatch|default('admin.access.no_one_matches'|trans) }}</p>
+                {% endif %}
+            {% endif %}
+        </div>
+        <select data-model="newRole" aria-label="{{ 'admin.access.role'|trans }}" class="{{ accessSelectClasses }} h-9"{{ accessFormRoles is empty ? ' disabled' }}>
+            <option value="">{{ 'admin.access.choose_role'|trans }}</option>
+            {% for roleId, roleLabel in accessFormRoles %}
+                <option value="{{ roleId }}" {{ roleId == newRole ? 'selected' }}>{{ roleLabel }}</option>
+            {% endfor %}
+        </select>
+        <twig:Ui:Button type="submit" variant="primary" icon="plus" :disabled="not accessChosen and not accessChosenTeam" data-loading="addAttribute(disabled)">{{ 'admin.access.grant'|trans }}</twig:Ui:Button>
+    </form>
+</div>
+

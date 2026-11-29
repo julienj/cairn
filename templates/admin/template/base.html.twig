@@ -11,7 +11,7 @@
 {% block content %}
     {% set templateRoute = { template: template.id } %}
     {% set templateTab = app.current_route starts with 'app_admin_template_automation' ? 'automations' : (app.current_route starts with 'app_admin_template_access' ? 'access' : (app.current_route == 'app_admin_template_settings' ? 'settings' : 'trackers')) %}
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-5 space-y-4">
+    <div class="mx-auto max-w-page px-4 sm:px-6 py-5 space-y-4">
         <div class="flex flex-wrap items-end gap-4">
             <div>
                 <p class="text-xs text-muted">{{ 'admin.template.label'|trans }}</p>

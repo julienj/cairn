@@ -1,9 +1,8 @@
 {% extends 'admin/workspace/base.html.twig' %}
 
 {% block workspace_content %}
-    <div class="max-w-4xl space-y-4">
+    <div class="space-y-4">
         <p class="text-xs text-muted">{{ 'admin.access.workspace_intro'|trans }}</p>
-        <twig:Membership:Grants :workspace="workspace" />
-        <twig:Team:Accesses :workspace="workspace" />
+        <twig:Access:Workspace :workspace="workspace" />
     </div>
 {% endblock %}
