@@ -13,12 +13,12 @@
         </div>
 
         <form method="get" action="{{ path('app_admin_users') }}" class="flex flex-wrap items-center gap-2 rounded-lg border border-line bg-surface px-4 py-3" data-controller="autosubmit" data-action="change->autosubmit#submit">
-            <twig:Ui:Filter:Menu :label="'admin.filter.type'|trans" :count="filters.type|length">
+            <twig:Ui:Filter:Menu :label="'admin.filter.type'|trans" :chosen="filters.type|map(type => ('admin.user.type.' ~ type)|trans)">
                 {% for type in ['internal', 'external'] %}
                     <twig:Ui:Filter:Option name="type[]" :value="type" :checked="type in filters.type">{{ ('admin.user.type.' ~ type)|trans }}</twig:Ui:Filter:Option>
                 {% endfor %}
             </twig:Ui:Filter:Menu>
-            <twig:Ui:Filter:Menu :label="'admin.filter.state'|trans" :count="filters.state|length">
+            <twig:Ui:Filter:Menu :label="'admin.filter.state'|trans" :chosen="filters.state|map(state => ('admin.user.state.' ~ state)|trans)">
                 {% for state in ['active', 'deactivated'] %}
                     <twig:Ui:Filter:Option name="state[]" :value="state" :checked="state in filters.state">{{ ('admin.user.state.' ~ state)|trans }}</twig:Ui:Filter:Option>
                 {% endfor %}

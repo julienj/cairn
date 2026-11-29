@@ -44,6 +44,27 @@ final class ListViewTest extends WebTestCase
         self::assertResponseIsSuccessful('a view is personal');
     }
 
+    public function testAListThatComesBackFilteredSaysSo(): void
+    {
+        $this->signInAs('nadia.benali@cairn.test');
+
+        $this->client->request('PUT', '/MD/SPT/issues', content: 'criticality%5B%5D=high');
+        $this->client->request('GET', '/MD/SPT/issues');
+        $this->client->followRedirect();
+        self::assertSelectorTextContains('body', 'Your filters from last time are back.');
+
+        $this->client->request('PUT', '/MD/SPT/issues', content: 'group=place&closed=1');
+        $this->client->request('GET', '/MD/SPT/issues');
+        $this->client->followRedirect();
+        self::assertSelectorTextNotContains('body', 'Your filters from last time are back.', 'an arrangement hides no issue: nothing to say');
+
+        $tracker = '/MD/SPT/issues/tracker/'.$this->scene->bugs->getId();
+        $this->client->request('PUT', $tracker, content: 'view=board&places%5B%5D=new');
+        $this->client->request('GET', $tracker);
+        $this->client->followRedirect();
+        self::assertSelectorTextNotContains('body', 'Your filters from last time are back.', 'the kanban shows every step, whatever the list filters by');
+    }
+
     public function testOpeningAnArrangedAddressNeitherRedirectsNorRemembers(): void
     {
         $this->signInAs('nadia.benali@cairn.test');

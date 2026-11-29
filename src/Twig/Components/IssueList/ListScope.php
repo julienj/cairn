@@ -71,6 +71,16 @@ final readonly class ListScope
     }
 
     /**
+     * Whether a filter narrows what the list shows, which "clear" then
+     * offers to undo: the kanban shows every place, so the places kept for
+     * the list narrow nothing there.
+     */
+    public function narrowed(IssueListFilters $filters): bool
+    {
+        return (IssueListFilters::VIEW_BOARD === $this->view($filters) ? $filters->with(['places' => null]) : $filters)->hasFilters();
+    }
+
+    /**
      * The column the list is sorted by, when it shows it: no table has a
      * column for the rank, which orders the kanban.
      */

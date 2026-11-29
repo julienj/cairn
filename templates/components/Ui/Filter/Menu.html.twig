@@ -1,18 +1,26 @@
-{# One filter dimension: a dropdown of Filter:Option checkboxes. `count` is the number of selected values, which highlights the trigger; `active` highlights it without a count (display options). `align` right opens the panel leftwards, for a menu at the end of a bar.
-   The highlight follows `data-active` on the root and the count is an element of its own, so that a form which is not redrawn after a change keeps both up to date itself (the `filters` controller). #}
-{% props label, count = 0, active = false, align = 'left' %}
-{% set filterMenuClasses = html_cva(base: 'group/filter relative') %}
+{# One filter dimension: a dropdown of Filter:Option checkboxes. `chosen` is the labels of the selected values: the trigger names the first two after its label and counts the others, and is highlighted; its title names them all once some are counted, and names that are cut are read whole the same way. With `clearLabel` a button beside the trigger takes the whole selection off; the form it is in says what that does (`data-filter-menu-clear`).
+   The highlight follows `data-active` on the root, and the names and the count are elements of their own, so that a form which is not redrawn after a change keeps them up to date itself (the `filters` controller). #}
+{% props label, chosen = [], align = 'left', clearLabel = null %}
+{% set filterMenuClasses = html_cva(base: 'group/filter relative inline-flex') %}
 {% set filterMenuPanelClasses = html_cva(
     base: 'hidden absolute top-8 z-30 w-60 rounded-lg border border-line bg-overlay shadow-xl transition-[opacity,transform,display] transition-discrete duration-150 starting:-translate-y-1 starting:scale-[0.97] starting:opacity-0 [&.hidden]:-translate-y-1 [&.hidden]:scale-[0.97] [&.hidden]:opacity-0',
     variants: { align: { left: 'left-0 origin-top-left', right: 'right-0 origin-top-right' } },
 ) %}
-{% set filterMenuTriggerClasses = html_cva(base: 'inline-flex h-7 items-center gap-1 rounded-md border border-line bg-surface px-2 text-xs text-body hover:bg-subtle group-data-[active]/filter:border-brand-line group-data-[active]/filter:bg-brand-soft') %}
-<div class="{{ filterMenuClasses.apply({}, attributes.render('class'))|tailwind_merge }}" data-controller="dropdown" data-filter-menu {{ active or count > 0 ? 'data-active' }} {{ attributes }}>
-    <button type="button" data-action="dropdown#toggle" aria-expanded="false" class="{{ filterMenuTriggerClasses.apply({}) }}">
-        {{ label }}
-        <span class="text-brand font-medium" data-filter-menu-count {{ count > 0 ? '' : 'hidden' }}>{{ count }}</span>
+{% set filterMenuTriggerClasses = html_cva(
+    base: 'inline-flex h-7 items-center gap-1 rounded-md border border-line bg-surface px-2 text-xs text-body hover:bg-subtle group-data-[active]/filter:border-brand-line group-data-[active]/filter:bg-brand-soft',
+    variants: { clearable: { true: 'group-data-[active]/filter:rounded-r-none' } },
+) %}
+{% set filterMenuClearClasses = html_cva(base: 'hidden h-7 -ml-px items-center rounded-r-md border border-brand-line bg-brand-soft px-1.5 text-brand hover:bg-brand-soft-hover group-data-[active]/filter:inline-flex') %}
+<div class="{{ filterMenuClasses.apply({}, attributes.render('class'))|tailwind_merge }}" data-controller="dropdown" data-filter-menu {{ chosen is not empty ? 'data-active' }} {{ attributes }}>
+    <button type="button" data-action="dropdown#toggle" aria-expanded="false" class="{{ filterMenuTriggerClasses.apply({ clearable: clearLabel is not null }) }}"{% if chosen|length > 2 %} title="{{ chosen|join(', ') }}"{% endif %}>
+        <span class="group-data-[active]/filter:text-muted">{{ label }}</span>
+        <span class="max-w-56 truncate font-medium text-strong" data-filter-menu-summary{% if chosen|length <= 2 %} title="{{ chosen|join(', ') }}"{% endif %} {{ chosen is empty ? 'hidden' }}>{{ chosen|slice(0, 2)|join(', ') }}</span>
+        <span class="font-medium text-brand" data-filter-menu-more {{ chosen|length > 2 ? '' : 'hidden' }}>+{{ max(chosen|length - 2, 0) }}</span>
         <twig:ux:icon name="lucide:chevron-down" class="h-3 w-3 text-faint" />
     </button>
+    {% if clearLabel %}
+        <button type="button" data-filter-menu-clear title="{{ clearLabel }}" aria-label="{{ clearLabel }}" class="{{ filterMenuClearClasses.apply({}) }}"><twig:ux:icon name="lucide:x" class="h-3 w-3" /></button>
+    {% endif %}
     <div data-dropdown-target="menu" class="{{ filterMenuPanelClasses.apply({ align: align }) }}">
         <div class="py-1 max-h-64 overflow-y-auto">
             {% block content %}{% endblock %}

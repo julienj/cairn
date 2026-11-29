@@ -16,7 +16,7 @@
         </div>
 
         <form method="get" action="{{ path('app_admin_projects') }}" class="flex flex-wrap items-center gap-2 rounded-lg border border-line bg-surface px-4 py-3" data-controller="autosubmit" data-action="change->autosubmit#submit">
-            <twig:Ui:Filter:Menu :label="'admin.filter.state'|trans" :count="filters.state|length">
+            <twig:Ui:Filter:Menu :label="'admin.filter.state'|trans" :chosen="filters.state|map(state => ('admin.project.state.' ~ state)|trans)">
                 {% for state in ['active', 'archived'] %}
                     <twig:Ui:Filter:Option name="state[]" :value="state" :checked="state in filters.state">{{ ('admin.project.state.' ~ state)|trans }}</twig:Ui:Filter:Option>
                 {% endfor %}

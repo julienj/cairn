@@ -6,14 +6,20 @@ import { Controller } from '@hotwired/stimulus';
  * the user left them.
  *
  * <form method="get" data-turbo-frame="issues" data-view="list" data-controller="filters"
- *       data-action="change->filters#submit input->filters#search">
- *   <div data-filter-menu> … <span data-filter-menu-count hidden></span> … checkboxes … </div>
+ *       data-action="change->filters#submit input->filters#search click->filters#clearMenu">
+ *   <div data-filter-menu data-filter-view="list">
+ *     <span data-filter-menu-summary hidden></span> <span data-filter-menu-more hidden></span>
+ *     <button type="button" data-filter-menu-clear>
+ *     … <label data-filter-label="Léa Fontaine"><input type="checkbox" name="assignees[]"> … </label> …
+ *   </div>
  *   <input type="search" name="q">
  *   <button type="button" data-filters-target="clear" data-action="filters#clear" hidden>
  *
  * Since the form is not redrawn, the controller keeps up to date what the
- * server drew first: the count and the highlight of each menu
- * (`data-active`), the "clear" button, and the view the form says it shows
+ * server drew first: what each menu says is chosen (the names of the first
+ * two values, the count of the others) and its highlight (`data-active`),
+ * the "clear" button (for the filters of the view shown: a menu marked
+ * `data-filter-view` is of that view alone), and the view the form says it shows
  * (`data-view`, from the checked `view` radio). When the back button
  * brings the page back it also reads its controls again from the address:
  * the results are those of an earlier address, the form is as it was left
@@ -29,6 +35,9 @@ let visitAction = null;
 document.addEventListener('turbo:visit', (event) => {
     visitAction = event.detail.action;
 });
+
+/* How many chosen values a menu names before it counts the others: the same as `Ui:Filter:Menu` draws. */
+const SHOWN = 2;
 
 export default class extends Controller {
     static targets = ['clear'];
@@ -68,13 +77,33 @@ export default class extends Controller {
         this.pause = setTimeout(() => this.send('replace'), 300);
     }
 
-    /** Unchecks every filter and empties the search; the grouping, the view and open or all stay. */
+    /** The checkboxes that filter what is shown: those of a menu of another view (`data-filter-view`) wait for it. */
+    boxes() {
+        return [...this.element.querySelectorAll('input[type="checkbox"]')].filter((box) => {
+            const only = box.closest('[data-filter-view]')?.dataset.filterView;
+            return !only || only === this.element.dataset.view;
+        });
+    }
+
+    /** Unchecks every filter of the view and empties the search; the grouping, the view and open or all stay. */
     clear() {
-        this.element.querySelectorAll('input[type="checkbox"]').forEach((box) => {
+        this.boxes().forEach((box) => {
             box.checked = false;
         });
         this.element.querySelectorAll('input[type="search"]').forEach((field) => {
             field.value = '';
+        });
+        this.send('advance');
+    }
+
+    /** Unchecks the values of one menu, from the button beside its trigger. */
+    clearMenu(event) {
+        const button = event.target.closest('[data-filter-menu-clear]');
+        if (!button) {
+            return;
+        }
+        button.closest('[data-filter-menu]').querySelectorAll('input[type="checkbox"]').forEach((box) => {
+            box.checked = false;
         });
         this.send('advance');
     }
@@ -112,16 +141,33 @@ export default class extends Controller {
         }
         this.element.querySelectorAll('[data-filter-menu]').forEach((menu) => {
             const chosen = [...menu.querySelectorAll('input:checked')].filter((input) => '' !== input.value);
-            const count = menu.querySelector('[data-filter-menu-count]');
-            const counted = chosen.filter((input) => 'checkbox' === input.type && input.name.endsWith('[]')).length;
-            if (count) {
-                count.textContent = counted;
-                count.hidden = 0 === counted;
+            const labels = chosen.map((input) => {
+                const option = input.closest('label');
+                return (option?.dataset.filterLabel ?? option?.querySelector('span')?.textContent ?? '').trim().replace(/\s+/g, ' ');
+            });
+            const summary = menu.querySelector('[data-filter-menu-summary]');
+            if (summary) {
+                summary.textContent = labels.slice(0, SHOWN).join(', ');
+                summary.hidden = 0 === labels.length;
+                // The trigger names every value once it counts some of them; before that the names say themselves whole when cut.
+                const trigger = summary.closest('button');
+                if (labels.length > SHOWN) {
+                    trigger?.setAttribute('title', labels.join(', '));
+                    summary.removeAttribute('title');
+                } else {
+                    trigger?.removeAttribute('title');
+                    summary.setAttribute('title', labels.join(', '));
+                }
+            }
+            const more = menu.querySelector('[data-filter-menu-more]');
+            if (more) {
+                more.textContent = `+${Math.max(labels.length - SHOWN, 0)}`;
+                more.hidden = labels.length <= SHOWN;
             }
             menu.toggleAttribute('data-active', chosen.length > 0);
         });
         if (this.hasClearTarget) {
-            const filtered = null !== this.element.querySelector('input[type="checkbox"]:checked')
+            const filtered = this.boxes().some((box) => box.checked)
                 || [...this.element.querySelectorAll('input[type="search"]')].some((field) => '' !== field.value.trim());
             this.clearTarget.hidden = !filtered;
         }

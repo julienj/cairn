@@ -1,4 +1,4 @@
-<twig:Ui:Filter:Menu :label="label" :count="count">
+<twig:Ui:Filter:Menu :label="label" :chosen="chosen" :clearLabel="clearLabel|default(null)">
     {% for option in options %}
         <twig:Ui:Filter:Option name="criticality[]" :value="option.value" :count="option.count" :checked="option.checked|default(false)">{{ option.label }}</twig:Ui:Filter:Option>
     {% endfor %}
