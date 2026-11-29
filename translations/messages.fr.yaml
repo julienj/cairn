@@ -245,6 +245,7 @@ issue:
             all: Toutes
         no_release: Sans version
         no_tag: Sans étiquette
+        view_restored: Vos filtres de la dernière fois sont repris.
         group:
             label: Grouper par
             none: Aucun groupe
@@ -313,6 +314,7 @@ filter:
     release: Version
     tag: Étiquette
     clear: Tout effacer
+    clear_one: Retirer ce filtre
 
 nav:
     home: Accueil

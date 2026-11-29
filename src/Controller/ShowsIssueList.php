@@ -13,6 +13,7 @@ use App\Twig\Components\IssueList\ListScope;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Messenger\Exception\ValidationFailedException;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * What every route of an issue list answers, once it has fixed its scope.
@@ -35,6 +36,7 @@ trait ShowsIssueList
     public function __construct(
         private readonly ListViewRepository $views,
         private readonly CommandBus $commands,
+        private readonly TranslatorInterface $translator,
     ) {
     }
 
@@ -59,6 +61,12 @@ trait ShowsIssueList
         if (!$frame && 0 === $request->query->count()) {
             $remembered = $this->views->findOne($viewer, $scope->path)?->getQuery();
             if (null !== $remembered) {
+                parse_str($remembered, $query);
+                if ($scope->narrowed(IssueListFilters::fromQuery($query))) {
+                    // A list that comes back narrowed says so: its reader asked for the list, not for these filters.
+                    $this->addFlash('info', $this->translator->trans('issue.list.view_restored'));
+                }
+
                 return $this->redirect($scope->path.'?'.$remembered);
             }
         }

@@ -253,6 +253,7 @@ issue:
             release: Release
         no_release: No release
         no_tag: No tag
+        view_restored: Your filters from last time are back.
         empty: No issue matches
         empty_hint: Widen the filters or show closed issues.
         column:
@@ -313,6 +314,7 @@ filter:
     release: Release
     tag: Tag
     clear: Clear all
+    clear_one: Clear this filter
 
 nav:
     home: Home

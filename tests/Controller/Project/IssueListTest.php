@@ -131,6 +131,48 @@ final class IssueListTest extends WebTestCase
         self::assertCount(0, $crawler->filter('input[name="assignees[]"]'));
     }
 
+    public function testAMenuNamesWhatItFiltersByAndCountsWhatItDoesNotName(): void
+    {
+        $this->signInAs('nadia.benali@cairn.test');
+
+        $crawler = $this->client->request('GET', '/MD/SPT/issues?places[]=new&places[]=to_test&places[]=done&places[]=gone&criticality[]=blocking');
+        $menu = static fn (string $name) => $crawler->filter('form#issue-filters [data-filter-menu]')->reduce(
+            static fn ($node) => $node->filter(\sprintf('input[name="%s"]', $name))->count() > 0,
+        );
+
+        $places = $menu('places[]');
+        $labels = $places->filter('label:has(input:checked)')->each(static fn ($node) => trim($node->text()));
+        self::assertCount(3, $labels, 'a place the list does not know is no choice');
+        self::assertSame($labels[0].', '.$labels[1], $places->filter('[data-filter-menu-summary]')->text(), 'the first two are named, in the order of the menu');
+        self::assertSame('+1', $places->filter('[data-filter-menu-more]:not([hidden])')->text());
+        self::assertNotNull($places->attr('data-active'));
+        self::assertCount(1, $places->filter('button[data-filter-menu-clear]'), 'one filter is taken off without the others');
+
+        $criticality = $menu('criticality[]');
+        self::assertSame('Blocking', $criticality->filter('[data-filter-menu-summary]')->text());
+        self::assertCount(1, $criticality->filter('[data-filter-menu-more][hidden]'));
+
+        $assignees = $menu('assignees[]');
+        self::assertNull($assignees->attr('data-active'));
+        self::assertCount(1, $assignees->filter('[data-filter-menu-summary][hidden]'), 'a menu nothing is chosen in says its name only');
+    }
+
+    public function testAFilterOfTheListAloneIsNothingToClearOnTheKanban(): void
+    {
+        $this->signInAs('thomas.girard@cairn.test');
+        $url = '/MD/SPT/issues/tracker/'.$this->scene->bugs->getId();
+
+        $crawler = $this->client->request('GET', $url.'?view=board&places[]=new');
+        self::assertCount(1, $crawler->filter('[data-filter-menu][data-filter-view="list"] input[name="places[]"][checked]'), 'the filter is kept for the list');
+        self::assertCount(1, $crawler->filter('[data-filters-target="clear"][hidden]'), 'the kanban shows every step: nothing narrows it');
+
+        $crawler = $this->client->request('GET', $url.'?places[]=new');
+        self::assertCount(0, $crawler->filter('[data-filters-target="clear"][hidden]'));
+
+        $crawler = $this->client->request('GET', $url.'?view=board&places[]=new&criticality[]=blocking');
+        self::assertCount(0, $crawler->filter('[data-filters-target="clear"][hidden]'));
+    }
+
     public function testThePlacesOfferedAreThoseOfTheWorkflowsOfTheList(): void
     {
         $this->signInAs('nadia.benali@cairn.test');

@@ -3,7 +3,7 @@ variants:
     default:
         args:
             label: Criticality
-            count: 0
+            chosen: []
             options:
                 - { value: blocking, label: Blocking, count: 1 }
                 - { value: high, label: High, count: 2 }
@@ -11,8 +11,17 @@ variants:
     with_selection:
         args:
             label: Criticality
-            count: 1
+            chosen: [Blocking]
             options:
                 - { value: blocking, label: Blocking, count: 1, checked: true }
                 - { value: high, label: High, count: 2 }
                 - { value: normal, label: Normal, count: 9 }
+    with_many:
+        args:
+            label: Criticality
+            chosen: [Blocking, High, Normal]
+            clearLabel: Clear this filter
+            options:
+                - { value: blocking, label: Blocking, count: 1, checked: true }
+                - { value: high, label: High, count: 2, checked: true }
+                - { value: normal, label: Normal, count: 9, checked: true }
