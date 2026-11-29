@@ -9,6 +9,7 @@ use App\Config\ConfigRegistry;
 use App\Entity\AutomationRule;
 use App\Entity\Project;
 use App\Security\Referents;
+use App\Security\RoleReferent;
 
 /**
  * The roles the active rules of a project aim at through their referent
@@ -26,13 +27,14 @@ final class MissingReferents
     }
 
     /**
-     * @param list<AutomationRule> $rules
+     * @param list<AutomationRule>             $rules
+     * @param array<string, RoleReferent>|null $referents who the project named, when the caller resolved them already
      *
      * @return array<string, array{label: string, reason: string, name: string}> role id => its label, why it has no referent (`none`: nobody is designated; `deactivated`: the account of who is; `other_role`: who is holds another role on the project now) and the name of who is designated, '' for nobody
      */
-    public function of(Project $project, array $rules): array
+    public function of(Project $project, array $rules, ?array $referents = null): array
     {
-        $referents = $this->referents->resolve($project);
+        $referents ??= $this->referents->resolve($project);
         $definition = $this->config->definition();
         $missing = [];
         foreach ($rules as $rule) {

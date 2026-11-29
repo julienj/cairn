@@ -7,6 +7,7 @@ namespace App\Twig\Components\Access;
 use App\Config\ConfigRegistry;
 use App\Entity\Membership;
 use App\Entity\Team;
+use App\Entity\TeamAccess;
 use App\Entity\TeamMember;
 use App\Entity\User;
 use App\Entity\Workspace;
@@ -106,6 +107,10 @@ final class OfWorkspace
     public function getSections(): array
     {
         $rows = [];
+        $people = array_map(static fn (Membership $membership): User => $membership->getUser(), $this->getMemberships());
+        // every row asks what its person holds: read for all of them at once
+        $this->access->warm($people);
+        $teamGrants = $this->teamAccesses->findByMembers($people);
         foreach ($this->getMemberships() as $membership) {
             $user = $membership->getUser();
             $role = $this->access->roleOn($user, $this->workspace) ?? $membership->getRole();
@@ -115,15 +120,18 @@ final class OfWorkspace
                 'user' => $user,
                 'source' => $own ? 'workspace' : 'team',
                 'membership' => $membership,
-                'teams' => $own ? '' : $this->teamsGiving($user, $role),
+                'teams' => $own ? '' : $this->teamsGiving($teamGrants[(int) $user->getId()] ?? [], $role),
                 'ownLabel' => $this->roleLabel($membership->getRole()),
-                // the role of the access is changed by its menu, the one a team gives is the team's
-                'roles' => $own ? $this->rolesFor($user) : [],
+                // the role of the access is changed by its menu, whichever way the one they hold came
+                'roles' => $this->rolesFor($user),
             ];
         }
-        foreach ($this->teamAccesses->findOnWorkspace($this->workspace) as $access) {
+        $accesses = $this->teamAccesses->findOnWorkspace($this->workspace);
+        $members = $this->teamMembers->findOfTeams(array_map(static fn (TeamAccess $access): Team => $access->getTeam(), $accesses));
+        foreach ($accesses as $access) {
             $team = $access->getTeam();
-            $rows[$access->getRole()][] = ['kind' => 'team', 'team' => $team, 'access' => $access, 'members' => $this->membersOf($team), 'roles' => $this->teamRolesFor($team)];
+            $names = implode(', ', array_map(static fn (TeamMember $member): string => $member->getUser()->getFullName(), $members[(int) $team->getId()] ?? []));
+            $rows[$access->getRole()][] = ['kind' => 'team', 'team' => $team, 'access' => $access, 'members' => $names, 'roles' => $this->teamRolesFor($team)];
         }
 
         $sections = [];
@@ -281,21 +289,19 @@ final class OfWorkspace
         return $this->loadedMemberships ??= $this->memberships->findOnWorkspace($this->workspace);
     }
 
-    private function teamsGiving(User $user, string $role): string
+    /**
+     * @param list<TeamAccess> $accesses what the teams of someone hold
+     */
+    private function teamsGiving(array $accesses, string $role): string
     {
         $names = [];
-        foreach ($this->teamAccesses->findByMember($user) as $access) {
+        foreach ($accesses as $access) {
             if ($access->isOn($this->workspace) && $access->getRole() === $role) {
                 $names[] = $access->getTeam()->getName();
             }
         }
 
         return implode(', ', array_unique($names));
-    }
-
-    private function membersOf(Team $team): string
-    {
-        return implode(', ', array_map(static fn (TeamMember $member): string => $member->getUser()->getFullName(), $this->teamMembers->findOfTeam($team)));
     }
 
     private function align(): void

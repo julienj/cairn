@@ -2,6 +2,7 @@
    The controls are plain HTML: a data-model attribute on a nested component would bind that component instead. #}
 {% set activityDetail = this.detail %}
 {% set activityTimeline = this.timeline %}
+{% set activityLinked = this.detail.linked %}
 {% set activityHidden = this.hiddenKinds %}
 {% set activityCounts = this.activityCounts %}
 {% set activityTransitions = this.transitions %}
@@ -36,7 +37,7 @@
                     </li>
                 {% endif %}
                 {% if entry.event %}
-                    <twig:Issue:JournalEntry :entry="entry.event" />
+                    <twig:Issue:JournalEntry :entry="entry.event" :linked="activityLinked[entry.event.text('key')] ?? null" />
                 {% endif %}
                 {% if entryComment %}
                     <li class="relative my-3 pl-[46px]">

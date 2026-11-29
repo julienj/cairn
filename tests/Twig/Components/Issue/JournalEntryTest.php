@@ -13,9 +13,6 @@ use App\Entity\Issue;
 use App\Entity\JournalEntry as Entry;
 use App\Entity\Tracker;
 use App\Entity\User;
-use App\Repository\IssueRepository;
-use App\Security\AccessControl;
-use App\Security\Viewer;
 use App\Tests\Config\Fixture\DefinitionFactory;
 use App\Tests\Security\AccessFixtures;
 use App\Twig\Components\Issue\JournalEntry;
@@ -28,7 +25,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 /**
  * The sentence of a journal line, built from what the entry recorded
  * (`journal_label`), and what the component of the thread draws of it:
- * its parts, its icon, the issue a link names.
+ * its parts, its icon. The issue a link names is read by ShowIssue.
  */
 final class JournalEntryTest extends KernelTestCase
 {
@@ -42,12 +39,7 @@ final class JournalEntryTest extends KernelTestCase
     {
         self::bootKernel();
         $this->labels = new JournalLabelExtension(self::getContainer()->get(TranslatorInterface::class));
-        $this->component = new JournalEntry(
-            $this->labels,
-            self::getContainer()->get(IssueRepository::class),
-            self::getContainer()->get(AccessControl::class),
-            self::getContainer()->get(Viewer::class),
-        );
+        $this->component = new JournalEntry($this->labels);
         $fixtures = new AccessFixtures(self::getContainer()->get(EntityManagerInterface::class));
         $this->claire = $fixtures->user('claire@client.test');
         $this->nadia = $fixtures->user('nadia@agency.test', internal: true);
@@ -133,7 +125,6 @@ final class JournalEntryTest extends KernelTestCase
 
         $this->component->entry = Entry::attachmentAdded($this->issue, $this->claire, new \App\Entity\Attachment($this->issue->getProject(), $this->issue, $this->claire, 'capture.png', 'image/png', 12));
         self::assertSame(['kind' => 'file', 'text' => 'capture.png'], $this->component->getParts()[1]);
-        self::assertNull($this->component->getLinkedIssue(), 'only a link names another issue');
     }
 
     public function testAPushIsOnePrivateEntryWithoutAuthorListingItsCommits(): void

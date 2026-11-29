@@ -37,10 +37,20 @@ final class HomeController extends AbstractController
         return $this->render('home.html.twig', [
             'today' => $clock->now(),
             'projects' => $queries->ask(new ListVisibleProjects($viewer, recent: self::PROJECTS)),
-            'waiting' => $queries->ask(new SearchIssues($viewer, assigneeId: $viewer->getId(), status: [PlaceStatus::Waiting], criticality: [Criticality::Low, Criticality::Normal, Criticality::High], perPage: self::SIGNALS)),
+            'waiting' => $queries->ask(new SearchIssues($viewer, assigneeId: $viewer->getId(), status: [PlaceStatus::Waiting], criticality: self::notBlocking(), perPage: self::SIGNALS)),
             'blocking' => $queries->ask(new SearchIssues($viewer, assigneeId: $viewer->getId(), criticality: [Criticality::Blocking], perPage: self::SIGNALS)),
             'assigned' => $queries->ask(new SearchIssues($viewer, assigneeId: $viewer->getId())),
             'created' => $queries->ask(new SearchIssues($viewer, authorId: $viewer->getId())),
         ]);
+    }
+
+    /**
+     * Every criticality but the one that has a panel of its own.
+     *
+     * @return list<Criticality>
+     */
+    private static function notBlocking(): array
+    {
+        return array_values(array_filter(Criticality::cases(), static fn (Criticality $criticality): bool => Criticality::Blocking !== $criticality));
     }
 }

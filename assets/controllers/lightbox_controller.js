@@ -27,6 +27,9 @@ export default class extends Controller {
             return;
         }
         event.preventDefault();
+        if (this.figure) {
+            return;
+        }
         const figure = template.content.firstElementChild.cloneNode(true);
         const image = figure.querySelector('img');
         image.src = this.srcValue;

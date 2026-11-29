@@ -2,7 +2,7 @@
    `this` is read before the nested components, whose blocks see their own `this`. #}
 {% set journalParts = this.parts %}
 {% set journalIcon = this.icon %}
-{% set journalLinked = this.linkedIssue %}
+{% set journalLinked = linked %}
 {% set journalVersions = this.versions %}
 {% set journalDeletedBody = this.deletedBody %}
 {% set journalPastille = 'mx-px inline-block h-5 max-w-64 truncate rounded-[5px] bg-surface px-1.5 align-top text-[11.5px] font-medium leading-5 text-body ring-1 ring-inset ring-line' %}

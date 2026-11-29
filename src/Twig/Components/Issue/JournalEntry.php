@@ -7,9 +7,6 @@ namespace App\Twig\Components\Issue;
 use App\Entity\Enum\JournalEntryType;
 use App\Entity\Issue;
 use App\Entity\JournalEntry as Entry;
-use App\Repository\IssueRepository;
-use App\Security\AccessControl;
-use App\Security\Viewer;
 use App\Twig\JournalLabelExtension;
 use Symfony\UX\TwigComponent\Attribute\AsTwigComponent;
 
@@ -17,19 +14,22 @@ use Symfony\UX\TwigComponent\Attribute\AsTwigComponent;
  * One line of the history of an issue: who did what, when. The sentence
  * comes from Twig/JournalLabelExtension, cut where its values stand, the
  * texts a rewriting or a deletion kept are readable behind a disclosure.
- * What a forge wrote (commits pushed, a merge request) is a card instead
- * (Ui:CodeCard), read by the template from the entry's data.
+ * What a forge wrote (commits pushed, a merge request) is a line too,
+ * read by the template from the entry's data and unfolded for the rest.
  */
 #[AsTwigComponent('Issue:JournalEntry')]
 final class JournalEntry
 {
     public Entry $entry;
 
+    /**
+     * The issue a link names, when the reader may see it (IssueDetail::$linked):
+     * the journal keeps its key, which says nothing of who may follow it.
+     */
+    public ?Issue $linked = null;
+
     public function __construct(
         private readonly JournalLabelExtension $labels,
-        private readonly IssueRepository $issues,
-        private readonly AccessControl $access,
-        private readonly Viewer $viewer,
     ) {
     }
 
@@ -66,20 +66,6 @@ final class JournalEntry
             JournalEntryType::Imported => 'archive-restore',
             default => 'history',
         };
-    }
-
-    /**
-     * The issue a link names, when the reader may see it: the journal keeps
-     * its key, which says nothing of who may follow it.
-     */
-    public function getLinkedIssue(): ?Issue
-    {
-        if (!\in_array($this->entry->getType(), [JournalEntryType::Linked, JournalEntryType::Unlinked], true)) {
-            return null;
-        }
-        $issue = $this->issues->findOneByKey($this->entry->text('key'));
-
-        return null !== $issue && $this->access->canSee($this->viewer->get(), $issue) ? $issue : null;
     }
 
     /**

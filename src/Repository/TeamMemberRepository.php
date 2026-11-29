@@ -38,6 +38,37 @@ class TeamMemberRepository extends ServiceEntityRepository
             ->getResult();
     }
 
+    /**
+     * The members of several teams at once, by name, for a page that
+     * lists teams.
+     *
+     * @param list<Team> $teams
+     *
+     * @return array<int, list<TeamMember>> by team id; a team without a member has no entry
+     */
+    public function findOfTeams(array $teams): array
+    {
+        if ([] === $teams) {
+            return [];
+        }
+        /** @var list<TeamMember> $found */
+        $found = $this->createQueryBuilder('m')
+            ->addSelect('u')
+            ->join('m.user', 'u')
+            ->where('m.team IN (:teams)')
+            ->setParameter('teams', $teams)
+            ->orderBy('u.lastName')
+            ->addOrderBy('u.firstName')
+            ->getQuery()
+            ->getResult();
+        $members = [];
+        foreach ($found as $member) {
+            $members[(int) $member->getTeam()->getId()][] = $member;
+        }
+
+        return $members;
+    }
+
     public function findOne(Team $team, User $user): ?TeamMember
     {
         return $this->findOneBy(['team' => $team, 'user' => $user]);

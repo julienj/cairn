@@ -30,6 +30,18 @@ class MembershipRepository extends ServiceEntityRepository
     }
 
     /**
+     * The roles of several users at once, for a page that asks about each.
+     *
+     * @param list<User> $users
+     *
+     * @return list<Membership>
+     */
+    public function findByUsers(array $users): array
+    {
+        return [] === $users ? [] : $this->findBy(['user' => $users]);
+    }
+
+    /**
      * The roles granted directly on a project, with their users, by name.
      *
      * @return list<Membership>

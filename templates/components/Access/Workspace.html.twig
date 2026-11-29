@@ -21,7 +21,17 @@
                             <twig:User:Identity :user="accessUser" :href="path('app_admin_user', { id: accessUser.id })" :detail="accessNote">
                                 <twig:block name="badges">{% if not accessUser.active %}<twig:Ui:Badge tone="gray" size="sm">{{ 'admin.user.state.deactivated'|trans }}</twig:Ui:Badge>{% elseif accessPending %}<twig:Ui:Badge tone="amber" size="sm">{{ 'admin.user.state.invited'|trans }}</twig:Ui:Badge>{% endif %}</twig:block>
                             </twig:User:Identity>
-                            <twig:Ui:RowMenu choiceParam="role" :choices="row.roles" :current="section.role" :choicesLabel="'admin.access.role'|trans" action="setRole" param="user" :value="accessUser.id" :label="'project.access.row_actions'|trans({ '%name%': accessUser.fullName })">
+                            {# Their own access is ticked, and changed there, even when a team gives them a broader role. #}
+                            {% set accessCurrent = row.membership.role %}
+                            <twig:Ui:RowMenu :choicesLabel="'admin.access.role'|trans" :label="'project.access.row_actions'|trans({ '%name%': accessUser.fullName })">
+                                <twig:block name="choices">
+                                    {% for accessRoleId, accessRoleLabel in row.roles %}
+                                        <twig:Ui:Dropdown:Item :active="accessRoleId == accessCurrent" data-action="live#action dropdown#close" data-live-action-param="setRole" data-live-role-param="{{ accessRoleId }}" data-live-user-param="{{ accessUser.id }}">
+                                            <span class="min-w-0 flex-1 truncate">{{ accessRoleLabel }}</span>
+                                            {% if accessRoleId == accessCurrent %}<twig:ux:icon name="lucide:check" class="h-4 w-4 shrink-0 text-brand" />{% endif %}
+                                        </twig:Ui:Dropdown:Item>
+                                    {% endfor %}
+                                </twig:block>
                                 {% if accessPending %}<twig:Ui:Dropdown:Item icon="send" data-action="live#action dropdown#close" data-live-action-param="resend" data-live-user-param="{{ accessUser.id }}"><span class="min-w-0 flex-1 truncate">{{ 'project.access.resend'|trans }}</span></twig:Ui:Dropdown:Item>{% endif %}
                                 <twig:Ui:Dropdown:Item icon="x" class="text-red" data-action="live#action dropdown#close" data-live-action-param="confirmRevoke" data-live-access-param="{{ row.membership.id }}"><span class="min-w-0 flex-1 truncate">{{ 'admin.access.revoke'|trans }}</span></twig:Ui:Dropdown:Item>
                             </twig:Ui:RowMenu>
@@ -35,7 +45,16 @@
                     <li class="group px-4 py-2" data-team="{{ accessTeam.id }}">
                         <div class="flex flex-wrap items-center gap-3">
                             <twig:Team:Identity :team="accessTeam" :href="path('app_admin_team', { id: accessTeam.id })" :members="row.members" />
-                            <twig:Ui:RowMenu choiceParam="role" :choices="row.roles" :current="section.role" :choicesLabel="'admin.access.role'|trans" action="setTeamRole" param="team" :value="accessTeam.id" :label="'project.access.row_actions'|trans({ '%name%': accessTeam.name })">
+                            {% set accessCurrent = section.role %}
+                            <twig:Ui:RowMenu :choicesLabel="'admin.access.role'|trans" :label="'project.access.row_actions'|trans({ '%name%': accessTeam.name })">
+                                <twig:block name="choices">
+                                    {% for accessRoleId, accessRoleLabel in row.roles %}
+                                        <twig:Ui:Dropdown:Item :active="accessRoleId == accessCurrent" data-action="live#action dropdown#close" data-live-action-param="setTeamRole" data-live-role-param="{{ accessRoleId }}" data-live-team-param="{{ accessTeam.id }}">
+                                            <span class="min-w-0 flex-1 truncate">{{ accessRoleLabel }}</span>
+                                            {% if accessRoleId == accessCurrent %}<twig:ux:icon name="lucide:check" class="h-4 w-4 shrink-0 text-brand" />{% endif %}
+                                        </twig:Ui:Dropdown:Item>
+                                    {% endfor %}
+                                </twig:block>
                                 <twig:Ui:Dropdown:Item icon="x" class="text-red" data-action="live#action dropdown#close" data-live-action-param="confirmRevokeTeam" data-live-access-param="{{ row.access.id }}"><span class="min-w-0 flex-1 truncate">{{ 'admin.access.revoke'|trans }}</span></twig:Ui:Dropdown:Item>
                             </twig:Ui:RowMenu>
                         </div>

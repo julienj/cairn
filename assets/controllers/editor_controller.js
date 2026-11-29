@@ -12,7 +12,8 @@ import { Placeholder } from '@tiptap/extensions';
  * hidden, stays the value: forms submit it and live components bind it
  * with data-model; every change writes the markdown back and fires
  * `input`. `#` suggests issues (`#MD-SPT-12`), `@` people
- * (`@[Claire Martin](user:12)`), pasted or dropped images are uploaded.
+ * (`@[Claire Martin](user:12)`), pasted or dropped images are uploaded,
+ * other files offered to the page as `editor:files`.
  * Mod+Enter and Escape are dispatched as `editor:submit` and
  * `editor:cancel` for the page to act on; `reset` empties it when the
  * page asks (a comment was posted). Lazy: TipTap and ProseMirror
@@ -205,20 +206,25 @@ export default class extends Controller {
      * Images go to the server one by one, then into the text at the cursor.
      * Any file is taken over, so that the browser never opens a dropped one.
      */
+    /*
+     * Files pasted or dropped in the text: the pictures go in it, where it
+     * can send them, and the rest is offered to what holds the editor
+     * (`editor:files`, taken by a dropzone as files of the form). Only what
+     * nobody takes is refused.
+     */
     uploadAll(files) {
         const all = Array.from(files ?? []);
-        if (all.length > 0 && '' === this.uploadUrlValue) {
-            this.toast(this.uploadFailedValue);
-
-            return true;
+        if (0 === all.length) {
+            return false;
         }
-        const images = all.filter((file) => file.type.startsWith('image/'));
-        if (all.length > 0 && 0 === images.length) {
-            this.toast(this.imagesOnlyValue);
-        }
+        const images = '' === this.uploadUrlValue ? [] : all.filter((file) => file.type.startsWith('image/'));
+        const others = all.filter((file) => !images.includes(file));
         images.forEach((file) => this.upload(file));
+        if (others.length > 0 && !this.dispatch('files', { detail: { files: others }, cancelable: true }).defaultPrevented) {
+            this.toast('' === this.uploadUrlValue ? this.uploadFailedValue : this.imagesOnlyValue);
+        }
 
-        return all.length > 0;
+        return true;
     }
 
     toast(message) {

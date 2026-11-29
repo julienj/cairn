@@ -28,7 +28,7 @@
 
         <div class="min-w-0 lg:col-start-1">
             {# A file dragged over the text says where it will land, and goes through the file input of the Files block (`dropzone`). #}
-            <section class="relative mt-5 rounded-lg border border-line bg-surface p-3 text-body leading-relaxed shadow-sm" data-controller="dropzone" data-action="dragenter->dropzone#enter dragover->dropzone#over dragleave->dropzone#leave drop->dropzone#drop">
+            <section class="relative mt-5 rounded-lg border border-line bg-surface p-3 text-body leading-relaxed shadow-sm" data-controller="dropzone" data-action="dragenter->dropzone#enter dragover->dropzone#over dragleave->dropzone#leave drop->dropzone#drop editor:files->dropzone#take">
                 <twig:Issue:Description :issue="issue" />
                 <twig:Issue:Files :issue="issue" />
                 <div class="pointer-events-none absolute inset-1 z-10 flex items-center justify-center gap-2.5 rounded-md border-[1.5px] border-dashed border-focus bg-brand-soft/95 text-[13px] font-medium text-brand opacity-0 transition-opacity duration-150 data-dropping:opacity-100" data-dropzone-target="overlay" aria-hidden="true">

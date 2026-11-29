@@ -15,7 +15,16 @@
                 <li class="group px-4 py-2" data-team="{{ teamAccessesTeam.id }}">
                     <div class="flex flex-wrap items-center gap-3">
                         <twig:Team:Identity :team="teamAccessesTeam" :href="path('app_admin_team', { id: teamAccessesTeam.id })" :detail="(teamAccessesTeam.internal ? 'admin.team.nature.internal' : 'admin.team.nature.external')|trans" />
-                        <twig:Ui:RowMenu choiceParam="role" :choices="row.roles" :current="section.role" :choicesLabel="'admin.access.role'|trans" action="setTeamRole" param="team" :value="teamAccessesTeam.id" :label="'project.access.row_actions'|trans({ '%name%': teamAccessesTeam.name })">
+                        {% set teamAccessesCurrent = section.role %}
+                            <twig:Ui:RowMenu :choicesLabel="'admin.access.role'|trans" :label="'project.access.row_actions'|trans({ '%name%': teamAccessesTeam.name })">
+                                <twig:block name="choices">
+                                    {% for teamAccessesRoleId, teamAccessesRoleLabel in row.roles %}
+                                        <twig:Ui:Dropdown:Item :active="teamAccessesRoleId == teamAccessesCurrent" data-action="live#action dropdown#close" data-live-action-param="setTeamRole" data-live-role-param="{{ teamAccessesRoleId }}" data-live-team-param="{{ teamAccessesTeam.id }}">
+                                            <span class="min-w-0 flex-1 truncate">{{ teamAccessesRoleLabel }}</span>
+                                            {% if teamAccessesRoleId == teamAccessesCurrent %}<twig:ux:icon name="lucide:check" class="h-4 w-4 shrink-0 text-brand" />{% endif %}
+                                        </twig:Ui:Dropdown:Item>
+                                    {% endfor %}
+                                </twig:block>
                             <twig:Ui:Dropdown:Item icon="x" class="text-red" data-action="live#action dropdown#close" data-live-action-param="confirmRevoke" data-live-access-param="{{ row.access.id }}"><span class="min-w-0 flex-1 truncate">{{ 'admin.access.revoke'|trans }}</span></twig:Ui:Dropdown:Item>
                         </twig:Ui:RowMenu>
                     </div>

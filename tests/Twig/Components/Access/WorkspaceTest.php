@@ -8,6 +8,7 @@ use App\Entity\Team;
 use App\Entity\User;
 use App\Message\Command\Team\AddTeamMember;
 use App\Message\Command\Team\CreateTeam;
+use App\Message\Command\Team\GrantTeamAccess;
 use App\Message\CommandBus;
 use App\Repository\MembershipRepository;
 use App\Repository\TeamAccessRepository;
@@ -121,6 +122,21 @@ final class WorkspaceTest extends KernelTestCase
         self::assertStringContainsString('Revoke this access?', (string) $component->render());
         $component->call('revokeTeam');
         self::assertNull($accesses->findOne($hosting, $this->scene->dupont));
+    }
+
+    public function testAnAccessIsStillChangedWhenATeamGivesMore(): void
+    {
+        $commands = self::getContainer()->get(CommandBus::class);
+        $paul = $this->user('paul.roussel@maison-dupont.test');
+        $clients = $commands->dispatch(new CreateTeam('Buyers', false));
+        \assert($clients instanceof Team);
+        $commands->dispatch(new AddTeamMember((int) $clients->getId(), (int) $paul->getId()));
+        $commands->dispatch(new GrantTeamAccess((int) $clients->getId(), $this->scene->dupont->getId(), null, 'client'));
+
+        $render = (string) $this->onWorkspace()->render();
+        $row = explode('</li>', explode(\sprintf('data-user="%d"', $paul->getId()), self::section($render, 'client'))[1] ?? '')[0];
+        self::assertStringContainsString('through the team Buyers', $row, 'he stands under the role his team gives');
+        self::assertStringContainsString('data-live-action-param="setRole" data-live-role-param="client"', $row, 'and his own access may still be changed there');
     }
 
     public function testOnlyTheAdministrationDrawsIt(): void

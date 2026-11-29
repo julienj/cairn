@@ -59,12 +59,16 @@ final class ListVisibleProjectsHandler
             ->setParameter('blocking', Criticality::Blocking);
         $this->visibility->restrictIssues($counts, $query->viewer);
 
-        /** @var list<array{project: int|string, open: int|string, waiting: int|string, blocking: int|string, lastActivity: string|\DateTimeInterface}> $rows */
+        /** @var list<array{project: int|string, open: int|string, waiting: int|string, blocking: int|string, lastActivity: string|\DateTimeImmutable}> $rows */
         $rows = $counts->getQuery()->getArrayResult();
+        $connection = $this->entityManager->getConnection();
+        $updatedAtType = (string) $this->entityManager->getClassMetadata(Issue::class)->getTypeOfField('updatedAt');
         $summaries = [];
         foreach ($rows as $row) {
             $id = (int) $row['project'];
-            $lastActivity = $row['lastActivity'] instanceof \DateTimeInterface ? \DateTimeImmutable::createFromInterface($row['lastActivity']) : new \DateTimeImmutable($row['lastActivity']);
+            // an aggregate comes back as the database wrote it: read as the column of the issue is
+            $lastActivity = $row['lastActivity'] instanceof \DateTimeImmutable ? $row['lastActivity'] : $connection->convertToPHPValue($row['lastActivity'], $updatedAtType);
+            \assert($lastActivity instanceof \DateTimeImmutable);
             $summaries[$id] = new ProjectSummary($projects[$id], (int) $row['open'], (int) $row['waiting'], (int) $row['blocking'], $lastActivity);
         }
 

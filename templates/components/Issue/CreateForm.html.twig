@@ -33,7 +33,7 @@
             {# One column of what is written, in the order it is written (the text, its files, the fields of the category), beside what is set. The files are after the form in the source and before its fields on the screen: `order` places them. #}
             {% set createRows = 2 + (failure ? 1 : 0) + (form.fields|length > 0 ? 1 : 0) %}
             <div class="relative flex flex-col gap-x-8 gap-y-5 transition duration-300 ease-out starting:translate-y-2 starting:opacity-0 lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start"
-                 data-controller="dropzone" data-action="dragenter->dropzone#enter dragover->dropzone#over dragleave->dropzone#leave drop->dropzone#drop">
+                 data-controller="dropzone" data-action="dragenter->dropzone#enter dragover->dropzone#over dragleave->dropzone#leave drop->dropzone#drop editor:files->dropzone#take">
             {{ form_start(form, { attr: form.vars.attr|merge({ id: 'issue-form', 'data-controller': 'autosubmit', 'data-action': 'live#action:prevent', 'data-live-action-param': 'save', class: 'contents' }) }) }}
                 {% if failure %}
                     <twig:Ui:Callout tone="danger" size="sm" role="alert" class="order-1 lg:col-start-1">{{ failure }}</twig:Ui:Callout>

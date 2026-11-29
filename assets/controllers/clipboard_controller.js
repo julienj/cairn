@@ -42,17 +42,16 @@ export default class extends Controller {
         this.doneTargets.forEach((element) => { element.hidden = !done; });
     }
 
-    /* The tooltip reads `data-tip`, where it puts a `title` aside, and comes when the pointer does. */
+    /* The tooltip shows `data-tip` in place of the `title`, and comes when the pointer does. */
     say(button, text) {
-        this.told ??= { button, tip: button.dataset.tip ?? button.getAttribute('title') ?? '' };
-        button.removeAttribute('title');
+        this.told = button;
         button.dataset.tip = text;
         button.dispatchEvent(new PointerEvent('pointerover', { bubbles: true }));
     }
 
     unsay() {
         if (this.told) {
-            this.told.button.dataset.tip = this.told.tip;
+            delete this.told.dataset.tip;
             this.told = null;
         }
     }

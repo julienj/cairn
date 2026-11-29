@@ -1,3 +1,4 @@
-component: Ui:Lightbox
+# Composite: rendered by lightbox.html.twig next to this file. The figure of the page, beside a link that opens its picture in it.
 variants:
-    default: {}
+    picture: { args: { caption: cart.png } }
+    long_caption: { args: { caption: 'Screenshot of the cart page on a phone, taken before the fix of the spinner.png' } }

@@ -1,28 +1,22 @@
-{# What may be done on a row of a list, behind one button that stands at the same place on every row and says whose row it is (`label`): the `choices` it offers (value => label) under `choicesLabel`, the `current` one ticked, each calling the live `action` with the value chosen (as `choiceParam`) and what it is for (`param`, `value`: `user` 12); then what the content adds, `Ui:Dropdown:Item`s. A row nothing may be done on keeps the place, empty, so that the rows stay aligned. #}
-{% props label, choices = {}, current = null, choicesLabel = null, action = null, choiceParam = 'choice', param = null, value = null %}
+{# What may be done on a row of a list, behind one button that stands at the same place on every row and says whose row it is (`label`): the choices it offers, `Ui:Dropdown:Item`s in the `choices` block under `choicesLabel`, the current one ticked by who writes them; then what the content adds, `Ui:Dropdown:Item`s too. A row nothing may be done on keeps the place, empty, so that the rows stay aligned. #}
+{% props label, choicesLabel = null %}
 {% set rowMenuClasses = html_cva(base: 'flex w-8 shrink-0 justify-end') %}
 {% set rowMenuExtra %}{% block content %}{% endblock %}{% endset %}
-{% set rowMenuChoices %}
-    {% for rowMenuValue, rowMenuLabel in choices %}
-        <twig:Ui:Dropdown:Item :active="rowMenuValue == current" data-action="live#action dropdown#close" data-live-action-param="{{ action }}" {{ ...{ ('data-live-' ~ choiceParam ~ '-param'): rowMenuValue }|merge(param ? { ('data-live-' ~ param ~ '-param'): value } : {}) }}>
-            <span class="min-w-0 flex-1 truncate">{{ rowMenuLabel }}</span>
-            {% if rowMenuValue == current %}<twig:ux:icon name="lucide:check" class="h-4 w-4 shrink-0 text-brand" />{% endif %}
-        </twig:Ui:Dropdown:Item>
-    {% endfor %}
-{% endset %}
+{% set rowMenuChoices %}{% block choices %}{% endblock %}{% endset %}
+{% set rowMenuHasChoices = rowMenuChoices|trim is not empty %}
 <span class="{{ rowMenuClasses.apply({}, attributes.render('class'))|tailwind_merge }}" {{ attributes }}>
-    {% if choices is not empty or rowMenuExtra|trim is not empty %}
+    {% if rowMenuHasChoices or rowMenuExtra|trim is not empty %}
         <twig:Ui:Dropdown align="right" class="shrink-0">
             <twig:block name="trigger">
                 <twig:Ui:IconButton icon="ellipsis" :label="label" aria-expanded="false" aria-haspopup="menu" data-action="dropdown#toggle" />
             </twig:block>
             <twig:block name="content">
-                {% if choices is not empty %}
+                {% if rowMenuHasChoices %}
                     {% if choicesLabel %}<div class="px-3 pb-0.5 pt-1.5 text-xs text-faint">{{ choicesLabel }}</div>{% endif %}
                     {{ rowMenuChoices }}
                 {% endif %}
                 {% if rowMenuExtra|trim is not empty %}
-                    <div class="{{ choices is not empty ? 'mt-1 border-t border-line-subtle pt-1' }}">{{ rowMenuExtra }}</div>
+                    <div class="{{ rowMenuHasChoices ? 'mt-1 border-t border-line-subtle pt-1' }}">{{ rowMenuExtra }}</div>
                 {% endif %}
             </twig:block>
         </twig:Ui:Dropdown>

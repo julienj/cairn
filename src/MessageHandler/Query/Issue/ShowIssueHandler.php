@@ -6,8 +6,10 @@ namespace App\MessageHandler\Query\Issue;
 
 use App\Entity\Attachment;
 use App\Entity\Comment;
+use App\Entity\Enum\JournalEntryType;
 use App\Entity\Issue;
 use App\Entity\JournalEntry;
+use App\Entity\User;
 use App\Message\Query\Issue\IssueDetail;
 use App\Message\Query\Issue\ShowIssue;
 use App\Message\Query\Issue\TimelineEntry;
@@ -79,7 +81,48 @@ final class ShowIssueHandler
             $this->workflows->placeOf($issue),
             $timeline,
             $this->attachments($issue, $publicOnly),
+            $this->linked($events, $query->viewer),
         );
+    }
+
+    /**
+     * The issues the history names as linked or unlinked, read at once,
+     * those the viewer may see only.
+     *
+     * @param list<JournalEntry> $events
+     *
+     * @return array<string, Issue> by key
+     */
+    private function linked(array $events, User $viewer): array
+    {
+        $keys = [];
+        foreach ($events as $event) {
+            if (\in_array($event->getType(), [JournalEntryType::Linked, JournalEntryType::Unlinked], true) && '' !== $event->text('key')) {
+                $keys[$event->text('key')] = true;
+            }
+        }
+        if ([] === $keys) {
+            return [];
+        }
+        /** @var list<Issue> $issues */
+        $issues = $this->entityManager->createQueryBuilder()
+            ->select('i', 't', 'p', 'w')
+            ->from(Issue::class, 'i')
+            ->join('i.tracker', 't')
+            ->join('i.project', 'p')
+            ->join('p.workspace', 'w')
+            ->where('i.key IN (:keys)')
+            ->setParameter('keys', array_map(strval(...), array_keys($keys)))
+            ->getQuery()
+            ->getResult();
+        $linked = [];
+        foreach ($issues as $issue) {
+            if ($this->access->canSee($viewer, $issue)) {
+                $linked[$issue->getKey()] = $issue;
+            }
+        }
+
+        return $linked;
     }
 
     /**

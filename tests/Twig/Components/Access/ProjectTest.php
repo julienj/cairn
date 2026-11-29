@@ -369,6 +369,40 @@ final class ProjectTest extends KernelTestCase
         self::assertMatchesRegularExpression(\sprintf('/confirmRevoke"[^>]*data-live-access-param="%d"/', $nadia->getId()), $managers);
     }
 
+    public function testWhatTheProjectGaveIsStillChangedWhenATeamGivesMore(): void
+    {
+        $commands = self::getContainer()->get(CommandBus::class);
+        $memberships = self::getContainer()->get(MembershipRepository::class);
+        $nadia = $this->user('nadia.benali@cairn.test');
+        $leads = $commands->dispatch(new CreateTeam('Leads', true));
+        \assert($leads instanceof Team);
+        $commands->dispatch(new AddTeamMember((int) $leads->getId(), (int) $nadia->getId()));
+        $commands->dispatch(new GrantTeamAccess((int) $leads->getId(), null, $this->scene->shop->getId(), 'project_manager'));
+        $component = $this->onProject('thomas.girard@cairn.test');
+
+        $row = explode('</li>', explode(\sprintf('data-user="%d"', $nadia->getId()), (string) $component->render())[1])[0];
+        self::assertMatchesRegularExpression('/aria-pressed|text-brand[^>]*data-live-action-param="setRole" data-live-role-param="developer"/', $row, 'her own access is the one ticked, under the role her team gives');
+        self::assertStringContainsString('data-live-role-param="project_manager"', $row, 'and another may be given her');
+
+        $render = (string) $component->call('setRole', ['user' => $nadia->getId(), 'role' => 'project_manager'])->render();
+        self::assertSame('project_manager', $memberships->findOneBy(['user' => $nadia, 'project' => $this->scene->shop])?->getRole());
+        self::assertStringNotContainsString('through the team Leads', self::section($render, 'project_manager'), 'she holds it by herself now');
+    }
+
+    public function testWhoInheritsTheirAccessIsNotInvitedAgainFromTheProject(): void
+    {
+        $commands = self::getContainer()->get(CommandBus::class);
+        $remi = $commands->dispatch(new CreateUser('remi.colin@natura.test', 'Rémi', 'Colin'));
+        self::assertInstanceOf(User::class, $remi);
+        $commands->dispatch(new GrantMembership((int) $remi->getId(), $this->scene->dupont->getId(), null, 'client'));
+
+        $render = (string) $this->onProject('thomas.girard@cairn.test')->render();
+        $row = explode('</li>', explode(\sprintf('data-user="%d"', $remi->getId()), $render)[1] ?? '')[0];
+        self::assertStringContainsString('Rémi Colin', $row);
+        self::assertStringContainsString('Invited', $row, 'waiting for his password');
+        self::assertStringNotContainsString('data-live-action-param="resend"', $row, 'the project invites its own members only (InviteUser)');
+    }
+
     /**
      * What the page draws under one role, from its head to the next one.
      */

@@ -9,6 +9,7 @@ use App\Config\ConfigRegistry;
 use App\Entity\Membership;
 use App\Entity\Project;
 use App\Entity\Team;
+use App\Entity\TeamAccess;
 use App\Entity\TeamMember;
 use App\Entity\User;
 use App\Entity\Workspace;
@@ -98,6 +99,9 @@ final class OfProject
     /** @var array<string, RoleReferent>|null read once per render, `align()` forgets it */
     private ?array $loadedReferents = null;
 
+    /** @var array<int, list<TeamAccess>>|null what teams give to who has a row, by user id; read once per render, `align()` forgets it */
+    private ?array $loadedTeamGrants = null;
+
     public function __construct(
         private readonly MembershipRepository $memberships,
         private readonly UserRepository $users,
@@ -168,6 +172,8 @@ final class OfProject
             $direct[(int) $membership->getUser()->getId()] = $membership;
         }
         $inherited = $this->getInherited();
+        // every row asks what its person holds: read for all of them at once
+        $this->access->warm($this->getPeople());
         $resolved = $this->getResolved();
         $candidates = $this->getCandidatesByRole();
         foreach (array_keys($direct + $inherited) as $userId) {
@@ -196,7 +202,8 @@ final class OfProject
                 'underLabel' => 'project' === $source && null !== $fromWorkspace ? $this->roleLabel($fromWorkspace->getRole()) : null,
                 'idleLabel' => 'project' !== $source && null !== $own ? $this->roleLabel($own->getRole()) : null,
                 'teams' => 'team' === $source ? $this->teamsGiving($user, $role) : '',
-                'roles' => $user->isActive() && 'team' !== $source ? $this->rolesFor($user) : [],
+                // what the project gives them is theirs to change, whichever way their role came
+                'roles' => $user->isActive() ? $this->rolesFor($user) : [],
                 'referent' => null !== $referent && $referent->holds && $referent->named()->getId() === $user->getId(),
                 'candidate' => null !== $carrier && \in_array($carrier, $candidates[$role] ?? [], true),
             ];
@@ -207,7 +214,10 @@ final class OfProject
         foreach ($this->teamAccesses->findOnWorkspace($this->project->getWorkspace()) as $access) {
             $workspaceAccesses[(int) $access->getTeam()->getId()] = $access;
         }
-        foreach ($this->teamAccesses->findOnProject($this->project) as $access) {
+        $projectAccesses = $this->teamAccesses->findOnProject($this->project);
+        $members = $this->teamMembers->findOfTeams(array_map(static fn (TeamAccess $access): Team => $access->getTeam(), [...array_values($workspaceAccesses), ...$projectAccesses]));
+        $membersOf = static fn (Team $team): string => implode(', ', array_map(static fn (TeamMember $member): string => $member->getUser()->getFullName(), $members[(int) $team->getId()] ?? []));
+        foreach ($projectAccesses as $access) {
             $team = $access->getTeam();
             $under = $workspaceAccesses[(int) $team->getId()] ?? null;
             unset($workspaceAccesses[(int) $team->getId()]);
@@ -220,13 +230,13 @@ final class OfProject
                 'own' => $access,
                 'underLabel' => $effective && null !== $under ? $this->roleLabel($under->getRole()) : null,
                 'idleLabel' => $effective ? null : $this->roleLabel($access->getRole()),
-                'members' => $this->membersOf($team),
+                'members' => $membersOf($team),
                 'roles' => $this->teamRolesFor($team),
             ];
         }
         foreach ($workspaceAccesses as $access) {
             $team = $access->getTeam();
-            $rows[$access->getRole()][] = ['kind' => 'team', 'team' => $team, 'source' => 'workspace', 'own' => null, 'underLabel' => null, 'idleLabel' => null, 'members' => $this->membersOf($team), 'roles' => $this->teamRolesFor($team)];
+            $rows[$access->getRole()][] = ['kind' => 'team', 'team' => $team, 'source' => 'workspace', 'own' => null, 'underLabel' => null, 'idleLabel' => null, 'members' => $membersOf($team), 'roles' => $this->teamRolesFor($team)];
         }
 
         $sections = [];
@@ -262,7 +272,7 @@ final class OfProject
      */
     public function getMissingReferents(): array
     {
-        return $this->missingReferents->of($this->project, $this->rules->findByProject($this->project));
+        return $this->missingReferents->of($this->project, $this->rules->findByProject($this->project), $this->getResolved());
     }
 
     /**
@@ -270,8 +280,9 @@ final class OfProject
      */
     private function teamsGiving(User $user, string $role): string
     {
+        $this->loadedTeamGrants ??= $this->teamAccesses->findByMembers($this->getPeople());
         $names = [];
-        foreach ($this->teamAccesses->findByMember($user) as $access) {
+        foreach ($this->loadedTeamGrants[(int) $user->getId()] ?? [] as $access) {
             if ($access->appliesTo($this->project) && $access->getRole() === $role) {
                 $names[] = $access->getTeam()->getName();
             }
@@ -280,9 +291,20 @@ final class OfProject
         return implode(', ', array_unique($names));
     }
 
-    private function membersOf(Team $team): string
+    /**
+     * Whoever has a row on the page: a membership on the project or on
+     * its workspace.
+     *
+     * @return list<User>
+     */
+    private function getPeople(): array
     {
-        return implode(', ', array_map(static fn (TeamMember $member): string => $member->getUser()->getFullName(), $this->teamMembers->findOfTeam($team)));
+        $people = [];
+        foreach ([...$this->getMemberships(), ...array_values($this->getInherited())] as $membership) {
+            $people[(int) $membership->getUser()->getId()] = $membership->getUser();
+        }
+
+        return array_values($people);
     }
 
     /**
@@ -547,6 +569,7 @@ final class OfProject
         $this->loadedInherited = null;
         $this->loadedCandidates = null;
         $this->loadedReferents = null;
+        $this->loadedTeamGrants = null;
         $this->loadedWorkspaceTeamRoles = null;
     }
 
