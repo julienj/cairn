@@ -19,6 +19,7 @@ use App\Entity\Enum\MergeRequestState;
 use App\Entity\Enum\ReleaseStatus;
 use App\Entity\Enum\TagColour;
 use App\Entity\Issue;
+use App\Entity\Membership;
 use App\Entity\Project;
 use App\Entity\Release;
 use App\Entity\Tag;
@@ -47,6 +48,7 @@ use App\Message\Command\Issue\ApplyTransition;
 use App\Message\Command\Issue\CreateIssue;
 use App\Message\Command\Issue\MoveIssue;
 use App\Message\Command\Issue\UpdateIssue;
+use App\Message\Command\Membership\SetReferent;
 use App\Message\Command\Project\UpdateProject;
 use App\Message\Command\Release\CreateRelease;
 use App\Message\Command\Release\UpdateRelease;
@@ -306,8 +308,7 @@ final class AppStory extends Story
     private function workspace(string $name, string $key, string $notes, string $manager, array $clients): Workspace
     {
         $workspace = WorkspaceFactory::createOne(['name' => $name, 'key' => $key, 'notes' => $notes]);
-        // The manager of a client answers for it on every project: the referent the automation rules aim at.
-        MembershipFactory::createOne(['user' => $this->users[$manager], 'workspace' => $workspace, 'role' => 'project_manager', 'referent' => true]);
+        MembershipFactory::createOne(['user' => $this->users[$manager], 'workspace' => $workspace, 'role' => 'project_manager']);
         foreach ($clients as $user => $role) {
             MembershipFactory::createOne(['user' => $this->users[$user], 'workspace' => $workspace, 'role' => $role]);
         }
@@ -323,6 +324,11 @@ final class AppStory extends Story
         $project = ProjectFactory::createOne(['workspace' => $workspace, 'name' => $name, 'key' => $key, 'description' => $description]);
         foreach ($developers as $developer) {
             MembershipFactory::createOne(['user' => $this->users[$developer], 'project' => $project, 'role' => 'developer']);
+        }
+        // The manager of a client answers for it on each of its projects: the referent the automation rules aim at.
+        $manager = $this->entityManager->getRepository(Membership::class)->findOneBy(['workspace' => $workspace->getId(), 'role' => 'project_manager']);
+        if (null !== $manager) {
+            $this->commands->dispatch(new SetReferent((int) $project->getId(), (int) $manager->getId()));
         }
 
         return $project;

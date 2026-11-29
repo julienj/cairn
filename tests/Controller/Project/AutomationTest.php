@@ -79,7 +79,7 @@ final class AutomationTest extends WebTestCase
         $thomas = $this->scene->user('thomas.girard@cairn.test');
         $access = $entityManager->getRepository(Membership::class)->findOneBy(['user' => $thomas]);
         self::assertNotNull($access);
-        self::getContainer()->get(CommandBus::class)->dispatch(new SetReferent((int) $access->getId(), true));
+        self::getContainer()->get(CommandBus::class)->dispatch(new SetReferent((int) $this->scene->shop->getId(), (int) $access->getId()));
 
         $this->client->loginUser($this->scene->user('julie.admin@cairn.test'));
         $this->client->request('GET', '/MD/SPT/settings/automations');

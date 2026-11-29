@@ -624,13 +624,8 @@ admin:
             access: Access
             settings: Settings
         access:
-            title: Teams
             intro: Every member of the team holds the role granted here. Access to a workspace applies to all of its projects; direct access to a project may only widen it.
-            help_workspace: every member of a team holds its role on all the projects of the workspace
-            help_project: every member of a team holds its role on this project
             empty_team: This team has no access yet.
-            empty_workspace: No team has access to this workspace yet.
-            empty_project: No team holds a role on this project directly.
             choose_team: Choose a team…
             search_team: Search for a team…
             incomplete: Choose the team or where to grant access, and the role.
@@ -664,30 +659,19 @@ admin:
         revoke: Revoke access
         revoke_confirm: Revoke this access?
         revoked: Access revoked.
+        no_one_matches: "No account and no team match."
+        own_role: 'their own access: "%role%"'
         referent_designated: Referent designated.
         referent_withdrawn: This role has no referent here any more.
         referents:
-            title: Referents
-            help_project: 'the person each role answers through on this project; the one designated here replaces the one of the workspace'
-            help_workspace: 'the person each role answers through on the projects of the workspace, except those that designate their own'
-            nobody: Nobody
-            from_project: Designated on this project
-            from_workspace: Inherited from the workspace
-            none: 'No referent: what the automations aim at them is skipped.'
-            none_workspace_only: 'No referent. This role is held on the workspace only: its referent is designated there.'
-            workspace: Answers on the projects of the workspace that designate none of their own.
-            replaces: 'Replaces %name%, the workspace referent, on this project only.'
-            inherited: 'Workspace referent: holds here as long as the project designates none of its own.'
-            inherited_only: 'Workspace referent. Nobody holds this role on the project itself to replace them.'
-            inherited_idle: '%name%, the workspace referent, does not answer here (account deactivated, or another role on this project).'
-            own_idle: '%name% is designated here but does not answer (account deactivated, or another role since).'
-            own_idle_fallback: '%name% is designated here but does not answer (account deactivated, or another role since): the workspace referent takes over.'
-            designate: Designate
-            change: Change
-            choose: 'Choose the "%role%" referent'
-            use_workspace: 'The one of the workspace: %name%'
-            use_nobody: No referent of its own
-            designate_in_workspace: Designate in the workspace →
+            none: "No referent"
+            idle: "%name% is designated but does not answer (account deactivated, or another role since)."
+            choose: "Choose the \"%role%\" referent"
+            withdraw: "No referent"
+            badge: "Referent"
+            designate_row: "Designate as referent"
+            withdraw_row: "No longer the referent"
+            nobody_to_name: "Nobody holds this role by an access of their own."
         search_user: Search a person…
         search_target: Search a workspace or a project…
         no_match: Nothing matches.
@@ -1183,6 +1167,7 @@ admin:
         unknown_role: 'The role "%role%" does not exist in the configuration.'
         internal_only_role: '%name% is external: the role "%role%" is for internal users only.'
         not_wider: 'The role "%role%" does not widen the role "%inherited%" inherited from the workspace.'
+        cannot_answer: '%name% cannot be the "%role%" referent here: it is not their role on this project, or their account is deactivated.'
         email_taken: 'An account already uses %email%.'
         last_admin: At least one active administrator must remain.
         has_history: '%name% wrote or holds issues, comments or files: deactivate the account instead.'
@@ -1329,37 +1314,39 @@ project:
             tracker_has_issues: 'The category "%name%" still holds issues (%count%): it can be archived, not deleted.'
     access:
         title: Access
-        add: Add someone
-        add_title: 'Add someone to %project%'
-        grant_submit: Give access
+        add: "Invite someone"
+        invite_title: "Invite someone to %project%"
+        invite_help: "For someone who has no account in Cairn yet. A person or a team that exists is added under the list."
+        invite_placeholder: name@company.com
+        known_account: "An account already uses this address: add it from the field under the list."
+        invite_incomplete: "Give a valid email address and a role."
         invite_hint: An invitation will be sent by email.
         intro: "Who takes part in this project, and with which role. The roles of the workspace %workspace% already apply here; a role given on the project can only widen them."
-        inherited: 'Inherited from the workspace %workspace%'
-        teams_inherited: 'Teams of the workspace %workspace%'
-        edit_in_workspace: Edit in the workspace →
-        no_inherited: Nobody holds a role on the workspace.
-        direct: Access to the project
-        direct_help: granted or widened here, valid on this project only
-        empty: Nobody holds a role on this project directly.
         inherits: 'inherits "%role%" from the workspace'
-        search: Name or email address
-        search_help: 'Choose an existing account to give it a role; type the address of someone new to create their account and invite them by mail.'
-        search_placeholder: Claire Martin, Maison Dupont, name@company.com…
+        search: "Person or team to add"
+        search_placeholder: "Add a person or a team: name, company, email…"
         state:
             member: Already has a role here
-            ceiling: Inherits the broadest role
+            ceiling: "No broader role to give"
             deactivated: Deactivated account
-            new: New account
         more_accounts: 'One more account matches: narrow the search.|%count% more accounts match: narrow the search.'
-        no_match: No account matches. Type an email address to invite someone.
-        invite_address: 'Invite %email%'
+        no_match: "No account and no team match. For someone who has no account, use \"Invite someone\"."
         choose_another: Choose someone else
-        new_account: 'No account uses %email%: an external account will be created and invited by mail.'
         invalid_account: Give the person a first name and a last name.
         invite: Create and invite
         invited: Account created, invitation sent.
         resend: Resend the invitation
         resent: Invitation sent.
+        empty: "Nobody has a role on this project yet."
+        widen_menu: "Widen on this project"
+        role_menu: "Role on this project"
+        row_actions: 'Actions on %name%'
+        by_teams: "through the team %teams%"
+        idle_direct: "\"%role%\" given here, without effect"
+        source:
+            project: "Project"
+            workspace: "Workspace"
+            team: "Team"
 
 workflow:
     diagram:

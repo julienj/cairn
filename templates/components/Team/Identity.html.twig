@@ -1,0 +1,11 @@
+{# A team where accesses are listed, beside the people (User:Identity): its square avatar, its name, a link with `href`, and under it the word that says it is a team, who is part of it (`members`, names) and what `detail` adds. It draws no element of its own: what holds it lays the avatar and the text out. #}
+{% props team, size = 'lg', href = null, members = null, detail = null %}
+<twig:Team:Avatar :team="team" :size="size" />
+<span class="min-w-0 flex-1 leading-tight">
+    {% if href %}
+        <a href="{{ href }}" class="block truncate text-sm text-strong hover:text-brand">{{ team.name }}</a>
+    {% else %}
+        <span class="block truncate text-sm text-strong">{{ team.name }}</span>
+    {% endif %}
+    <span class="block truncate text-xs text-muted">{{ 'issue.show.team'|trans }}{% if members is not null %} · {{ members ?: 'admin.team.members.count'|trans({ '%count%': 0 }) }}{% endif %}{% if detail %} · {{ detail }}{% endif %}</span>
+</span>

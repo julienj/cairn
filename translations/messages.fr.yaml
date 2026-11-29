@@ -624,13 +624,8 @@ admin:
             access: Accès
             settings: Paramètres
         access:
-            title: Équipes
             intro: Chaque membre de l'équipe tient le rôle accordé ici. L'accès à un espace vaut pour tous ses projets ; un accès direct à un projet ne peut que l'élargir.
-            help_workspace: chaque membre d'une équipe tient son rôle sur tous les projets de l'espace
-            help_project: chaque membre d'une équipe tient son rôle sur ce projet
             empty_team: Cette équipe n'a pas encore d'accès.
-            empty_workspace: Aucune équipe n'a encore accès à cet espace.
-            empty_project: Aucune équipe ne tient de rôle directement sur ce projet.
             choose_team: Choisir une équipe…
             search_team: Rechercher une équipe…
             incomplete: Choisissez l'équipe ou l'endroit où accorder l'accès, et le rôle.
@@ -664,30 +659,19 @@ admin:
         revoke: Retirer l'accès
         revoke_confirm: Retirer cet accès ?
         revoked: Accès retiré.
+        no_one_matches: "Aucun compte ni aucune équipe ne correspond."
+        own_role: 'son accès : « %role% »'
         referent_designated: Référent désigné.
         referent_withdrawn: Ce rôle n'a plus de référent ici.
         referents:
-            title: Référents
-            help_project: "la personne par qui chaque rôle répond sur ce projet ; celle désignée ici remplace celle de l'espace"
-            help_workspace: "la personne par qui chaque rôle répond sur les projets de l'espace, sauf ceux qui désignent la leur"
-            nobody: Personne
-            from_project: Désigné sur ce projet
-            from_workspace: Hérité de l'espace
-            none: "Aucun référent : ce que les automatisations lui adressent est sauté."
-            none_workspace_only: "Aucun référent. Ce rôle n'est détenu que sur l'espace : son référent s'y désigne."
-            workspace: "Répond sur les projets de l'espace qui ne désignent pas le leur."
-            replaces: "Remplace %name%, référent de l'espace, sur ce projet seulement."
-            inherited: "Référent de l'espace : vaut ici tant que le projet ne désigne pas le sien."
-            inherited_only: "Référent de l'espace. Personne ne détient ce rôle directement sur le projet pour le remplacer."
-            inherited_idle: "%name%, référent de l'espace, ne répond pas ici (compte désactivé, ou autre rôle sur ce projet)."
-            own_idle: "%name% est désigné ici mais ne répond pas (compte désactivé, ou autre rôle depuis)."
-            own_idle_fallback: "%name% est désigné ici mais ne répond pas (compte désactivé, ou autre rôle depuis) : le référent de l'espace reprend."
-            designate: Désigner
-            change: Changer
-            choose: 'Choisir le référent « %role% »'
-            use_workspace: "Celui de l'espace : %name%"
-            use_nobody: Aucun référent propre au projet
-            designate_in_workspace: "Désigner dans l'espace →"
+            none: "Aucun référent"
+            idle: "%name% est désigné mais ne répond pas (compte désactivé, ou autre rôle depuis)."
+            choose: "Choisir le référent « %role% »"
+            withdraw: "Aucun référent"
+            badge: "Référent"
+            designate_row: "Désigner comme référent"
+            withdraw_row: "Ne plus être référent"
+            nobody_to_name: "Personne ne tient ce rôle par un accès à son nom."
         search_user: Rechercher une personne…
         search_target: Rechercher un espace ou un projet…
         no_match: Rien ne correspond.
@@ -1183,6 +1167,7 @@ admin:
         unknown_role: 'Le rôle « %role% » n''existe pas dans la configuration.'
         internal_only_role: '%name% est externe : le rôle « %role% » est réservé aux internes.'
         not_wider: 'Le rôle « %role% » n''élargit pas le rôle « %inherited% » hérité de l''espace.'
+        cannot_answer: '%name% ne peut pas être référent « %role% » ici : ce n''est pas son rôle sur ce projet, ou son compte est désactivé.'
         email_taken: 'Un compte utilise déjà l''adresse %email%.'
         last_admin: Il doit rester au moins un administrateur actif.
         has_history: '%name% a écrit ou porte des demandes, des commentaires ou des fichiers : désactivez plutôt le compte.'
@@ -1329,37 +1314,39 @@ project:
             tracker_has_issues: 'La catégorie « %name% » contient encore des demandes (%count%) : elle peut être archivée, pas supprimée.'
     access:
         title: Accès
-        add: Ajouter une personne
-        add_title: 'Ajouter une personne à %project%'
-        grant_submit: Donner l'accès
+        add: "Inviter une personne"
+        invite_title: "Inviter une personne sur %project%"
+        invite_help: "Pour quelqu'un qui n'a pas encore de compte dans Cairn. Une personne ou une équipe qui existe s'ajoute sous la liste."
+        invite_placeholder: nom@societe.fr
+        known_account: "Un compte utilise déjà cette adresse : ajoutez-le depuis le champ sous la liste."
+        invite_incomplete: "Donnez une adresse e-mail valide et un rôle."
         invite_hint: Une invitation sera envoyée par e-mail.
         intro: "Qui participe à ce projet, et avec quel rôle. Les rôles de l'espace %workspace% s'appliquent déjà ici ; un rôle donné sur le projet ne peut que les élargir."
-        inherited: "Hérités de l'espace %workspace%"
-        teams_inherited: "Équipes de l'espace %workspace%"
-        edit_in_workspace: "Modifier dans l'espace →"
-        no_inherited: "Personne n'a de rôle sur l'espace."
-        direct: Accès du projet
-        direct_help: ajoutés ou élargis ici, valables sur ce projet seulement
-        empty: "Personne n'a de rôle directement sur ce projet."
         inherits: "hérite « %role% » de l'espace"
-        search: Nom ou adresse e-mail
-        search_help: "Choisissez un compte existant pour lui donner un rôle ; saisissez l'adresse d'une nouvelle personne pour créer son compte et l'inviter par e-mail."
-        search_placeholder: Claire Martin, Maison Dupont, nom@societe.fr…
+        search: "Personne ou équipe à ajouter"
+        search_placeholder: "Ajouter une personne ou une équipe : nom, société, e-mail…"
         state:
             member: A déjà un rôle ici
-            ceiling: Hérite du rôle le plus large
+            ceiling: "Aucun rôle plus large à lui donner"
             deactivated: Compte désactivé
-            new: Nouveau compte
         more_accounts: 'Un autre compte correspond : précisez la recherche.|%count% autres comptes correspondent : précisez la recherche.'
-        no_match: "Aucun compte ne correspond. Saisissez une adresse e-mail pour inviter quelqu'un."
-        invite_address: 'Inviter %email%'
+        no_match: "Aucun compte ni aucune équipe ne correspond. Pour quelqu'un qui n'a pas de compte, utilisez « Inviter une personne »."
         choose_another: Choisir une autre personne
-        new_account: "Aucun compte n'utilise %email% : un compte externe sera créé et invité par e-mail."
         invalid_account: Donnez un prénom et un nom à la personne.
         invite: Créer et inviter
         invited: Compte créé, invitation envoyée.
         resend: Renvoyer l'invitation
         resent: Invitation envoyée.
+        empty: "Personne n'a encore de rôle sur ce projet."
+        widen_menu: "Élargir sur ce projet"
+        role_menu: "Rôle sur ce projet"
+        row_actions: 'Actions sur %name%'
+        by_teams: "par l'équipe %teams%"
+        idle_direct: "« %role% » donné ici, sans effet"
+        source:
+            project: "Projet"
+            workspace: "Espace"
+            team: "Équipe"
 
 workflow:
     diagram:

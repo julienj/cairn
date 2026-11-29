@@ -38,15 +38,6 @@ class Membership implements RoleGrant
     #[ORM\JoinColumn(name: 'role', nullable: false)]
     private Role $role;
 
-    /**
-     * Whether this person is the one the role answers through where the
-     * membership applies: the project, or every project of the workspace
-     * that names no referent of its own (see Security\Referents). Nobody
-     * is one until someone says so.
-     */
-    #[ORM\Column(options: ['default' => false])]
-    private bool $referent = false;
-
     private function __construct(User $user, Role $role)
     {
         $this->user = $user;
@@ -97,30 +88,9 @@ class Membership implements RoleGrant
         return $this->role->getId();
     }
 
-    /**
-     * A referent is the referent of a role: another role takes the mark away.
-     */
     public function changeRole(Role $role): void
     {
-        if ($role->getId() !== $this->role->getId()) {
-            $this->referent = false;
-        }
         $this->role = $role;
-    }
-
-    public function isReferent(): bool
-    {
-        return $this->referent;
-    }
-
-    public function designateReferent(): void
-    {
-        $this->referent = true;
-    }
-
-    public function withdrawReferent(): void
-    {
-        $this->referent = false;
     }
 
     /**

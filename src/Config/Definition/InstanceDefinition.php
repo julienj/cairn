@@ -79,6 +79,28 @@ final readonly class InstanceDefinition
     }
 
     /**
+     * The roles that may be given to an account or a team, by what it is:
+     * an external one takes no internal-only role. With `$widerThan`,
+     * only those broader than that role: what a project may add to the
+     * role inherited from its workspace.
+     *
+     * @return array<string, string> role id => label, the broadest first
+     */
+    public function rolesFor(bool $internal, ?string $widerThan = null): array
+    {
+        $ceiling = null !== $widerThan ? $this->roleRank($widerThan) : null;
+        $roles = [];
+        foreach ($this->roles as $role) {
+            if (($role->internalOnly && !$internal) || (null !== $ceiling && $this->roleRank($role->id) >= $ceiling)) {
+                continue;
+            }
+            $roles[$role->id] = $role->label;
+        }
+
+        return $roles;
+    }
+
+    /**
      * Position of the role in the order of the instance: 0 is the broadest.
      */
     public function roleRank(string $id): int

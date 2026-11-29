@@ -1,0 +1,5 @@
+# Composite: rendered by rowGroup.html.twig next to this file. A group of rows under what they share.
+variants:
+    default: { args: { label: Developer, count: 2, head: '' } }
+    with_head: { args: { label: Developer, count: 2, head: 'Referent Nadia Benali' } }
+    without_count: { args: { label: Developer, count: null, head: '' } }

@@ -1,17 +1,18 @@
 {% extends 'project/settings/base.html.twig' %}
 
-{# Who holds a role on the project, people then teams, and the referent of each role: a page of the Configuration section like the others, in the same frame. Adding someone opens the dialog of `Membership:Grants`: the button calls its `open` action (`live-trigger`), and its link, `?add=1`, opens the page with the dialog. #}
+{# Who holds which role on the project, people and teams, role by role, and the referent of each: a page of the Configuration section like the others, in the same frame. A person or a team Cairn knows is added from the field that closes the card; the button of the page opens the dialog (`Access:Invite`) that invites whoever has no account. #}
 {% block settings_title %}{{ 'project.access.title'|trans }}{% endblock %}
 
 {% block settings_intro %}{{ 'project.access.intro'|trans({ '%workspace%': project.workspace.name }) }}{% endblock %}
 
 {% block settings_actions %}
-    <twig:Ui:Button variant="primary" icon="user-plus" href="{{ path('app_project_access', settingsRoute|merge({ add: 1 })) }}" data-controller="live-trigger" data-live-trigger-component-value="Membership:Grants" data-live-trigger-action-value="open" data-action="live-trigger#call">{{ 'project.access.add'|trans }}</twig:Ui:Button>
+    <twig:Ui:Button variant="primary" icon="user-plus" href="{{ path('app_project_access', settingsRoute|merge({ add: 1 })) }}" data-controller="live-trigger" data-live-trigger-component-value="Access:Invite" data-live-trigger-action-value="open" data-action="live-trigger#call">{{ 'project.access.add'|trans }}</twig:Ui:Button>
 {% endblock %}
 
 {% block settings_content %}
+    {# Siblings: the list, and the dialog that tells it when someone was invited. #}
     <div class="space-y-4">
-        <twig:Membership:Grants :project="project" :adding="adding" />
-        <twig:Team:Accesses :project="project" />
+        <twig:Access:Project :project="project" />
+        <twig:Access:Invite :project="project" :adding="adding" />
     </div>
 {% endblock %}

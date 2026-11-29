@@ -1,0 +1,52 @@
+{# The accesses of a workspace, in the administration, laid out by role as those of a project are (Ui:RowGroup): under each role whoever holds it on the workspace, people then teams. Nothing is inherited here and no referent is named. What may be done on a row is behind one button (Ui:RowMenu): its role is changed there, and the access taken back after a confirmation; a field closing the card adds a person or a team. `this` is read before the nested components, whose blocks see their own. #}
+{% set accessSections = this.sections %}
+<div {{ attributes }}>
+{# The root is the component's, which Live redraws; only the list fades while it reloads. #}
+<section class="rounded-lg border border-line bg-surface" data-loading="addClass(opacity-60)">
+    {% if error %}
+        <twig:Ui:Callout tone="danger" size="sm" role="alert" class="m-3">{{ error }}</twig:Ui:Callout>
+    {% endif %}
+    {% if accessSections is empty %}
+        <p class="px-4 py-6 text-center text-sm text-faint">{{ 'admin.access.empty_workspace'|trans }}</p>
+    {% endif %}
+    {% for section in accessSections %}
+        <twig:Ui:RowGroup :label="section.label" :count="section.rows|length" data-role="{{ section.role }}" class="{{ loop.first ? '[&>header]:rounded-t-lg' }}">
+            {% for row in section.rows %}
+                {% if row.kind == 'person' %}
+                    {% set accessUser = row.user %}
+                    {% set accessPending = accessUser.awaitsPassword %}
+                    {% set accessNote = row.source == 'team' ? 'project.access.by_teams'|trans({ '%teams%': row.teams }) ~ ' · ' ~ 'admin.access.own_role'|trans({ '%role%': row.ownLabel }) : null %}
+                    <li class="group px-4 py-2" data-user="{{ accessUser.id }}">
+                        <div class="flex flex-wrap items-center gap-3">
+                            <twig:User:Identity :user="accessUser" :href="path('app_admin_user', { id: accessUser.id })" :detail="accessNote">
+                                <twig:block name="badges">{% if not accessUser.active %}<twig:Ui:Badge tone="gray" size="sm">{{ 'admin.user.state.deactivated'|trans }}</twig:Ui:Badge>{% elseif accessPending %}<twig:Ui:Badge tone="amber" size="sm">{{ 'admin.user.state.invited'|trans }}</twig:Ui:Badge>{% endif %}</twig:block>
+                            </twig:User:Identity>
+                            <twig:Ui:RowMenu choiceParam="role" :choices="row.roles" :current="section.role" :choicesLabel="'admin.access.role'|trans" action="setRole" param="user" :value="accessUser.id" :label="'project.access.row_actions'|trans({ '%name%': accessUser.fullName })">
+                                {% if accessPending %}<twig:Ui:Dropdown:Item icon="send" data-action="live#action dropdown#close" data-live-action-param="resend" data-live-user-param="{{ accessUser.id }}"><span class="min-w-0 flex-1 truncate">{{ 'project.access.resend'|trans }}</span></twig:Ui:Dropdown:Item>{% endif %}
+                                <twig:Ui:Dropdown:Item icon="x" class="text-red" data-action="live#action dropdown#close" data-live-action-param="confirmRevoke" data-live-access-param="{{ row.membership.id }}"><span class="min-w-0 flex-1 truncate">{{ 'admin.access.revoke'|trans }}</span></twig:Ui:Dropdown:Item>
+                            </twig:Ui:RowMenu>
+                        </div>
+                        {% if revoking == row.membership.id %}
+                            {{ include('components/_revoke_confirm.html.twig') }}
+                        {% endif %}
+                    </li>
+                {% else %}
+                    {% set accessTeam = row.team %}
+                    <li class="group px-4 py-2" data-team="{{ accessTeam.id }}">
+                        <div class="flex flex-wrap items-center gap-3">
+                            <twig:Team:Identity :team="accessTeam" :href="path('app_admin_team', { id: accessTeam.id })" :members="row.members" />
+                            <twig:Ui:RowMenu choiceParam="role" :choices="row.roles" :current="section.role" :choicesLabel="'admin.access.role'|trans" action="setTeamRole" param="team" :value="accessTeam.id" :label="'project.access.row_actions'|trans({ '%name%': accessTeam.name })">
+                                <twig:Ui:Dropdown:Item icon="x" class="text-red" data-action="live#action dropdown#close" data-live-action-param="confirmRevokeTeam" data-live-access-param="{{ row.access.id }}"><span class="min-w-0 flex-1 truncate">{{ 'admin.access.revoke'|trans }}</span></twig:Ui:Dropdown:Item>
+                            </twig:Ui:RowMenu>
+                        </div>
+                        {% if revokingTeam == row.access.id %}
+                            {{ include('components/_revoke_confirm.html.twig', { revokeAction: 'revokeTeam', cancelAction: 'cancelRevokeTeam' }) }}
+                        {% endif %}
+                    </li>
+                {% endif %}
+            {% endfor %}
+        </twig:Ui:RowGroup>
+    {% endfor %}
+    {{ include('components/Access/_add.html.twig') }}
+</section>
+</div>

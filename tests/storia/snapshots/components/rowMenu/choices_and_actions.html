@@ -1,0 +1,21 @@
+<div class="flex items-center justify-end gap-3 rounded-lg border border-line bg-surface px-4 py-2">
+    <span class="min-w-0 flex-1 text-sm text-body">Nadia Benali</span>
+    <span class="flex w-8 shrink-0 justify-end" >
+            <div class="relative inline-block shrink-0" data-controller="dropdown" >
+                    <button type="button" title="Actions on Nadia Benali" aria-label="Actions on Nadia Benali" class="inline-flex shrink-0 items-center justify-center rounded-md text-faint transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-line disabled:pointer-events-none disabled:opacity-40 hover:bg-sunken hover:text-body h-7 w-7"  aria-expanded="false" aria-haspopup="menu" data-action="dropdown#toggle"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" height="1em" width="1em" class="h-4 w-4" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></g></svg></button>
+
+                <div data-dropdown-target="menu" class="hidden absolute top-full mt-1 z-50 rounded-lg border border-line bg-overlay text-body shadow-xl py-1 transition-[opacity,transform,display] transition-discrete duration-150 starting:-translate-y-1 starting:scale-[0.97] starting:opacity-0 [&amp;.hidden]:-translate-y-1 [&amp;.hidden]:scale-[0.97] [&amp;.hidden]:opacity-0 right-0 origin-top-right w-64">
+                                            <div class="px-3 pb-0.5 pt-1.5 text-xs text-faint">Role on this project</div>                                <button type="button" class="flex w-full items-center gap-2.5 px-3 py-2 text-left text-sm hover:bg-subtle focus-visible:bg-subtle focus-visible:outline-none text-body"  data-action="live#action dropdown#close" data-live-action-param="setRole" data-live-role-param="project_manager" data-live-user-param="12">
+        <span class="min-w-0 flex-1 truncate">Project manager</span>
+                    </button>
+            <button type="button" class="flex w-full items-center gap-2.5 px-3 py-2 text-left text-sm hover:bg-subtle focus-visible:bg-subtle focus-visible:outline-none text-brand"  data-action="live#action dropdown#close" data-live-action-param="setRole" data-live-role-param="developer" data-live-user-param="12">
+        <span class="min-w-0 flex-1 truncate">Developer</span>
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" height="1em" width="1em" class="h-4 w-4 shrink-0 text-brand" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 6L9 17l-5-5"></path></svg>        </button>
+
+                                                    <div class="mt-1 border-t border-line-subtle pt-1"><button type="button" class="flex w-full items-center gap-2.5 px-3 py-2 text-left text-sm hover:bg-subtle focus-visible:bg-subtle focus-visible:outline-none text-red" >
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" height="1em" width="1em" class="h-4 w-4 text-faint" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 6L6 18M6 6l12 12"></path></svg>    <span class="min-w-0 flex-1 truncate">Revoke access</span></button>
+    </div>
+                                </div>
+</div>
+    </span>
+</div>

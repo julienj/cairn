@@ -1,0 +1,46 @@
+{# The dialog that invites whoever has no account in Cairn yet onto a project: an external account, a role and an invitation. Closed, it draws nothing but its root, which the button of the page opens (`open`). `this` is read before the dialog, whose blocks see their own. #}
+{% set inviteSelectClasses = 'h-8 rounded-md border border-line-strong bg-surface py-0 pl-2 pr-8 text-sm text-body focus:border-focus focus:outline-none focus:ring-0' %}
+<div {{ attributes }}>
+    {% if adding %}
+        {% set inviteRoles = this.roles %}
+        {% set inviteCompanies = this.companies %}
+        <form data-action="live#action:prevent" data-live-action-param="invite">
+            <twig:Ui:Dialog :title="'project.access.invite_title'|trans({ '%project%': project.name })" closeAction="close" size="lg">
+                <twig:block name="content">
+                    <div class="space-y-4">
+                        {% if error %}
+                            <twig:Ui:Callout tone="danger" size="sm" role="alert">{{ error }}</twig:Ui:Callout>
+                        {% endif %}
+                        <twig:Ui:Form:Field :label="'admin.user.email'|trans" for="invite-email" :help="'project.access.invite_help'|trans" required compact>
+                            <twig:Ui:Form:Input type="email" id="invite-email" model="on(change)|email" :value="email" :placeholder="'project.access.invite_placeholder'|trans" autocomplete="off" data-controller="autofocus" />
+                        </twig:Ui:Form:Field>
+                        <div class="grid sm:grid-cols-2 gap-3">
+                            <twig:Ui:Form:Field :label="'admin.user.first_name'|trans" for="invite-first-name" required compact>
+                                <twig:Ui:Form:Input id="invite-first-name" model="norender|firstName" :value="firstName" autocomplete="off" />
+                            </twig:Ui:Form:Field>
+                            <twig:Ui:Form:Field :label="'admin.user.last_name'|trans" for="invite-last-name" required compact>
+                                <twig:Ui:Form:Input id="invite-last-name" model="norender|lastName" :value="lastName" autocomplete="off" />
+                            </twig:Ui:Form:Field>
+                        </div>
+                        <twig:Ui:Form:Field :label="'admin.user.company'|trans" for="invite-company" optional compact>
+                            <twig:Ui:Form:Combobox id="invite-company" model="norender|company" :value="company" :suggestions="inviteCompanies" />
+                        </twig:Ui:Form:Field>
+                        <twig:Ui:Form:Field :label="'admin.access.role'|trans" for="invite-role" required compact>
+                            <select id="invite-role" data-model="norender|newRole" class="{{ inviteSelectClasses }} w-full">
+                                <option value="">{{ 'admin.access.choose_role'|trans }}</option>
+                                {% for roleId, roleLabel in inviteRoles %}
+                                    <option value="{{ roleId }}" {{ roleId == newRole ? 'selected' }}>{{ roleLabel }}</option>
+                                {% endfor %}
+                            </select>
+                        </twig:Ui:Form:Field>
+                    </div>
+                </twig:block>
+                <twig:block name="footer">
+                    <twig:Ui:Button type="submit" variant="primary" icon="send" data-loading="addAttribute(disabled)">{{ 'project.access.invite'|trans }}</twig:Ui:Button>
+                    <twig:Ui:Button variant="ghost" data-action="live#action" data-live-action-param="close">{{ 'admin.cancel'|trans }}</twig:Ui:Button>
+                    <span class="ml-auto text-xs text-muted">{{ 'project.access.invite_hint'|trans }}</span>
+                </twig:block>
+            </twig:Ui:Dialog>
+        </form>
+    {% endif %}
+</div>

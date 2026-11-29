@@ -1,0 +1,6 @@
+# Composite: rendered by rowMenu.html.twig next to this file. What may be done on a row, behind one button.
+variants:
+    choices_and_actions: { args: { choices: { project_manager: Project manager, developer: Developer }, current: developer, choicesLabel: Role on this project, extra: true } }
+    choices_only: { args: { choices: { project_manager: Project manager, developer: Developer }, current: null, choicesLabel: Widen on this project, extra: false } }
+    actions_only: { args: { choices: {}, current: null, choicesLabel: null, extra: true } }
+    nothing_to_do: { args: { choices: {}, current: null, choicesLabel: null, extra: false } }

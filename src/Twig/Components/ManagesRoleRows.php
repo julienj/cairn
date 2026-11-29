@@ -9,19 +9,15 @@ use Symfony\UX\LiveComponent\Attribute\LiveArg;
 use Symfony\UX\LiveComponent\Attribute\LiveProp;
 
 /**
- * For the live components that list accesses, one row each: the role of a
- * row is a select bound to `roles`, and a row is taken back after a
- * confirmation in place (`revoking`, drawn by
- * `components/_revoke_confirm.html.twig`). The component says how a role
- * is changed and an access taken back, and reads its rows again in
- * `align()`. Needs ComponentToolsTrait, a `config` and a `translator`.
+ * For the live components that list accesses, one row each: a row is
+ * taken back after a confirmation in place (`revoking`, drawn by
+ * `components/_revoke_confirm.html.twig`), a role is named by its label,
+ * and what was done is said in a toast once the rows are read again
+ * (`align()`). The component says how an access is taken back. Needs
+ * ComponentToolsTrait, a `config` and a `translator`.
  */
 trait ManagesRoleRows
 {
-    /** @var array<int, string> access id => role, bound to the role of each row */
-    #[LiveProp(writable: true)]
-    public array $roles = [];
-
     /** The access whose removal waits for a confirmation. */
     #[LiveProp(writable: true)]
     public ?int $revoking = null;
@@ -49,7 +45,7 @@ trait ManagesRoleRows
     }
 
     /**
-     * Aligns the role of each row with the database, read again.
+     * Reads the rows again after a command.
      */
     abstract private function align(): void;
 

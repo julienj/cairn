@@ -10,7 +10,6 @@ use App\Message\Command\Team\CreateTeam;
 use App\Message\Command\Team\GrantTeamAccess;
 use App\Message\CommandBus;
 use App\Repository\TeamAccessRepository;
-use App\Security\AccessControl;
 use App\Tests\Scene\ShopScene;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
@@ -37,46 +36,6 @@ final class AccessesTest extends KernelTestCase
         $this->accounting = $this->team('Accounting', false, 'sophie.bernard@travelia.test');
     }
 
-    public function testATeamIsGivenARoleOnAWorkspaceThenItIsChangedAndRevoked(): void
-    {
-        $marc = $this->scene->user('marc.petit@cairn.test');
-        $component = $this->createLiveComponent('Team:Accesses', ['workspace' => $this->scene->dupont])->actingAs($this->scene->user('julie.admin@cairn.test'));
-        self::assertStringContainsString('No team has access to this workspace yet.', (string) $component->render());
-
-        $render = (string) $component->call('chooseTeam', ['team' => $this->hosting->getId()])->render();
-        self::assertStringContainsString('Hosting</span>', $render, 'the picker shows the choice');
-        $component->set('newRole', 'developer')->call('grant');
-
-        self::assertNotNull($component->getDispatchedBrowserEvent($component->render(), 'toast:show'));
-        self::assertSame('developer', $this->roleOf($marc, 'shop'));
-        $render = (string) $component->render();
-        self::assertStringContainsString('Marc Petit', $render, 'a row names the members of the team');
-
-        $access = self::getContainer()->get(TeamAccessRepository::class)->findOne($this->hosting, $this->scene->dupont);
-        self::assertNotNull($access);
-        $component->set('roles.'.$access->getId(), 'project_manager')->call('changeRole', ['access' => $access->getId()]);
-        self::assertSame('project_manager', $this->roleOf($marc, 'shop'));
-
-        $component->call('confirmRevoke', ['access' => $access->getId()]);
-        self::assertStringContainsString('Revoke this access?', (string) $component->render());
-        $component->call('revoke');
-        self::assertNull($this->roleOf($marc, 'shop'));
-    }
-
-    public function testAnExternalTeamIsOfferedNoInternalRoleAndARefusalIsShownInPlace(): void
-    {
-        $component = $this->createLiveComponent('Team:Accesses', ['workspace' => $this->scene->dupont])->actingAs($this->scene->user('julie.admin@cairn.test'));
-
-        $render = (string) $component->call('chooseTeam', ['team' => $this->accounting->getId()])->render();
-        $offered = explode('data-model="newRole"', $render)[1];
-        self::assertStringContainsString('<option value="client"', $offered);
-        self::assertStringNotContainsString('<option value="developer"', $offered);
-
-        $render = (string) $component->set('newRole', 'developer')->call('grant')->render();
-        self::assertStringContainsString('is for internal teams only', $render, 'whatever the request says');
-        self::assertSame([], self::getContainer()->get(TeamAccessRepository::class)->findOfTeam($this->accounting));
-    }
-
     public function testTheAccessesOfATeamAreListedAndOneIsAddedOnAProject(): void
     {
         $this->grant($this->hosting, workspaceId: $this->scene->dupont->getId(), role: 'developer');
@@ -89,36 +48,30 @@ final class AccessesTest extends KernelTestCase
 
         self::assertCount(2, self::getContainer()->get(TeamAccessRepository::class)->findOfTeam($this->hosting));
         self::assertStringContainsString('Choose the team or where to grant access, and the role.', (string) $component->call('grant')->render());
+
+        $accesses = self::getContainer()->get(TeamAccessRepository::class);
+        $onShop = $accesses->findOne($this->hosting, $this->scene->shop);
+        self::assertNotNull($onShop);
+        $id = (int) $onShop->getId();
+        $component->set('roles.'.$id, 'developer')->call('changeRole', ['access' => $id]);
+        self::assertStringContainsString('role="alert"', (string) $component->render(), 'what would not widen the role of the workspace is refused in place');
+
+        $component->call('confirmRevoke', ['access' => $id]);
+        self::assertStringContainsString('Revoke this access?', (string) $component->render());
+        $component->call('revoke');
+        self::assertCount(1, $accesses->findOfTeam($this->hosting));
     }
 
-    public function testTheManagerOfAProjectSeesTheTeamsOfTheWorkspaceAndGrantsWhatWidensThem(): void
+    public function testAnExternalTeamIsOfferedNoInternalRole(): void
     {
-        $this->grant($this->hosting, workspaceId: $this->scene->dupont->getId(), role: 'developer');
-        $component = $this->createLiveComponent('Team:Accesses', ['project' => $this->scene->shop])->actingAs($this->scene->user('thomas.girard@cairn.test'));
-
-        $render = (string) $component->render();
-        self::assertStringContainsString('Teams of the workspace Maison Dupont', $render);
-        self::assertStringContainsString('No team holds a role on this project directly.', $render);
-        self::assertStringNotContainsString('/admin/teams/', $render, 'no way into the administration for a manager');
-
-        $render = (string) $component->call('chooseTeam', ['team' => $this->hosting->getId()])->render();
+        $render = (string) $this->createLiveComponent('Team:Accesses', ['team' => $this->accounting])->actingAs($this->scene->user('julie.admin@cairn.test'))->render();
         $offered = explode('data-model="newRole"', $render)[1];
-        self::assertStringContainsString('<option value="project_manager"', $offered);
-        self::assertStringNotContainsString('<option value="developer"', $offered, 'what the team holds on the workspace widens nothing');
-
-        $component->set('newRole', 'project_manager')->call('grant');
-        self::assertSame('project_manager', $this->roleOf($this->scene->user('marc.petit@cairn.test'), 'shop'));
-        self::assertStringContainsString('inherits &quot;Developer&quot;', (string) $component->render());
+        self::assertStringContainsString('<option value="client"', $offered);
+        self::assertStringNotContainsString('<option value="developer"', $offered);
     }
 
-    public function testOnlyWhoManagesTheMembersDrawsIt(): void
+    public function testOnlyTheAdministrationDrawsIt(): void
     {
-        try {
-            $this->createLiveComponent('Team:Accesses', ['project' => $this->scene->shop])->actingAs($this->scene->user('nadia.benali@cairn.test'))->render();
-            self::fail('A developer drew the accesses of the teams of a project.');
-        } catch (AccessDeniedException) {
-        }
-
         $this->expectException(AccessDeniedException::class);
         $this->createLiveComponent('Team:Accesses', ['team' => $this->hosting])->actingAs($this->scene->user('thomas.girard@cairn.test'))->render();
     }
@@ -138,10 +91,5 @@ final class AccessesTest extends KernelTestCase
     private function grant(Team $team, string $role, ?int $workspaceId = null, ?int $projectId = null): void
     {
         self::getContainer()->get(CommandBus::class)->dispatch(new GrantTeamAccess((int) $team->getId(), $workspaceId, $projectId, $role));
-    }
-
-    private function roleOf(\App\Entity\User $user, string $project): ?string
-    {
-        return self::getContainer()->get(AccessControl::class)->roleOn($user, $this->scene->{$project});
     }
 }

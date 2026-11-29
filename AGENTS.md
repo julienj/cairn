@@ -314,7 +314,23 @@ src/
   `ListProjectMembers`; `TeamAccessRepository::holdsRoleOn()` asks it of
   one team. `Repository/RoleUsage` is the one place that counts where a
   role is in use: people, teams, templates. A referent stays a
-  person: `Membership` alone carries the mark.
+  person, named project by project and nowhere else (`ProjectReferent`,
+  `Security/Referents`): the membership of whoever holds the role there,
+  on the project or through its workspace, one per role, by whoever
+  manages the members of the project. A name holds while the account is
+  active and the role is still theirs on the project, and goes with the
+  membership or with its role.
+- **Who holds a role somewhere is one page, laid out by role**
+  (`Access:Project`, `Access:Workspace`, the teams of a template): under
+  each role whoever holds it there, people then teams, each once, under
+  the role they really have (the broadest of what they were given, a
+  team included), with the way it came. What may be done on a row is behind one button, at the same place on
+  each: a role is changed there; one that is inherited is widened, which moves its holder to
+  the section of the new role. These pages share what they draw
+  (`Ui:RowGroup`, `Ui:RowMenu`, the field that adds a person or a
+  team, `AddsFromOneField`), never their rules: each has its component
+  and calls its own commands. Where one person or one team holds a role
+  is another view (`Membership:Grants`, `Team:Accesses`).
 - **Some permissions are internal-only** (`Permission::internalOnly()`):
   those that show what external users never see, the configuration of a
   project among them, as a whole. What is only risky goes to any role an
@@ -664,6 +680,10 @@ src/
   `templates/components/Ui/`, used with the `Ui:` prefix. Components with a
   PHP class live in `templates/components/<Group>/` without the prefix: it
   alone tells a building block from a component that reads data or acts.
+  An anonymous component that draws one thing of the domain (a person, a
+  team: `User:Line`, `User:Identity`, `Team:Avatar`) is not of the kit
+  either: it lives in the group of what it draws, takes the entity as a
+  prop, and has no Storia view, which holds no data.
   - Classes always go through a CVA recipe (`html_cva`), and the root
     renders `class="{{ recipe.apply({…}, attributes.render('class'))|tailwind_merge }}" {{ attributes }}`.
   - Props are what changes the look; `name` and `value` are plain

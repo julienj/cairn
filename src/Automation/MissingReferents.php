@@ -32,8 +32,7 @@ final class MissingReferents
      */
     public function of(Project $project, array $rules): array
     {
-        $present = $this->referents->all($project);
-        $marked = $this->referents->marked($project);
+        $referents = $this->referents->resolve($project);
         $definition = $this->config->definition();
         $missing = [];
         foreach ($rules as $rule) {
@@ -47,10 +46,10 @@ final class MissingReferents
             }
             foreach ($actions as $action) {
                 $target = Target::parse($action->params['target'] ?? null);
-                if (Target::REFERENT !== $target?->kind || isset($present[$target->argument])) {
+                if (Target::REFERENT !== $target?->kind || null !== ($referents[$target->argument] ?? null)?->user()) {
                     continue;
                 }
-                $holder = $marked[$target->argument] ?? null;
+                $holder = ($referents[$target->argument] ?? null)?->named();
                 $missing[$target->argument] = [
                     'label' => $definition->role($target->argument)->label,
                     'reason' => match (true) {
