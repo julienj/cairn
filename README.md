@@ -28,7 +28,14 @@ Symfony 8.2 on PHP 8.5, Doctrine ORM on PostgreSQL, Messenger for emails and sch
 
 ## Status
 
-Cairn has no release yet and is not ready for production. Among other things, it depends on Symfony 8.2, which is still in beta (`minimum-stability: beta` in `composer.json`).
+Cairn is under active development. It is usable today, but it has not reached 1.0, and structural changes can still happen between two releases: a feature reworked, a screen moved, a change to the configuration or to the API.
+
+What you can count on:
+
+- **Your data follows.** Every change to the database comes with a migration, applied when you update.
+- **Releases are numbered `0.x.y`.** A change of `x` may ask something of you; the release notes say what.
+
+Before updating, read the [release notes](https://github.com/julienj/cairn/releases) and make a backup. Run a specific tag (`0.x.y`) rather than `latest` or `edge` if you want to choose when changes reach you.
 
 ## Installation
 
