@@ -11,7 +11,8 @@
 {% set cardShown = standalone ? cardStatement.lines : cardStatement.lines|slice(0, 5) %}
 {% set cardByStatus = standalone ? this.byStatus : [] %}
 {# On its own page, the lines are read by status: a radio per status that has lines, which hides the others without asking the server. #}
-{% set cardFilterClasses = standalone ? "has-[[value=to_estimate]:checked]:[&_tr[data-status]:not([data-status=to_estimate])]:hidden has-[[value=pending]:checked]:[&_tr[data-status]:not([data-status=pending])]:hidden has-[[value=approved]:checked]:[&_tr[data-status]:not([data-status=approved])]:hidden has-[[value=refused]:checked]:[&_tr[data-status]:not([data-status=refused])]:hidden" : '' %}
+{# In a block, not a string: Tailwind reads an underscore as a space unless it is escaped, and Twig drops the backslash of a string. #}
+{% set cardFilterClasses %}{% if standalone %}has-[[value=to\_estimate]:checked]:[&_tr[data-status]:not([data-status=to\_estimate])]:hidden has-[[value=pending]:checked]:[&_tr[data-status]:not([data-status=pending])]:hidden has-[[value=approved]:checked]:[&_tr[data-status]:not([data-status=approved])]:hidden has-[[value=refused]:checked]:[&_tr[data-status]:not([data-status=refused])]:hidden{% endif %}{% endset %}
 <section {{ attributes.defaults({ class: 'rounded-[10px] border border-line bg-surface shadow-sm ' ~ cardFilterClasses }) }} data-loading="addClass(opacity-60)">
     <div class="px-4 py-3.5">
         <div class="mb-3.5 flex flex-wrap items-center gap-x-3 gap-y-2">
