@@ -9,7 +9,7 @@
 {% set headerTabs = [
     { href: path('app_home'), label: 'nav.home'|trans, icon: 'home', active: headerRoute == 'app_home' },
     { href: path('app_my_issues_assigned'), label: 'nav.my_issues'|trans, icon: 'inbox', active: headerRoute starts with 'app_my_issues' },
-    { href: path('app_projects'), label: 'nav.projects'|trans, icon: 'folders', active: headerRoute == 'app_projects' },
+    { href: path('app_projects'), label: 'nav.projects'|trans, icon: 'folders', active: headerRoute starts with 'app_projects' },
 ] %}
 {% set headerTabClasses = html_cva(
     base: 'inline-flex h-8 items-center rounded-md px-2.5 text-sm',

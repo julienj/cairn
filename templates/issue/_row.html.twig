@@ -1,13 +1,13 @@
-{# One issue on a line, in a short list (the home page): key, title with an optional `reason` it is listed for, criticality, place, last update. #}
-{% set reason = reason ?? null %}
+{# One issue on a line, in a short list across projects (the home page): its key, its title, its project, its step, its criticality, when it moved last. The whole line opens the issue: the link of its title is stretched over it. #}
 {% set issueHref = path('app_issue_show', { workspaceKey: issue.project.workspace.key, projectKey: issue.project.key, number: issue.number }) %}
-<li class="flex items-center gap-3 px-4 py-2 hover:bg-subtle">
-    <twig:Ui:IssueKey :key="issue.key" :href="issueHref" class="w-28 shrink-0" />
-    <span class="flex-1 min-w-0">
-        <a href="{{ issueHref }}" class="block truncate text-strong hover:text-brand">{{ issue.title }}</a>
-        {% if reason %}<span class="block text-xs text-amber">{{ reason }}</span>{% endif %}
+<li class="group relative flex items-center gap-3 px-4 py-2 hover:bg-subtle">
+    <twig:Ui:IssueKey :key="issue.key" class="w-28 shrink-0 group-hover:text-body" />
+    <span class="flex min-w-0 flex-1 items-center gap-2">
+        <a href="{{ issueHref }}" title="{{ issue.title }}" class="min-w-0 truncate text-strong group-hover:text-brand after:absolute after:inset-0 focus:outline-none focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-focus">{{ issue.title }}</a>
+        {% if issue.private %}<span class="relative z-[1] grid h-[18px] w-[18px] shrink-0 place-items-center rounded-[5px] bg-amber-soft text-amber ring-1 ring-inset ring-amber-line" title="{{ 'issue.private'|trans }} · {{ 'issue.comment.private_help'|trans }}"><twig:ux:icon name="lucide:lock" class="h-2.5 w-2.5" /></span>{% endif %}
     </span>
-    <twig:Ui:Criticality:Badge :criticality="issue.criticality.value" />
-    <span class="hidden sm:block w-40 shrink-0"><twig:Ui:Status:Step :status="issue_status(issue)" :label="issue_place(issue)" /></span>
-    <span class="hidden md:inline w-20 shrink-0 text-right text-xs text-faint">{{ issue.updatedAt|format_date('short') }}</span>
+    <span class="hidden lg:block w-28 shrink-0 truncate text-xs text-muted">{{ issue.project.name }}</span>
+    <span class="hidden sm:block w-32 shrink-0 truncate text-[13px]"><twig:Ui:Status:Step :status="issue_status(issue)" :label="issue_place(issue)" /></span>
+    <span class="hidden md:block w-24 shrink-0"><twig:Ui:Criticality:Badge :criticality="issue.criticality.value" quiet /></span>
+    <time datetime="{{ issue.updatedAt|date('c') }}" class="hidden sm:block w-32 shrink-0 whitespace-nowrap text-right text-xs text-faint">{{ issue.updatedAt|format_date('medium') }} <span class="text-muted">{{ issue.updatedAt|format_time('short') }}</span></time>
 </li>

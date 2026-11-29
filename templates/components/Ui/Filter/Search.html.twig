@@ -1,7 +1,8 @@
-{# The search field of a filter bar, w-72 unless the caller sets its width with `class`; `model` becomes its `data-model` in a live component. #}
-{% props name = 'q', value = '', placeholder = null, model = null %}
-{% set filterSearchClasses = html_cva(base: 'flex w-72 items-center gap-1.5 h-7 rounded-md border border-line bg-surface px-2 text-faint focus-within:border-focus') %}
-<label class="{{ filterSearchClasses.apply({}, attributes.render('class'))|tailwind_merge }}" {{ attributes }}>
+{# The search field of a filter bar, w-72 unless the caller sets its width with `class`; `model` becomes its `data-model` in a live component. `shortcut` is a key that brings the caret to it from anywhere on the page (`hotkey` controller), written at its end until one types there. #}
+{% props name = 'q', value = '', placeholder = null, model = null, shortcut = null %}
+{% set filterSearchClasses = html_cva(base: 'group/search flex w-72 items-center gap-1.5 h-7 rounded-md border border-line bg-surface px-2 text-faint focus-within:border-focus') %}
+<label class="{{ filterSearchClasses.apply({}, attributes.render('class'))|tailwind_merge }}" {{ attributes.defaults(shortcut ? { 'data-controller': 'hotkey', 'data-hotkey-key-value': shortcut } : {}) }}>
     <twig:ux:icon name="lucide:search" class="h-3.5 w-3.5" />
     <input type="search" name="{{ name }}"{% if model %} data-model="{{ model }}"{% endif %} value="{{ value }}" placeholder="{{ placeholder ?? 'filter.search'|trans }}" class="w-full min-w-0 border-0 bg-transparent p-0 text-xs text-body outline-none placeholder:text-faint focus:ring-0">
+    {% if shortcut %}<kbd class="shrink-0 rounded border border-line bg-subtle px-1 font-mono text-[10px] leading-4 text-muted group-focus-within/search:hidden" aria-hidden="true">{{ shortcut }}</kbd>{% endif %}
 </label>

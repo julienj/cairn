@@ -407,6 +407,8 @@ auth:
 home:
     greeting: 'Bonjour %name%'
     assigned_count: '{0}Aucune demande ouverte ne vous est assignée|{1}1 demande ouverte vous est assignée|]1,Inf[ %count% demandes ouvertes vous sont assignées'
+    blocking_count: '{1}, dont 1 bloquante|]1,Inf[, dont %count% bloquantes'
+    mine: Mes demandes
     projects:
         title: Mes projets
         hint: les plus actifs d'abord
@@ -417,7 +419,7 @@ home:
     signals:
         title: À regarder en premier
         blocking: Bloquante, assignée à vous
-        waiting: Votre demande est en attente
+        waiting: En attente, assignée à vous
 
 my_issues:
     heading: Mes demandes
@@ -429,7 +431,12 @@ my_issues:
 
 projects:
     title: Projets
-    search: Nom ou code du projet, nom de l'espace…
+    search: Projet, code ou espace
+    intro: Les projets que vous pouvez ouvrir, espace par espace.
+    active: Actifs
+    archived: Archivés
+    none_active: Aucun projet actif
+    none_archived: Aucun projet archivé
     count: '{1}1 projet|]1,Inf[ %count% projets'
     no_match: Aucun projet ne correspond.
 
@@ -1217,7 +1224,7 @@ project:
         waiting: En attente
         blocking: Bloquantes ouvertes
         archived: Archivé
-        read_only: Archivé · lecture seule
+        moved: Dernier mouvement
     read_only:
         archived: 'Ce projet est archivé : il est en lecture seule, plus rien n''y peut être modifié.'
         workspace_archived: 'L''espace %workspace% est archivé : ce projet est en lecture seule, plus rien n''y peut être modifié.'

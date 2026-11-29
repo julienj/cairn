@@ -3,58 +3,76 @@
 {% block page_title %}{{ 'nav.home'|trans }}{% endblock %}
 
 {% block content %}
-    <div class="mx-auto max-w-page px-4 sm:px-6 py-6 space-y-6">
+    <div class="mx-auto max-w-page px-4 sm:px-6 py-6 space-y-7">
         <div class="flex items-center gap-3">
             <twig:User:Avatar :user="app.user" size="2xl" />
-            <div>
+            <div class="min-w-0">
                 <h1 class="text-xl font-semibold text-strong">{{ 'home.greeting'|trans({ '%name%': app.user.firstName }) }}</h1>
-                <div class="text-xs text-muted">{{ 'home.assigned_count'|trans({ '%count%': assigned.total }) }}</div>
+                <p class="text-[13px] text-muted first-letter:uppercase">
+                    <time datetime="{{ today|date('Y-m-d') }}">{{ today|format_date('full') }}</time>
+                    · {{ 'home.assigned_count'|trans({ '%count%': assigned.total }) }}{% if blocking.total > 0 %}{{ 'home.blocking_count'|trans({ '%count%': blocking.total }) }}{% endif %}
+                </p>
             </div>
         </div>
 
-        <section>
-            <div class="mb-2 flex items-center gap-2">
-                <h2 class="font-semibold text-strong">{{ 'home.projects.title'|trans }}</h2>
-                <span class="text-xs text-faint">{{ 'home.projects.hint'|trans }}</span>
+        {# What to look at first, among what is assigned to the viewer: a line each, which says why under its title, the first of each reason; the count is of all of them. #}
+        {% if waiting.total > 0 or blocking.total > 0 %}
+            <section id="home-signals" class="space-y-2" aria-labelledby="home-signals-title">
+                <div class="flex items-baseline gap-2 px-1">
+                    <h2 id="home-signals-title" class="font-semibold text-strong">{{ 'home.signals.title'|trans }}</h2>
+                    <span class="text-xs tabular-nums text-muted">{{ blocking.total + waiting.total }}</span>
+                </div>
+                <ul class="overflow-hidden rounded-lg border border-line bg-surface divide-y divide-line-subtle">
+                    {% for issue in blocking.items %}{{ include('issue/_signal_row.html.twig', { signal: 'blocking', reason: 'home.signals.blocking'|trans }) }}{% endfor %}
+                    {% for issue in waiting.items %}{{ include('issue/_signal_row.html.twig', { signal: 'waiting', reason: 'home.signals.waiting'|trans }) }}{% endfor %}
+                </ul>
+            </section>
+        {% endif %}
+
+        {# The viewer's issues, assigned then created: one list shown at a time, chosen by the radios of the rail, which the classes of the two lists read (`group-has-`). Nothing is asked of the server, and no script holds the choice. #}
+        <section id="home-mine" class="group/mine overflow-hidden rounded-lg border border-line bg-surface" aria-labelledby="home-mine-title">
+            <div class="flex flex-wrap items-center gap-3 border-b border-line-subtle px-4 py-2.5">
+                <h2 id="home-mine-title" class="font-semibold text-strong">{{ 'home.mine'|trans }}</h2>
+                <twig:Ui:Filter:Segments :label="'home.mine'|trans">
+                    <twig:Ui:Filter:Segment name="mine" value="assigned" checked>{{ 'nav.issues.assigned'|trans }} <span class="font-normal tabular-nums text-muted">{{ assigned.total }}</span></twig:Ui:Filter:Segment>
+                    <twig:Ui:Filter:Segment name="mine" value="created">{{ 'nav.issues.created'|trans }} <span class="font-normal tabular-nums text-muted">{{ created.total }}</span></twig:Ui:Filter:Segment>
+                </twig:Ui:Filter:Segments>
+            </div>
+            {% for list in [
+                { name: 'assigned', issues: assigned, href: path('app_my_issues_assigned'), classes: 'group-has-[[value=created]:checked]/mine:hidden' },
+                { name: 'created', issues: created, href: path('app_my_issues_created'), classes: 'hidden group-has-[[value=created]:checked]/mine:block' },
+            ] %}
+                <div data-list="{{ list.name }}" class="{{ list.classes }} transition-[opacity,translate] duration-200 starting:translate-y-1 starting:opacity-0">
+                    {% if list.issues.items is empty %}
+                        <twig:Ui:EmptyState :title="'home.issues_empty'|trans" size="sm" />
+                    {% else %}
+                        <ul class="divide-y divide-line-subtle">
+                            {% for issue in list.issues.items|slice(0, 6) %}{{ include('issue/_row.html.twig') }}{% endfor %}
+                        </ul>
+                        <a href="{{ list.href }}" class="block border-t border-line-subtle px-4 py-2 text-xs text-brand hover:underline">{{ 'panel.see_all'|trans }} <span class="tabular-nums text-muted">{{ list.issues.total }}</span></a>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </section>
+
+        <section class="space-y-2" aria-labelledby="home-projects-title">
+            <div class="flex items-baseline gap-2 px-1">
+                <h2 id="home-projects-title" class="font-semibold text-strong">{{ 'home.projects.title'|trans }}</h2>
+                <span class="text-xs text-muted">{{ 'home.projects.hint'|trans }}</span>
                 <a href="{{ path('app_projects') }}" class="ml-auto text-xs text-brand hover:underline">{{ 'home.projects.all'|trans }}</a>
             </div>
             {% if projects is empty %}
                 <twig:Ui:EmptyState :title="'home.projects.empty'|trans" icon="folders" bordered>{{ 'home.projects.empty_hint'|trans }}</twig:Ui:EmptyState>
             {% else %}
-                <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
                     {% for summary in projects %}
                         <twig:Ui:ProjectCard
                             href="{{ path('app_project_issues', { workspaceKey: summary.project.workspace.key, projectKey: summary.project.key }) }}"
                             :code="summary.project.issuePrefix" :name="summary.project.name" :workspace="summary.project.workspace.name"
-                            :open="summary.open" :waiting="summary.waiting" :blocking="summary.blocking" />
+                            :open="summary.open" :waiting="summary.waiting" :blocking="summary.blocking" :movedAt="summary.lastActivityAt" />
                     {% endfor %}
                 </div>
             {% endif %}
         </section>
-
-        {% if waiting is not empty or blocking is not empty %}
-            <section class="rounded-lg border border-amber-line bg-amber-soft/60">
-                <h2 class="px-4 pt-3 pb-2 text-sm font-semibold text-amber">{{ 'home.signals.title'|trans }}</h2>
-                <ul class="divide-y divide-amber-line border-t border-amber-line bg-surface rounded-b-lg">
-                    {% for issue in blocking %}{{ include('issue/_row.html.twig', { reason: 'home.signals.blocking'|trans }) }}{% endfor %}
-                    {% for issue in waiting %}{{ include('issue/_row.html.twig', { reason: 'home.signals.waiting'|trans }) }}{% endfor %}
-                </ul>
-            </section>
-        {% endif %}
-
-        {% for list in [
-            { title: 'nav.issues.assigned'|trans, issues: assigned, href: path('app_my_issues_assigned') },
-            { title: 'nav.issues.created'|trans, issues: created, href: path('app_my_issues_created') },
-        ] %}
-            <twig:Ui:Panel :title="list.title" :count="list.issues.total" :href="list.issues.total > 0 ? list.href : null">
-                {% if list.issues.items is empty %}
-                    <twig:Ui:EmptyState :title="'home.issues_empty'|trans" size="sm" />
-                {% else %}
-                    <ul class="divide-y divide-line-subtle">
-                        {% for issue in list.issues.items|slice(0, 6) %}{{ include('issue/_row.html.twig', { reason: null }) }}{% endfor %}
-                    </ul>
-                {% endif %}
-            </twig:Ui:Panel>
-        {% endfor %}
     </div>
 {% endblock %}

@@ -2,4 +2,5 @@ component: Ui:ProjectCard
 variants:
     default: { args: { href: '#', code: MD-SPT, name: Online shop, workspace: Maison Dupont, open: 12 } }
     with_signals: { args: { href: '#', code: MD-SPT, name: Online shop, workspace: Maison Dupont, open: 12, waiting: 3, blocking: 1 } }
+    moved: { args: { href: '#', code: MD-SPT, name: Online shop, workspace: Maison Dupont, open: 12, blocking: 1, movedAt: '2026-11-28 09:12' } }
     archived: { args: { href: '#', code: TR-RES, name: Booking site, workspace: Travelia, archived: true } }

@@ -407,6 +407,8 @@ auth:
 home:
     greeting: 'Hello %name%'
     assigned_count: '{0}No open issue is assigned to you|{1}1 open issue is assigned to you|]1,Inf[ %count% open issues are assigned to you'
+    blocking_count: '{1}, 1 of them blocking|]1,Inf[, %count% of them blocking'
+    mine: My issues
     projects:
         title: My projects
         hint: the most active first
@@ -417,7 +419,7 @@ home:
     signals:
         title: Look at these first
         blocking: Blocking, assigned to you
-        waiting: Your issue is waiting
+        waiting: Waiting, assigned to you
 
 my_issues:
     heading: My issues
@@ -429,7 +431,12 @@ my_issues:
 
 projects:
     title: Projects
-    search: Name or key of the project, name of the workspace…
+    search: Project, key or workspace
+    intro: The projects you may open, workspace by workspace.
+    active: Active
+    archived: Archived
+    none_active: No active project
+    none_archived: No archived project
     count: '{1}1 project|]1,Inf[ %count% projects'
     no_match: No project matches.
 
@@ -1217,7 +1224,7 @@ project:
         waiting: Waiting
         blocking: Blocking and open
         archived: Archived
-        read_only: Archived · read-only
+        moved: Last activity
     read_only:
         archived: 'This project is archived: it is read-only, nothing in it can be changed.'
         workspace_archived: 'The workspace %workspace% is archived: this project is read-only, nothing in it can be changed.'

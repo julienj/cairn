@@ -2,3 +2,4 @@ component: Ui:Filter:Search
 variants:
     empty: {}
     filled: { args: { value: export } }
+    with_shortcut: { args: { shortcut: / } }

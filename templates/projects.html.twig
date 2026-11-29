@@ -3,43 +3,65 @@
 {% block page_title %}{{ 'projects.title'|trans }}{% endblock %}
 
 {% block content %}
-    <div class="mx-auto max-w-page px-4 sm:px-6 py-5 space-y-4">
-        <div class="flex flex-wrap items-center gap-3">
-            <h1 class="text-xl font-semibold text-strong">{{ 'projects.title'|trans }}</h1>
-            <form method="get" action="{{ path('app_projects') }}" class="ml-auto w-full sm:w-72">
-                <twig:Ui:Filter:Search :value="q" :placeholder="'projects.search'|trans" class="w-full" />
-            </form>
+    {# All the projects of the list are in the page: the search narrows them in the browser (`list-filter`), a workspace going with its last project. #}
+    <div class="mx-auto max-w-page px-4 sm:px-6 py-6 space-y-5" data-controller="list-filter">
+        <div class="flex flex-wrap items-end gap-3">
+            <div class="min-w-60 flex-1">
+                <div class="flex items-baseline gap-2">
+                    <h1 class="text-xl font-semibold text-strong">{{ 'projects.title'|trans }}</h1>
+                    {% if groups is not empty %}<span class="text-xs tabular-nums text-muted">{{ 'projects.count'|trans({ '%count%': archived ? counts.archived : counts.active }) }}</span>{% endif %}
+                </div>
+                <p class="mt-0.5 text-[13px] text-muted">{{ 'projects.intro'|trans }}</p>
+            </div>
+            {% if groups is not empty %}
+                <twig:Ui:Filter:Search name="project" :placeholder="'projects.search'|trans" shortcut="/" class="h-8 w-full sm:w-72" data-action="input->list-filter#filter" />
+            {% endif %}
         </div>
 
+        {# The archived ones have a list of their own, offered once there is one. #}
+        {% if counts.archived > 0 %}
+            <nav class="flex items-center gap-1 border-b border-line" aria-label="{{ 'projects.title'|trans }}">
+                <twig:Ui:Tab href="{{ path('app_projects') }}" :active="not archived" :count="counts.active">{{ 'projects.active'|trans }}</twig:Ui:Tab>
+                <twig:Ui:Tab href="{{ path('app_projects_archived') }}" :active="archived" :count="counts.archived">{{ 'projects.archived'|trans }}</twig:Ui:Tab>
+            </nav>
+        {% endif %}
+
         {% for group in groups %}
-            {% set workspace = group|first.project.workspace %}
-            <section class="rounded-lg border border-line bg-surface overflow-hidden">
-                <header class="flex items-center gap-2 px-4 py-2.5 bg-subtle border-b border-line-subtle">
+            {% set workspace = (group|first).project.workspace %}
+            <section class="space-y-2" data-list-filter-target="group">
+                <header class="flex items-center gap-2 px-1">
                     <h2 class="font-semibold text-strong">{{ workspace.name }}</h2>
                     <twig:Ui:Chip tone="white">{{ workspace.key }}</twig:Ui:Chip>
                     {% if workspace.archived %}<twig:Ui:Badge size="sm">{{ 'project.summary.archived'|trans }}</twig:Ui:Badge>{% endif %}
-                    <span class="ml-auto text-xs text-faint">{{ 'projects.count'|trans({ '%count%': group|length }) }}</span>
+                    <span class="ml-auto text-xs tabular-nums text-muted">{{ 'projects.count'|trans({ '%count%': group|length }) }}</span>
                 </header>
-                <ul class="divide-y divide-line-subtle">
+                {# Each line draws its rule above itself, a pixel up: the first one shown loses it under the edge of the list, whichever the search hid before it. #}
+                <ul class="overflow-hidden rounded-lg border border-line bg-surface">
                     {% for summary in group %}
                         {% set project = summary.project %}
-                        <li>
-                            <a href="{{ path('app_project_issues', { workspaceKey: workspace.key, projectKey: project.key }) }}" class="group flex items-center gap-3 px-4 py-2.5 hover:bg-brand-soft/40">
-                                <twig:Ui:Chip class="w-16 text-center shrink-0">{{ project.issuePrefix }}</twig:Ui:Chip>
-                                <span class="truncate font-medium text-strong group-hover:text-brand">{{ project.name }}</span>
-                                {% if project.archived %}<twig:Ui:Badge size="sm">{{ 'project.summary.read_only'|trans }}</twig:Ui:Badge>{% endif %}
-                                <span class="ml-auto hidden sm:inline-flex items-center gap-2 text-xs text-muted">
+                        <li class="-mt-px border-t border-line-subtle" data-list-filter-target="item" data-text="{{ project.name }} {{ project.issuePrefix }} {{ workspace.name }}">
+                            <a href="{{ path('app_project_issues', { workspaceKey: workspace.key, projectKey: project.key }) }}" class="group flex min-h-11 items-center gap-3 px-4 py-2 hover:bg-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus">
+                                <twig:Ui:Chip class="w-16 shrink-0 text-center">{{ project.issuePrefix }}</twig:Ui:Chip>
+                                <span class="flex min-w-0 flex-1 items-baseline gap-2.5">
+                                    <span class="max-w-full shrink-0 truncate font-medium text-strong group-hover:text-brand">{{ project.name }}</span>
+                                    {% if project.description %}<span class="hidden min-w-0 truncate text-[13px] text-muted sm:block">{{ project.description }}</span>{% endif %}
+                                </span>
+                                <span class="hidden w-16 shrink-0 items-center justify-end gap-2.5 text-xs text-muted sm:inline-flex">
                                     {% if summary.waiting %}<span class="inline-flex items-center gap-1" title="{{ 'project.summary.waiting'|trans }}"><twig:Ui:Status:Dot status="waiting" />{{ summary.waiting }}</span>{% endif %}
                                     {% if summary.blocking %}<span class="inline-flex items-center gap-1 text-red" title="{{ 'project.summary.blocking'|trans }}"><twig:ux:icon name="lucide:chevrons-up" class="h-3 w-3 [&_*]:stroke-3" />{{ summary.blocking }}</span>{% endif %}
                                 </span>
-                                <span class="w-24 text-right text-xs tabular-nums {{ summary.open ? 'text-body' : 'text-ghost' }}">{{ 'project.summary.open'|trans({ '%count%': summary.open }) }}</span>
+                                <span class="w-24 shrink-0 text-right text-xs tabular-nums {{ summary.open ? 'text-body' : 'text-muted' }}">{{ 'project.summary.open'|trans({ '%count%': summary.open }) }}</span>
+                                <span class="hidden w-32 shrink-0 whitespace-nowrap text-right text-xs text-faint md:block">
+                                    {% if summary.lastActivityAt %}<time datetime="{{ summary.lastActivityAt|date('c') }}" title="{{ 'project.summary.moved'|trans }}">{{ summary.lastActivityAt|format_date('medium') }} <span class="text-muted">{{ summary.lastActivityAt|format_time('short') }}</span></time>{% endif %}
+                                </span>
                             </a>
                         </li>
                     {% endfor %}
                 </ul>
             </section>
         {% else %}
-            <twig:Ui:EmptyState :title="(q ? 'projects.no_match' : 'home.projects.empty')|trans" icon="folders" bordered />
+            <twig:Ui:EmptyState :title="(archived ? 'projects.none_archived' : (counts.archived > 0 ? 'projects.none_active' : 'home.projects.empty'))|trans" icon="folders" bordered />
         {% endfor %}
+        <twig:Ui:EmptyState :title="'projects.no_match'|trans" icon="search" bordered data-list-filter-target="empty" hidden />
     </div>
 {% endblock %}

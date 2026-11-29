@@ -37,10 +37,25 @@ final class NavigationTest extends WebTestCase
         self::assertSelectorTextContains('main', 'Online shop');
         self::assertSelectorTextContains('main', 'Intranet');
         self::assertSelectorTextNotContains('main', 'Booking site', 'not her workspace');
-        self::assertSelectorTextContains('main section.border-amber-line', 'The CSV export of orders is empty', 'her issue waits for her');
-        self::assertSelectorTextContains('main section.border-amber-line', 'Your issue is waiting');
-        self::assertSelectorTextContains('main', 'Created by me');
-        self::assertSelectorTextContains('main', 'Endless spinner on the cart page');
+        self::assertSelectorNotExists('#home-signals', 'her issue waits, but it is not assigned to her');
+        self::assertSelectorTextContains('#home-mine', 'Created by me');
+        self::assertSelectorTextContains('#home-mine [data-list="created"]', 'Endless spinner on the cart page');
+        self::assertSelectorExists('#home-mine [data-list="created"] a[href="/issues/created"]', 'the list leads to all of it');
+        self::assertSelectorExists('main a[href="/MD/SPT/issues"] time', 'a project says when it moved last');
+    }
+
+    public function testTheHomePageShowsFirstWhatIsAssignedToMeAndWaitsOrBlocks(): void
+    {
+        $this->signInAs('nadia.benali@cairn.test');
+
+        $this->client->request('GET', '/');
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('#home-mine [data-list="assigned"]', 'Shipping costs are not shown for Corsica');
+        self::assertSelectorTextNotContains('main', 'of them blocking', 'none of hers is blocking');
+        self::assertSelectorTextContains('#home-signals', 'The CSV export of orders is empty', 'hers, and waiting');
+        self::assertSelectorTextContains('#home-signals', 'Waiting, assigned to you');
+        self::assertSelectorTextNotContains('#home-signals', 'Shipping costs are not shown for Corsica', 'hers, but it does not wait');
     }
 
     public function testMyIssuesListAcrossProjectsWhatIsVisible(): void
@@ -68,21 +83,39 @@ final class NavigationTest extends WebTestCase
 
     public function testTheProjectsPageGroupsWhatTheViewerMayOpen(): void
     {
-        $this->signInAs('sophie.bernard@travelia.test');
-        $this->client->request('GET', '/projects');
-        self::assertResponseIsSuccessful();
-        self::assertSelectorTextContains('main', 'Booking site');
-        self::assertSelectorTextContains('main', 'Archived · read-only');
-        self::assertSelectorTextNotContains('main', 'Online shop');
-
         $this->signInAs('thomas.girard@cairn.test');
         $this->client->request('GET', '/projects');
+        self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('main', 'Maison Dupont');
-        self::assertSelectorTextContains('main', 'Booking site', 'internal users see every project');
+        self::assertSelectorExists('main a[href="/MD/SPT/issues"] time', 'a project says when it moved last');
+        self::assertSelectorNotExists('main a[href="/MD/INT/issues"] time', 'which one without an issue never did');
+        self::assertSelectorExists('main [data-list-filter-target="item"][data-text="Intranet MD-INT Maison Dupont"]', 'what the search of the page reads');
+        self::assertSelectorTextNotContains('main ul', 'Booking site', 'an archived project has a list of its own');
+        self::assertSelectorTextContains('main nav a[href="/projects/archived"]', 'Archived');
 
-        $this->client->request('GET', '/projects', ['q' => 'intra']);
-        self::assertSelectorTextContains('main', 'Intranet');
+        $this->client->request('GET', '/projects/archived');
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('main ul', 'Booking site', 'internal users see every project');
+        self::assertSelectorTextNotContains('main ul', 'Online shop');
+        self::assertSelectorExists('header nav a[href="/projects"][aria-current="page"]', 'still the projects');
+    }
+
+    public function testTheArchivedProjectsAreOfferedOnlyToWhoSeesSome(): void
+    {
+        $this->signInAs('claire.martin@maison-dupont.test');
+        $this->client->request('GET', '/projects');
+        self::assertResponseIsSuccessful();
+        self::assertSelectorNotExists('main nav', 'none of hers is archived');
+        $this->client->request('GET', '/projects/archived');
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('main', 'No archived project');
+
+        $this->signInAs('sophie.bernard@travelia.test');
+        $this->client->request('GET', '/projects');
+        self::assertSelectorTextContains('main', 'No active project');
         self::assertSelectorTextNotContains('main', 'Online shop');
+        $this->client->request('GET', '/projects/archived');
+        self::assertSelectorTextContains('main ul', 'Booking site');
     }
 
     public function testTheTabsAreForTheApplicationLevelAndTheProjectSwitcherForProjects(): void
