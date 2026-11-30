@@ -713,7 +713,7 @@ src/
   Storia, `tailwind_merge` nor `PaletteClassesTest` would see. What a
   controller adds to the page is a copy of a `<template>` that a `Ui:`
   component holds, drawn once by `base.html.twig` (`Ui:Toaster`,
-  `Ui:Tooltip`, `Ui:Lightbox`); a movement of a component is written in
+  `Ui:Tooltip`, `Ui:Lightbox`, `Ui:CodeCopy`); a movement of a component is written in
   its classes (`starting:`, `transition-discrete`).
 - **There is one tooltip, and templates write `title` for it**
   (`tooltip` controller, `Ui:Tooltip`): the controller takes the title of
@@ -751,7 +751,15 @@ src/
   and a mention names a member of the project only, or a team that holds
   a role on it (`@[Name](team:3)`), which then follows the issue. An
   address shown as a link is one of the web (`http://`, `https://`),
-  checked where it enters.
+  checked where it enters. A code block that names its language
+  (```` ```php ````) is coloured by the page, in the editor and once
+  rendered, by the one highlighter of `assets/highlighting.js`: the
+  server sends the code as text (`Markdown/CodeBlockRenderer`), and a
+  language is never guessed. A block is copied by the button of its
+  corner (`Ui:CodeCopy`). An item of a list that starts with `[ ]`
+  or `[x]` is a box, ticked where the text is written and nowhere else:
+  once rendered it is read, since ticking it would be a change of the
+  text without its command.
 - **Files are attachments**: pending while what they go with is being
   written, then claimed by the command that saves the text
   (`IssueHandlerSupport::claimAttachments()`). A file follows what it goes

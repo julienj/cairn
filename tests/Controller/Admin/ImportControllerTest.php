@@ -65,7 +65,7 @@ final class ImportControllerTest extends WebTestCase
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('main', 'issues.ndjson holds one issue per line');
         self::assertSelectorTextContains('[data-clipboard-target="source"]', '"email": "alice@agency.example"');
-        self::assertCount(3, $this->client->getCrawler()->filter('[data-action="clipboard#copy"]'));
+        self::assertCount(3, $this->client->getCrawler()->filter('main [data-action="clipboard#copy"]'));
     }
 
     public function testAnArchiveIsSentOrChosenAndTheProjectIsRequired(): void
