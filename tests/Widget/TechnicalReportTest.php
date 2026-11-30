@@ -141,4 +141,41 @@ final class TechnicalReportTest extends TestCase
             ['error', 'No moment'],
         ], array_map(static fn (array $event): array => [$event['type'], $event['entry']['name'] ?? $event['entry']['message'] ?? $event['entry']['url']], $report->timeline()), 'an action before what it caused, what has no moment last');
     }
+
+    public function testSaysOfEachMomentWhatHelpsToReadItAmongTheOthers(): void
+    {
+        $report = TechnicalReport::from([
+            'page' => ['url' => 'https://staging.example.com/cart?step=2'],
+            'collectedAt' => '2026-11-24T10:15:10.400Z',
+            'errors' => [
+                ['kind' => 'console', 'message' => 'Price not found', 'at' => '2026-11-24T10:14:00.000Z'],
+                ['kind' => 'console', 'message' => 'Price not found', 'at' => '2026-11-24T10:14:06.500Z'],
+                ['kind' => 'console', 'message' => 'Long after the click', 'at' => '2026-11-24T10:14:20.000Z'],
+                ['kind' => 'console', 'message' => 'On the next page', 'at' => '2026-11-24T10:15:01.000Z'],
+                ['kind' => 'error', 'message' => 'No moment'],
+            ],
+            'network' => [['kind' => 'ajax', 'method' => 'POST', 'url' => 'https://staging.example.com/api/cart', 'status' => 500, 'at' => '2026-11-24T10:14:06.200Z']],
+            'pages' => [['url' => 'https://staging.example.com/cart', 'at' => '2026-11-24T10:15:00.000Z']],
+            'actions' => [['kind' => 'click', 'name' => 'Add to cart', 'at' => '2026-11-24T10:14:06.000Z']],
+        ]);
+
+        self::assertNotNull($report);
+        self::assertSame('https://staging.example.com', $report->origin());
+        self::assertSame([
+            ['Price not found', 70, null, false, 1, 2],
+            ['Add to cart', 64, 6, false, 1, 1],
+            ['https://staging.example.com/api/cart', 64, 0, true, 1, 1],
+            ['Price not found', 64, 0, true, 2, 2],
+            ['Long after the click', 50, 13, false, 1, 1],
+            ['https://staging.example.com/cart', 10, 40, false, 1, 1],
+            ['On the next page', 9, 1, false, 1, 1],
+            ['No moment', null, null, false, 1, 1],
+        ], array_map(static fn (array $event): array => [$event['entry']['name'] ?? $event['entry']['message'] ?? $event['entry']['url'], $event['before'], $event['gap'], $event['follows'], $event['seen'], $event['of']], $report->timeline()), 'how long before the report, how long after what precedes, whether it came right after an action of the same page, and which time out of how many');
+
+        $silent = TechnicalReport::from(['page' => ['url' => 'about:blank'], 'errors' => [['kind' => 'error', 'message' => 'Once', 'at' => '2026-11-24T10:14:00.000Z']]]);
+        self::assertNotNull($silent);
+        self::assertNull($silent->origin());
+        self::assertSame([true, true, false, false, false], array_map($silent->opens(...), ['https://staging.example.com/cart', 'HTTP://localhost:8001', 'javascript:alert(1)', 'about:blank', '/cart']), 'only an address of the web is ever a link');
+        self::assertNull($silent->timeline()[0]['before'], 'a report that does not say when it was written counts from nothing');
+    }
 }

@@ -25,6 +25,9 @@ final readonly class TechnicalReport
 
     private const int MAX_SELECTOR = 200;
 
+    /** How many seconds after an action something is read as what followed it. */
+    private const int FOLLOWS_WITHIN = 5;
+
     private const array ERROR_KINDS = ['console', 'error', 'rejection'];
     /** What the reporter did: clicked something, changed a field, sent a form. */
     private const array ACTION_KINDS = ['click', 'change', 'submit'];
@@ -226,7 +229,15 @@ final readonly class TechnicalReport
      * reading of the lists, not another one: nothing is kept twice. What
      * has no moment comes last.
      *
-     * @return list<array{type: 'action'|'page'|'error'|'request', at: ?string, entry: array<string, mixed>}>
+     * Each comes with what helps to read it among the others, computed
+     * here and never kept: how many seconds before the report it happened
+     * (`before`, when both moments are known), how many after what
+     * precedes it (`gap`), whether it came right after an action on the
+     * same page (`follows`: a reading of the moments, the site says
+     * nothing of causes), and, for an error or a failure that came back,
+     * which time this is out of how many (`seen`, `of`).
+     *
+     * @return list<array{type: 'action'|'page'|'error'|'request', at: ?string, entry: array<string, mixed>, before: ?int, gap: ?int, follows: bool, seen: int, of: int}>
      */
     public function timeline(): array
     {
@@ -239,7 +250,58 @@ final readonly class TechnicalReport
         }
         usort($events, static fn (array $one, array $other): int => [null === $one['at'], $one['at']] <=> [null === $other['at'], $other['at']]);
 
-        return $events;
+        $collected = self::seconds($this->data['collectedAt']);
+        $signature = static fn (array $event): ?string => match ($event['type']) {
+            'error' => 'error '.$event['entry']['message'],
+            'request' => 'request '.$event['entry']['method'].' '.$event['entry']['url'].' '.$event['entry']['status'],
+            default => null,
+        };
+        $totals = array_count_values(array_filter(array_map($signature, $events), \is_string(...)));
+        $seen = [];
+        $previous = null;
+        $action = null;
+        $timeline = [];
+        foreach ($events as $event) {
+            $moment = self::seconds($event['at']);
+            $follows = false;
+            if ('action' === $event['type']) {
+                $action = $moment;
+            } elseif ('page' === $event['type']) {
+                $action = null;
+            } else {
+                $follows = null !== $action && null !== $moment && $moment - $action <= self::FOLLOWS_WITHIN;
+            }
+            $key = $signature($event);
+            $timeline[] = $event + [
+                'before' => null === $collected || null === $moment ? null : max(0, (int) round($collected - $moment)),
+                'gap' => null === $previous || null === $moment ? null : (int) ($moment - $previous),
+                'follows' => $follows,
+                'seen' => null === $key ? 1 : $seen[$key] = ($seen[$key] ?? 0) + 1,
+                'of' => null === $key ? 1 : $totals[$key],
+            ];
+            $previous = $moment ?? $previous;
+        }
+
+        return $timeline;
+    }
+
+    /**
+     * The origin of the page the problem is reported from
+     * (`https://staging.example.com`), which most of what the report
+     * names shares: a reader is shown the rest of those addresses only.
+     */
+    public function origin(): ?string
+    {
+        return 1 === preg_match('~^https?://[^/?#]+~i', $this->data['page']['url'], $matches) ? $matches[0] : null;
+    }
+
+    /**
+     * Whether an address the report names may be shown as a link: one of
+     * the web and nothing else, since a site writes there what it wants.
+     */
+    public function opens(string $address): bool
+    {
+        return 1 === preg_match('~^https?://[^\s/?#]+~i', $address);
     }
 
     /**
@@ -373,6 +435,18 @@ final readonly class TechnicalReport
         $height = self::number($value['height'] ?? null, 1, 100000);
 
         return null === $width || null === $height ? null : ['width' => $width, 'height' => $height];
+    }
+
+    /**
+     * A moment kept by time() as seconds, with its fraction.
+     */
+    private static function seconds(?string $moment): ?float
+    {
+        if (null === $moment || false === $seconds = strtotime($moment)) {
+            return null;
+        }
+
+        return $seconds + (1 === preg_match('/\.(\d{1,3})Z$/', $moment, $parts) ? (float) ('0.'.$parts[1]) : 0.0);
     }
 
     /**

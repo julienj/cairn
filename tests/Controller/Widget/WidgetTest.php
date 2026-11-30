@@ -415,13 +415,15 @@ final class WidgetTest extends WebTestCase
         self::assertSame(['page' => '2 pages', 'error' => '1 error', 'request' => '3 failures'], array_combine($this->client->getCrawler()->filter('button[data-action="timeline#toggle"]')->extract(['data-kind']), $this->client->getCrawler()->filter('button[data-action="timeline#toggle"]')->each(static fn ($button): string => trim($button->text()))), 'a filter per kind noted, none for what was not');
         $network = $this->client->getCrawler()->filter('li')->each(static fn ($item): string => (string) preg_replace('/\s+/', ' ', trim($item->text())));
         self::assertSame([
-            '10:14:05 font 404 '.self::SITE.'/fonts/brume.woff2',
-            '10:14:06 Ajax 500 GET '.self::SITE.'/api/prices/halo',
-            '10:14:07 image '.self::SITE.'/images/halo.jpg',
+            '10:14:05 font /fonts/brume.woff2 404',
+            '10:14:06 Ajax GET /api/prices/halo 500',
+            '10:14:07 image /images/halo.jpg',
             '10:14:07 Error Price not found',
-            'Page '.self::SITE.'/',
-            'Page '.self::SITE.'/lamps',
-        ], $network, 'in the order it happened, what failed on the network with its kind, its status and its address; what has no moment last');
+            'Page /',
+            'Page /lamps',
+        ], $network, 'in the order it happened, what failed on the network with its kind, its address without the origin of the page and its status; what has no moment last');
+        self::assertSelectorExists('[title*="never what was typed"]', 'what is noted and what never is, under the pointer');
+        self::assertSame([self::SITE.'/lamps', self::SITE.'/fonts/brume.woff2', self::SITE.'/images/halo.jpg', self::SITE.'/', self::SITE.'/lamps'], $this->client->getCrawler()->filter('a[target="_blank"][rel="noopener noreferrer"]')->extract(['href']), 'the page, the files and the pages seen open in another tab; a request of the page does not');
         self::assertSelectorTextContains('body', '150 %');
         self::assertSelectorTextContains('body', 'Dark theme · Touch screen · Reduced motion');
         self::assertSelectorTextNotContains('body', 'whatever else');
@@ -455,6 +457,8 @@ final class WidgetTest extends WebTestCase
             $this->client->request('GET', \sprintf('/MD/SPT/issues/%d/report', $issue->getNumber()));
             self::assertSelectorTextContains('turbo-frame#modal [role="dialog"]', 'Technical report');
             self::assertSelectorTextContains('turbo-frame#modal [role="dialog"]', 'Price not found');
+            self::assertSelectorTextNotContains('turbo-frame#modal [role="dialog"]', 'never what was typed', 'said under the pointer, not in a paragraph');
+            self::assertSelectorExists('turbo-frame#modal [title*="never what was typed"]');
         }
         $this->client->request('GET', '/MD/SPT/issues/1');
         self::assertSelectorNotExists('a[href="/MD/SPT/issues/1/report"]', 'an issue written in Cairn has no report');

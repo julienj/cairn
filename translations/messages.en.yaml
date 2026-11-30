@@ -1525,7 +1525,6 @@ widget:
         view: View
         include: Attach this report
         back: Back to the form
-        intro: Noted by the site during the visit and attached to the issue, to help reproduce the problem.
         page: Page
         environment: Environment
         browser: Browser
@@ -1535,6 +1534,11 @@ widget:
         context: Said by the site
         activity: Activity
         activity_help: 'In order: the pages seen in this tab, what was clicked, changed or sent (never what was typed), the errors of the console and what the page asked of the network and did not get (never what a request carried). Addresses are without their parameters.'
+        user_agent: What the browser says of itself
+        repeated: 'Noted %count% times in this report'
+        gap:
+            seconds: '%count% s later'
+            minutes: '%count% min later'
         filter: Show or hide
         count:
             page: '{1}1 page|]1,Inf[ %count% pages'
@@ -1558,6 +1562,7 @@ widget:
         event:
             page: Page
             error: Error
+            collected: Problem reported
         zoom: Zoom
         preferences: System
         preference:

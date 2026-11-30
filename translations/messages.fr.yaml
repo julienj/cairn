@@ -1525,7 +1525,6 @@ widget:
         view: Voir
         include: Joindre ce rapport
         back: Retour au formulaire
-        intro: Relevé par le site pendant la visite et joint à la demande, pour aider à reproduire le problème.
         page: Page
         environment: Environnement
         browser: Navigateur
@@ -1535,6 +1534,11 @@ widget:
         context: Transmis par le site
         activity: Activité
         activity_help: 'Dans l''ordre : les pages vues dans cet onglet, ce qui a été cliqué, modifié ou envoyé (jamais ce qui a été saisi), les erreurs de la console et ce que la page a demandé au réseau sans l''obtenir (jamais ce qu''une requête transportait). Les adresses sont sans leurs paramètres.'
+        user_agent: Ce que le navigateur dit de lui-même
+        repeated: 'Relevé %count% fois dans ce rapport'
+        gap:
+            seconds: '%count% s plus tard'
+            minutes: '%count% min plus tard'
         filter: Afficher ou masquer
         count:
             page: '{1}1 page|]1,Inf[ %count% pages'
@@ -1558,6 +1562,7 @@ widget:
         event:
             page: Page
             error: Erreur
+            collected: Signalement
         zoom: Zoom
         preferences: Système
         preference:
