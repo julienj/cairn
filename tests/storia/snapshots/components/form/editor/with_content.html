@@ -5,6 +5,8 @@
      data-editor-upload-url-value=""
      data-editor-placeholder-value=""
      data-editor-link-prompt-value="Link address:"
+     data-editor-language-label-value="Language"
+     data-editor-plain-text-value="Plain text"
      data-editor-upload-failed-value="The image could not be sent."
      data-editor-images-only-value="Only images can be pasted here."
      data-editor-autofocus-value="false"
@@ -26,7 +28,7 @@
                     class="rounded p-1.5 text-muted hover:bg-sunken hover:text-strong disabled:pointer-events-none disabled:opacity-50 aria-pressed:bg-brand-soft aria-pressed:text-brand">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" height="1em" width="1em" class="h-4 w-4" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 4H9a3 3 0 0 0-2.83 4M14 12a4 4 0 0 1 0 8H6m-2-8h16"></path></svg>
             </button>
-                    <button type="button"  title="Code" aria-label="Code" aria-pressed="false"
+                    <button type="button"  title="Inline code" aria-label="Inline code" aria-pressed="false"
                     data-editor-target="button" data-action="editor#run" data-editor-command-param="code"
                     class="rounded p-1.5 text-muted hover:bg-sunken hover:text-strong disabled:pointer-events-none disabled:opacity-50 aria-pressed:bg-brand-soft aria-pressed:text-brand">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" height="1em" width="1em" class="h-4 w-4" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m16 18l6-6l-6-6M8 6l-6 6l6 6"></path></svg>
@@ -45,6 +47,11 @@
                     data-editor-target="button" data-action="editor#run" data-editor-command-param="blockquote"
                     class="rounded p-1.5 text-muted hover:bg-sunken hover:text-strong disabled:pointer-events-none disabled:opacity-50 aria-pressed:bg-brand-soft aria-pressed:text-brand">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" height="1em" width="1em" class="h-4 w-4" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2a1 1 0 0 1 1 1v1a2 2 0 0 1-2 2a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1a6 6 0 0 0 6-6V5a2 2 0 0 0-2-2zM5 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2a1 1 0 0 1 1 1v1a2 2 0 0 1-2 2a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1a6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z"></path></svg>
+            </button>
+                    <button type="button"  title="Code block" aria-label="Code block" aria-pressed="false"
+                    data-editor-target="button" data-action="editor#run" data-editor-command-param="codeBlock"
+                    class="rounded p-1.5 text-muted hover:bg-sunken hover:text-strong disabled:pointer-events-none disabled:opacity-50 aria-pressed:bg-brand-soft aria-pressed:text-brand">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" height="1em" width="1em" class="h-4 w-4" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="m10 9l-3 3l3 3m4 0l3-3l-3-3"></path><rect width="18" height="18" x="3" y="3" rx="2"></rect></g></svg>
             </button>
                     <button type="button"  title="Link" aria-label="Link" aria-pressed="false"
                     data-editor-target="button" data-action="editor#run" data-editor-command-param="link"

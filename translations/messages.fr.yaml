@@ -446,7 +446,10 @@ editor:
     bold: Gras
     italic: Italique
     strike: Barré
-    code: Code
+    code: Code en ligne
+    codeBlock: Bloc de code
+    language: Langage
+    plain_text: Texte brut
     bulletList: Liste à puces
     orderedList: Liste numérotée
     blockquote: Citation

@@ -6,6 +6,8 @@ import { Markdown } from '@tiptap/markdown';
 import Mention from '@tiptap/extension-mention';
 import Image from '@tiptap/extension-image';
 import { Placeholder } from '@tiptap/extensions';
+import CodeBlockLowlight from '@tiptap/extension-code-block-lowlight';
+import { LANGUAGES, declaredOnly } from '../highlighting.js';
 
 /*
  * Rich editor over a markdown textarea (Ui:Form:Editor). The textarea,
@@ -13,7 +15,9 @@ import { Placeholder } from '@tiptap/extensions';
  * with data-model; every change writes the markdown back and fires
  * `input`. `#` suggests issues (`#MD-SPT-12`), `@` people
  * (`@[Claire Martin](user:12)`), pasted or dropped images are uploaded,
- * other files offered to the page as `editor:files`.
+ * other files offered to the page as `editor:files`. A code block
+ * names its language in a menu of its corner and is coloured as it will
+ * be once saved (highlighting.js).
  * Mod+Enter and Escape are dispatched as `editor:submit` and
  * `editor:cancel` for the page to act on; `reset` empties it when the
  * page asks (a comment was posted). Lazy: TipTap and ProseMirror
@@ -46,7 +50,61 @@ const COMMANDS = {
     bulletList: (chain) => chain.toggleBulletList(),
     orderedList: (chain) => chain.toggleOrderedList(),
     blockquote: (chain) => chain.toggleBlockquote(),
+    codeBlock: (chain) => chain.toggleCodeBlock(),
 };
+
+/*
+ * A code block with the menu of its language in its corner, shown when
+ * the block is hovered (always on a touch screen): the language
+ * is what the markdown writes after the fence (```php), and a name the
+ * highlighter does not know is kept as it was typed.
+ */
+const codeBlock = (labels) =>
+    CodeBlockLowlight.extend({
+        addNodeView() {
+            return ({ node, editor, getPos }) => {
+                const dom = document.createElement('div');
+                dom.className = 'group/code relative';
+                const select = document.createElement('select');
+                select.contentEditable = 'false';
+                select.setAttribute('aria-label', labels.language);
+                select.className = 'absolute right-1.5 top-1.5 rounded border-0 bg-transparent py-0.5 pl-2 pr-7 font-sans text-xs text-code-comment opacity-0 transition-opacity hover:text-code-text focus:text-code-text focus:opacity-100 focus:ring-1 focus:ring-focus group-hover/code:opacity-100 [@media(hover:none)]:opacity-100';
+                const pre = document.createElement('pre');
+                const code = document.createElement('code');
+                pre.append(code);
+                dom.append(select, pre);
+
+                const show = (language) => {
+                    const names = !language || LANGUAGES.includes(language) ? LANGUAGES : [language, ...LANGUAGES];
+                    select.replaceChildren(new Option(labels.plain, ''), ...names.map((name) => new Option(name, name)));
+                    select.value = language ?? '';
+                    select.disabled = !editor.isEditable;
+                };
+                show(node.attrs.language);
+                select.addEventListener('change', () => {
+                    editor.commands.command(({ tr }) => {
+                        tr.setNodeMarkup(getPos(), undefined, { language: select.value || null });
+                        return true;
+                    });
+                });
+
+                return {
+                    dom,
+                    contentDOM: code,
+                    update: (updated) => {
+                        if (updated.type !== node.type) {
+                            return false;
+                        }
+                        show(updated.attrs.language);
+                        return true;
+                    },
+                    // The menu is ours: the editor neither takes its keys nor reads its changes.
+                    stopEvent: (event) => event.target === select,
+                    ignoreMutation: (mutation) => !code.contains(mutation.target),
+                };
+            };
+        },
+    }).configure({ lowlight: declaredOnly });
 
 /*
  * A reference written in the text: an atomic node with `id` and `label`,
@@ -109,6 +167,8 @@ export default class extends Controller {
         uploadUrl: String,
         placeholder: String,
         linkPrompt: String,
+        languageLabel: String,
+        plainText: String,
         uploadFailed: String,
         imagesOnly: String,
         autofocus: Boolean,
@@ -127,7 +187,8 @@ export default class extends Controller {
             autofocus: this.autofocusValue ? 'end' : false,
             editable: this.editableValue,
             extensions: [
-                StarterKit.configure({ underline: false, heading: { levels: [2, 3] }, link: { openOnClick: false } }),
+                StarterKit.configure({ underline: false, codeBlock: false, heading: { levels: [2, 3] }, link: { openOnClick: false } }),
+                codeBlock({ language: this.languageLabelValue, plain: this.plainTextValue }),
                 Markdown,
                 AttachmentImage,
                 Placeholder.configure({ placeholder: this.placeholderValue }),

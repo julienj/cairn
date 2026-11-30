@@ -17,6 +17,7 @@
     { command: 'bulletList', icon: 'list' },
     { command: 'orderedList', icon: 'list-ordered' },
     { command: 'blockquote', icon: 'quote' },
+    { command: 'codeBlock', icon: 'square-code' },
     { command: 'link', icon: 'link' },
 ] %}
 <div class="{{ editorClasses.apply({ invalid: invalid, disabled: disabled }, attributes.render('class'))|tailwind_merge }}"
@@ -26,6 +27,8 @@
      data-editor-upload-url-value="{{ uploadUrl }}"
      data-editor-placeholder-value="{{ placeholder }}"
      data-editor-link-prompt-value="{{ 'editor.link_prompt'|trans }}"
+     data-editor-language-label-value="{{ 'editor.language'|trans }}"
+     data-editor-plain-text-value="{{ 'editor.plain_text'|trans }}"
      data-editor-upload-failed-value="{{ 'editor.upload_failed'|trans }}"
      data-editor-images-only-value="{{ 'editor.images_only'|trans }}"
      data-editor-autofocus-value="{{ autofocus ? 'true' : 'false' }}"

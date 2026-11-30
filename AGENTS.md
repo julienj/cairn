@@ -751,7 +751,10 @@ src/
   and a mention names a member of the project only, or a team that holds
   a role on it (`@[Name](team:3)`), which then follows the issue. An
   address shown as a link is one of the web (`http://`, `https://`),
-  checked where it enters.
+  checked where it enters. A code block that names its language
+  (```` ```php ````) is coloured by the page, in the editor and once
+  rendered, by the one highlighter of `assets/highlighting.js`: the
+  server sends the code as text, and a language is never guessed.
 - **Files are attachments**: pending while what they go with is being
   written, then claimed by the command that saves the text
   (`IssueHandlerSupport::claimAttachments()`). A file follows what it goes

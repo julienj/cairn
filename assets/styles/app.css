@@ -149,6 +149,17 @@
     --color-tag-slate: light-dark(#475569, #94a3b8);
     --color-tag-gray: light-dark(#78716c, #a8a29e);
 
+    /* A code block is dark in both themes: its ground, its text, and what its syntax is told by. */
+    --color-code-ground: #1e293b;
+    --color-code-text: #e2e8f0;
+    --color-code-comment: #94a3b8;
+    --color-code-keyword: #ff7b72;
+    --color-code-string: #a5d6ff;
+    --color-code-title: #d2a8ff;
+    --color-code-value: #79c0ff;
+    --color-code-type: #ffa657;
+    --color-code-tag: #7ee787;
+
     /* The stripes behind private content (private-hatching): amber, quieter on a dark ground. */
     --color-hatch: light-dark(#f59e0b0f, #f59e0b08);
 }
@@ -226,6 +237,34 @@ a.issue-reference:hover {
 .prose > :last-child {
     margin-bottom: 0;
 }
+/* The syntax of a code block (highlight.js, in the editor and once rendered): one palette, as its ground is one. */
+.prose pre :is(.hljs-comment, .hljs-quote, .hljs-meta) {
+    color: var(--color-code-comment);
+}
+.prose pre :is(.hljs-keyword, .hljs-doctag, .hljs-template-tag, .hljs-template-variable, .hljs-variable.language_, .hljs-deletion) {
+    color: var(--color-code-keyword);
+}
+.prose pre :is(.hljs-string, .hljs-regexp, .hljs-meta .hljs-string) {
+    color: var(--color-code-string);
+}
+.prose pre :is(.hljs-title, .hljs-section) {
+    color: var(--color-code-title);
+}
+.prose pre :is(.hljs-attr, .hljs-attribute, .hljs-literal, .hljs-number, .hljs-operator, .hljs-variable, .hljs-selector-attr, .hljs-selector-class, .hljs-selector-id) {
+    color: var(--color-code-value);
+}
+.prose pre :is(.hljs-built_in, .hljs-type, .hljs-symbol, .hljs-bullet) {
+    color: var(--color-code-type);
+}
+.prose pre :is(.hljs-name, .hljs-selector-tag, .hljs-selector-pseudo, .hljs-addition) {
+    color: var(--color-code-tag);
+}
+.prose pre .hljs-emphasis {
+    font-style: italic;
+}
+.prose pre .hljs-strong {
+    font-weight: 600;
+}
 /* The editor wraps every list item in a paragraph: it reads as the tight list it will be saved as. */
 .tiptap li > p {
     margin-block: 0;
@@ -263,8 +302,8 @@ a.issue-reference:hover {
     --tw-prose-kbd: var(--color-strong);
     --tw-prose-kbd-shadows: color-mix(in srgb, var(--color-strong) 10%, transparent);
     --tw-prose-code: var(--color-strong);
-    --tw-prose-pre-code: var(--color-slate-200);
-    --tw-prose-pre-bg: var(--color-slate-800);
+    --tw-prose-pre-code: var(--color-code-text);
+    --tw-prose-pre-bg: var(--color-code-ground);
     --tw-prose-th-borders: var(--color-line-strong);
     --tw-prose-td-borders: var(--color-line);
 }

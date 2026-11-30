@@ -88,6 +88,15 @@ final class MarkdownRendererTest extends KernelTestCase
         self::assertStringContainsString('<code>#MD-SPT-2</code>', $html);
     }
 
+    public function testACodeBlockThatNamesItsLanguageIsHandedToThePageToColour(): void
+    {
+        $html = $this->renderer->render("```php\n<?php echo '<b>';\n```\n\n```\nplain\n```\n\n```\" onload=\"x\n```", $this->user('nadia.benali@cairn.test'), $this->scene->shop);
+
+        self::assertStringContainsString('<pre><code data-controller="code-highlight" class="language-php">&lt;?php echo \'&lt;b&gt;\';', $html, 'the code is sent as text');
+        self::assertStringContainsString("<pre><code>plain\n</code></pre>", $html, 'no language, nothing to colour');
+        self::assertStringNotContainsString(' onload=', $html, 'a language is a word, never an attribute');
+    }
+
     public function testAnIssueReferenceIsALinkOnlyForWhoMaySeeTheIssue(): void
     {
         $markdown = 'Like #MD-SPT-2, see #MD-SPT-6 and #ZZ-ZZ-1, not abc#MD-SPT-2.';

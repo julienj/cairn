@@ -15,6 +15,7 @@ use App\Security\AccessControl;
 use League\CommonMark\Environment\Environment;
 use League\CommonMark\Extension\Autolink\AutolinkExtension;
 use League\CommonMark\Extension\CommonMark\CommonMarkCoreExtension;
+use League\CommonMark\Extension\CommonMark\Node\Block\FencedCode;
 use League\CommonMark\Extension\CommonMark\Node\Inline\Image;
 use League\CommonMark\Extension\CommonMark\Node\Inline\Link;
 use League\CommonMark\Extension\ExternalLink\ExternalLinkExtension;
@@ -32,7 +33,9 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
  * reader. Raw HTML is escaped, unsafe links dropped, an address written
  * bare (`https://…`, `www.…`, an email) becomes a link, links to other sites
  * open in a new tab without a referrer, and only attachments are shown as
- * images: a remote image would log who reads the text. The two references
+ * images: a remote image would log who reads the text. A code block that
+ * names its language is handed to the page to colour (`code-highlight`
+ * controller): the server sends its text and nothing else. The two references
  * are parsed into nodes, then resolved in one query each: `#MD-SPT-12`
  * becomes a link when the reader may see that issue and stays text
  * otherwise, so that a private issue cannot be probed; `@[Name](user:12)`
@@ -80,6 +83,7 @@ final class MarkdownRenderer
     {
         $document = $this->parser->parse($markdown);
         $this->dropRemoteImages($document);
+        $this->markCodeToHighlight($document);
         $this->resolveIssueReferences($document, $reader);
         $this->resolveMentions($document, $project);
         if ($absoluteUrls) {
@@ -154,6 +158,19 @@ final class MarkdownRenderer
                 $reference->replaceWith(new Text('#'.$reference->key));
             } else {
                 $reference->replaceWith($this->issueLink($issue));
+            }
+        }
+    }
+
+    /**
+     * A block that names a language is coloured by the page, which knows
+     * the languages; one that names none stays as it was typed.
+     */
+    private function markCodeToHighlight(Document $document): void
+    {
+        foreach ($this->nodes($document, FencedCode::class) as $code) {
+            if ('' !== ($code->getInfoWords()[0] ?? '')) {
+                $code->data->set('attributes/data-controller', 'code-highlight');
             }
         }
     }
