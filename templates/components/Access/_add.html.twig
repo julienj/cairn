@@ -1,4 +1,4 @@
-{% set accessSelectClasses = 'h-8 rounded-md border border-line-strong bg-surface py-0 pl-2 pr-8 text-sm text-body focus:border-focus focus:outline-none focus:ring-0' %}
+{% set accessSelectClasses = 'h-8 rounded-md border border-line-strong bg-surface py-0 pl-2 pr-8 text-sm text-body focus:border-focus focus:outline-none focus:ring-2 focus:ring-brand-line' %}
 {# The field closing a list of accesses (Access:Project, Access:Workspace): one field finds who gets a role there, a person or a team, among those Cairn knows; whoever cannot be chosen shows with the reason. Read from the live component that includes it (AddsFromOneField), whose `grant` action it calls. #}
 {% set accessChosen = this.chosen %}
 {% set accessChosenTeam = this.chosenTeam %}

@@ -2,7 +2,7 @@
 {% props label, checked = false, tone = 'amber' %}
 {% set toggleClasses = html_cva(base: 'inline-flex items-center gap-2 text-xs text-muted cursor-pointer select-none has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-60') %}
 {% set toggleTrackClasses = html_cva(
-    base: 'relative inline-block h-4 w-7 rounded-full bg-line-strong transition',
+    base: 'relative inline-block h-4 w-7 rounded-full bg-line-strong transition has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus',
     variants: { tone: { amber: 'has-[:checked]:bg-amber-solid', indigo: 'has-[:checked]:bg-brand-solid' } },
 ) %}
 <label class="{{ toggleClasses.apply({}, attributes.render('class'))|tailwind_merge }}" {{ attributes.without('name', 'value', 'id', 'required', 'disabled', 'class') }}>

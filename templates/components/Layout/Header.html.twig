@@ -68,7 +68,7 @@
                                 {% set headerOther = summary.project %}
                                 <a href="{{ path('app_project_issues', { workspaceKey: headerWorkspace.key, projectKey: headerOther.key }) }}"
                                    data-list-filter-target="item" data-text="{{ headerOther.name }} {{ headerOther.issuePrefix }} {{ headerWorkspace.name }}"
-                                   class="flex items-center gap-2 px-3 py-1.5 text-sm hover:bg-subtle focus-visible:bg-subtle focus-visible:outline-none {{ headerOther.id == project.id ? 'text-brand font-medium' : 'text-body' }}"
+                                   class="flex items-center gap-2 px-3 py-1.5 text-sm hover:bg-subtle focus-visible:bg-subtle focus-visible:-outline-offset-2 {{ headerOther.id == project.id ? 'text-brand font-medium' : 'text-body' }}"
                                    {% if headerOther.id == project.id %}aria-current="page"{% endif %}>
                                     <twig:Ui:Chip class="shrink-0">{{ headerOther.issuePrefix }}</twig:Ui:Chip>
                                     <span class="truncate">{{ headerOther.name }}</span>
@@ -97,7 +97,7 @@
             </button>
         </twig:block>
         {# Who is signed in, which leads to their profile. #}
-        <a href="{{ path('app_account') }}" class="group/identity -mt-1 flex items-center gap-2.5 rounded-t-lg border-b border-line-subtle px-3 py-2.5 hover:bg-subtle focus-visible:bg-subtle focus-visible:outline-none">
+        <a href="{{ path('app_account') }}" class="group/identity -mt-1 flex items-center gap-2.5 rounded-t-lg border-b border-line-subtle px-3 py-2.5 hover:bg-subtle focus-visible:bg-subtle focus-visible:-outline-offset-2">
             <twig:User:Identity :user="headerUser" size="xl" :type="false" />
         </a>
         {# Where to go: the tabs of the header, which a project and the administration do not show, and a small screen neither. #}

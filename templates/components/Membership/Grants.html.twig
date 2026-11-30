@@ -1,5 +1,5 @@
 {# The accesses of a user, on their page of the administration: where they hold a role, one row per workspace or project. The role of a row is a select bound to `roles`, applied on change; removing a row asks for a confirmation in place; a form closing the list adds, picking a workspace or a project in a searchable list. Who holds a role on a workspace or on a project is on the Access page of each (Access:Workspace, Access:Project). `this` is read before the pickers, whose blocks see their own. #}
-{% set grantsSelectClasses = 'h-8 rounded-md border border-line-strong bg-surface py-0 pl-2 pr-8 text-sm text-body focus:border-focus focus:outline-none focus:ring-0' %}
+{% set grantsSelectClasses = 'h-8 rounded-md border border-line-strong bg-surface py-0 pl-2 pr-8 text-sm text-body focus:border-focus focus:outline-none focus:ring-2 focus:ring-brand-line' %}
 {% set grantsMemberships = this.memberships %}
 {% set grantsRowRoles = this.rolesFor %}
 <div {{ attributes }} class="space-y-4">
