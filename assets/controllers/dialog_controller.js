@@ -2,7 +2,8 @@ import { Controller } from '@hotwired/stimulus';
 
 /*
  * A modal: the first field in sight gets the focus when it opens (not the
- * search of a list still closed), Escape presses the `close` target,
+ * search of a list still closed), the first one refused when the form
+ * comes back with errors; Escape presses the `close` target,
  * unless it just closed a list open inside the modal. Rendered by a live
  * component, that target carries the live action that closes it.
  * Rendered by a page into the `modal`
@@ -14,7 +15,8 @@ export default class extends Controller {
     static targets = ['close'];
 
     connect() {
-        const field = [...this.element.querySelectorAll('select, input:not([type=hidden]), textarea')].find((candidate) => candidate.getClientRects().length > 0);
+        const fields = [...this.element.querySelectorAll('select, input:not([type=hidden]), textarea')].filter((candidate) => candidate.getClientRects().length > 0);
+        const field = fields.find((candidate) => 'true' === candidate.getAttribute('aria-invalid')) ?? fields[0];
         (field ?? (this.hasCloseTarget ? this.closeTarget : null))?.focus();
     }
 

@@ -8,13 +8,16 @@
 {# Label, help and errors around the widget. #}
 {% block form_row %}
     {% set rowLabel = label is same as(false) ? null : (label is empty ? (label_format ? label_format|replace({'%name%': name, '%id%': id}) : name|humanize) : label) %}
-    {% set rowWidgetAttributes = help is not empty ? { attr: attr|merge({ 'aria-describedby': id ~ '_help' }) } : {} %}
+    {# What says more about the field is read with it: its help, and its errors, which also mark it invalid. #}
+    {% set rowDescribedBy = (help is not empty ? [id ~ '_help'] : [])|merge(errors|length > 0 ? [id ~ '_errors'] : []) %}
+    {% set rowWidgetAttributes = { attr: attr|merge(rowDescribedBy is not empty ? { 'aria-describedby': rowDescribedBy|join(' ') } : {})|merge(not valid ? { 'aria-invalid': 'true' } : {}) } %}
     <twig:Ui:Form:Field
         :label="rowLabel is not null and translation_domain is not same as(false) ? rowLabel|trans(label_translation_parameters, translation_domain) : rowLabel"
         :for="compound ? null : id"
         :required="required"
         :help="help is not empty ? (translation_domain is same as(false) or help_translation_parameters is not defined ? help : help|trans(help_translation_parameters, translation_domain)) : null"
         :helpId="id ~ '_help'"
+        :labelId="id ~ '_label'"
         {{ ...row_attr }}
     >
         {{ form_widget(form, rowWidgetAttributes) }}
@@ -24,7 +27,7 @@
 
 {% block form_errors %}
     {% if errors|length > 0 %}
-        <ul class="mt-1 space-y-0.5 text-xs text-red">
+        <ul {% if id is defined %}id="{{ id }}_errors"{% endif %} class="mt-1 space-y-0.5 text-xs text-red">
             {% for error in errors %}<li>{{ error.message }}</li>{% endfor %}
         </ul>
     {% endif %}
@@ -65,10 +68,10 @@
     <twig:Ui:Form:Select :invalid="not valid" {{ ...controlAttributes }}>{{ selectOptions }}</twig:Ui:Form:Select>
 {% endblock %}
 
-{# Radios render as segments, checkboxes as a stack of Form:Checkbox, one per line; a field whose choices are short asks for a row with its `attr` class (`flex-row flex-wrap gap-x-5`). #}
+{# Radios render as segments, checkboxes as a stack of Form:Checkbox, one per line, either a group named by the label of the row; a field whose choices are short asks for a row with its `attr` class (`flex-row flex-wrap gap-x-5`). #}
 {% block choice_widget_expanded %}
     {% if multiple %}
-        <div class="{{ html_cva(base: 'mt-1 flex flex-col gap-1.5').apply({}, attr.class ?? null)|tailwind_merge }}">
+        <div role="group" aria-labelledby="{{ id }}_label"{% if attr['aria-describedby'] is defined %} aria-describedby="{{ attr['aria-describedby'] }}"{% endif %} class="{{ html_cva(base: 'mt-1 flex flex-col gap-1.5').apply({}, attr.class ?? null)|tailwind_merge }}">
             {% for child in form %}
                 <twig:Ui:Form:Checkbox
                     :label="translation_domain is same as(false) ? child.vars.label : child.vars.label|trans(child.vars.label_translation_parameters, choice_translation_domain)"
@@ -87,7 +90,7 @@
             {% set segmentedOptions = segmentedOptions|merge({ (child.vars.value): (choice_translation_domain is same as(false) ? child.vars.label : child.vars.label|trans(child.vars.label_translation_parameters, choice_translation_domain)) }) %}
             {% do child.setRendered %}
         {% endfor %}
-        <twig:Ui:Form:Segmented :options="segmentedOptions" :value="value" :name="full_name" :required="required" :disabled="disabled" />
+        <twig:Ui:Form:Segmented :options="segmentedOptions" :value="value" :name="full_name" :required="required" :disabled="disabled" aria-labelledby="{{ id }}_label" {{ ...attr|filter((value, key) => key in ['aria-describedby', 'aria-invalid']) }} />
     {% endif %}
 {% endblock %}
 
@@ -158,7 +161,7 @@
     />
 {% endblock %}
 
-{# PickerType: a choice among many, searched in a list; the `picker` controller writes it into the hidden field. With a `search_url` the choices (the one chosen, at most) stand in the element the answers of that address replace. #}
+{# PickerType: a choice among many, searched in a list; the `picker` controller writes it into the hidden field. The button that opens the list is the field of the row: it carries its `id`, so the label leads to it and names it. With a `search_url` the choices (the one chosen, at most) stand in the element the answers of that address replace. #}
 {% block picker_widget %}
     {% set pickerChosen = null %}{% set pickerChosenData = null %}{% set pickerNothing = placeholder is not none and placeholder != '' ? (translation_domain is same as(false) ? placeholder : placeholder|trans({}, translation_domain)) : 'form.choose'|trans %}
     {% for choice in choices %}
@@ -167,8 +170,8 @@
         {% endfor %}
     {% endfor %}
     <div data-controller="picker" class="mt-1">
-        <input type="hidden" id="{{ id }}" name="{{ full_name }}" value="{{ value }}" data-picker-target="input">
-        <twig:Ui:Picker :label="pickerChosen" :placeholder="pickerNothing" :searchPlaceholder="'form.search'|trans" :empty="'form.no_match'|trans" :invalid="not valid" :src="search_url">
+        <input type="hidden" name="{{ full_name }}" value="{{ value }}" data-picker-target="input">
+        <twig:Ui:Picker :id="id" :labelledby="id ~ '_label'" :describedby="attr['aria-describedby'] ?? null" :label="pickerChosen" :placeholder="pickerNothing" :searchPlaceholder="'form.search'|trans" :empty="'form.no_match'|trans" :invalid="not valid" :src="search_url">
             {# with `avatars`, the choices are people and teams: each is drawn as who it is, on its line and on the button, nobody included: the button reads the same before a choice and after choosing nobody #}
             <twig:block name="chosen">{% if avatars %}{{ include('form/_picker_line.html.twig', { who: pickerChosenData, nothing: pickerNothing, chosen: true }) }}{% endif %}</twig:block>
             {# a field that may stay empty offers to choose nothing again; on the line of the loop, so that a required field renders as before #}{% if not required %}<twig:Ui:Dropdown:Item :active="value is empty" data-list-filter-target="item" data-text="{{ pickerNothing }}" data-action="picker#choose dropdown#close" data-picker-value-param="" data-picker-label-param="{{ pickerNothing }}">{% if avatars %}{{ include('form/_picker_line.html.twig', { who: null, nothing: pickerNothing }) }}{% else %}<span class="truncate text-muted">{{ pickerNothing }}</span>{% endif %}</twig:Ui:Dropdown:Item>{% endif %}{% if search_url %}<div data-list-filter-target="results">{% endif %}{% for choice in choices %}

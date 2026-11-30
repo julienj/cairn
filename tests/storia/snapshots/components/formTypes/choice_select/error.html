@@ -1,11 +1,11 @@
 <form name="field" method="post">
-                <div  >
-            <label for="field" class="block font-medium text-sm text-body">
+                        <div  >
+            <label id="field_label" for="field" class="block font-medium text-sm text-body">
             Environment
-            <span class="text-red">*</span>                    </label>
-                        <select class="rounded-md border bg-surface px-2 py-0 text-sm focus:outline-none focus:ring-2 disabled:cursor-not-allowed disabled:bg-subtle disabled:text-muted mt-1 w-full h-9 border-red-solid focus:border-red-solid focus:ring-red-line"  id="field" name="field" required="" aria-describedby="field_help"><option value="" hidden="hidden" selected="selected">Choose…</option><option value="prod">Production</option><option value="preprod">Pre-production</option><option value="staging">Staging</option></select>
+            <span class="text-red" aria-hidden="true">*</span>                    </label>
+                        <select class="rounded-md border bg-surface px-2 py-0 text-sm focus:outline-none focus:ring-2 disabled:cursor-not-allowed disabled:bg-subtle disabled:text-muted mt-1 w-full h-9 border-red-solid focus:border-red-solid focus:ring-red-line"  id="field" name="field" required="" aria-describedby="field_help field_errors" aria-invalid="true"><option value="" hidden="hidden" selected="selected">Choose…</option><option value="prod">Production</option><option value="preprod">Pre-production</option><option value="staging">Staging</option></select>
 
-            <p id="field_help" class="mt-1 text-xs text-faint">Help text</p>                <ul class="mt-1 space-y-0.5 text-xs text-red">
+            <p id="field_help" class="mt-1 text-xs text-faint">Help text</p>                <ul id="field_errors" class="mt-1 space-y-0.5 text-xs text-red">
             <li>The selected choice is invalid.</li>        </ul>
     </div>
 

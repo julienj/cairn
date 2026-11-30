@@ -1,12 +1,12 @@
 <form name="field" method="post">
-                <div  >
-            <label for="field" class="block font-medium text-sm text-body">
+                        <div  >
+            <label id="field_label" for="field" class="block font-medium text-sm text-body">
             Project
-            <span class="text-red">*</span>                    </label>
+            <span class="text-red" aria-hidden="true">*</span>                    </label>
                                                                                                         <div data-controller="picker" class="mt-1">
-        <input type="hidden" id="field" name="field" value="" data-picker-target="input">
+        <input type="hidden" name="field" value="" data-picker-target="input">
         <div class="relative block" data-controller="dropdown" >
-            <button type="button" data-action="dropdown#toggle" aria-expanded="false" aria-haspopup="listbox" class="inline-flex h-9 w-full items-center gap-2 rounded-md border bg-surface pl-3 pr-2 text-left text-sm hover:bg-subtle focus:border-focus focus:outline-none focus:ring-2 focus:ring-brand-line text-faint border-red-solid">
+            <button type="button" id="field" aria-labelledby="field_label field" aria-describedby="field_help field_errors" aria-invalid="true" data-action="dropdown#toggle" aria-expanded="false" class="inline-flex h-9 w-full items-center gap-2 rounded-md border bg-surface pl-3 pr-2 text-left text-sm hover:bg-subtle focus:border-focus focus:outline-none focus:ring-2 focus:ring-brand-line text-faint border-red-solid">
             <span class="flex min-w-0 flex-1 items-center gap-2.5 truncate" data-picker-target="label"><span class="truncate" data-picker-target="chosen">Choose a project…</span></span>
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" height="1em" width="1em" class="h-3.5 w-3.5 shrink-0 text-faint" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m7 15l5 5l5-5M7 9l5-5l5 5"></path></svg>
         </button>
@@ -37,7 +37,7 @@
 </div>
     </div>
 
-            <p id="field_help" class="mt-1 text-xs text-faint">The project the issues go to.</p>                <ul class="mt-1 space-y-0.5 text-xs text-red">
+            <p id="field_help" class="mt-1 text-xs text-faint">The project the issues go to.</p>                <ul id="field_errors" class="mt-1 space-y-0.5 text-xs text-red">
             <li>The selected choice is invalid.</li>        </ul>
     </div>
 

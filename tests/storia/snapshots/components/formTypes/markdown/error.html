@@ -1,8 +1,8 @@
 <form name="field" method="post" rows="6" placeholder="What happens, what you expected…">
-                <div  >
-            <label for="field" class="block font-medium text-sm text-body">
+                        <div  >
+            <label id="field_label" for="field" class="block font-medium text-sm text-body">
             Description
-            <span class="text-red">*</span>                    </label>
+            <span class="text-red" aria-hidden="true">*</span>                    </label>
                 <div class="mt-1 w-full rounded-md border bg-surface focus-within:ring-2 border-red-solid focus-within:border-red-solid focus-within:ring-red-line"
      data-controller="editor"
      data-editor-issues-url-value=""
@@ -14,7 +14,7 @@
      data-editor-images-only-value="Only images can be pasted here."
      data-editor-autofocus-value="false"
      data-editor-editable-value="true"
-      id="field" aria-describedby="field_help">
+      id="field" aria-describedby="field_help field_errors" aria-invalid="true">
     <div class="flex flex-wrap items-center gap-0.5 border-b border-line px-1.5 py-1" role="toolbar" aria-label="Formatting" data-action="keydown->editor#roam" data-live-ignore>
                     <button type="button"  tabindex="0" title="Bold" aria-label="Bold" aria-pressed="false"
                     data-editor-target="button" data-action="editor#run" data-editor-command-param="bold"
@@ -61,7 +61,7 @@
     <textarea data-editor-target="input" hidden  name="field" ></textarea>
 </div>
 
-            <p id="field_help" class="mt-1 text-xs text-faint">Formatting,</p>                <ul class="mt-1 space-y-0.5 text-xs text-red">
+            <p id="field_help" class="mt-1 text-xs text-faint">Formatting,</p>                <ul id="field_errors" class="mt-1 space-y-0.5 text-xs text-red">
             <li>This value is not valid.</li>        </ul>
     </div>
 
