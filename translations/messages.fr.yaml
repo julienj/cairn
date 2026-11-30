@@ -452,9 +452,12 @@ editor:
     plain_text: Texte brut
     bulletList: Liste à puces
     orderedList: Liste numérotée
+    taskList: Liste de cases à cocher
     blockquote: Citation
     link: Lien
-    link_prompt: 'Adresse du lien :'
+    link_address: Adresse du lien
+    link_apply: Mettre le lien
+    link_remove: Retirer le lien
     upload_failed: L'image n'a pas pu être envoyée.
     upload_refused: Vous ne pouvez pas envoyer d'image ici.
     images_only: Seules les images peuvent être collées ici.

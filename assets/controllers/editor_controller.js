@@ -7,6 +7,7 @@ import Mention from '@tiptap/extension-mention';
 import Image from '@tiptap/extension-image';
 import { Placeholder } from '@tiptap/extensions';
 import CodeBlockLowlight from '@tiptap/extension-code-block-lowlight';
+import { TaskItem, TaskList } from '@tiptap/extension-list';
 import { LANGUAGES, declaredOnly } from '../highlighting.js';
 
 /*
@@ -17,7 +18,9 @@ import { LANGUAGES, declaredOnly } from '../highlighting.js';
  * (`@[Claire Martin](user:12)`), pasted or dropped images are uploaded,
  * other files offered to the page as `editor:files`. A code block
  * names its language in a menu of its corner and is coloured as it will
- * be once saved (highlighting.js).
+ * be once saved (highlighting.js). The address of a link is asked in a
+ * small panel under the text it is put on (the button, or Mod+K), where
+ * a link that exists is changed or taken off.
  * Mod+Enter and Escape are dispatched as `editor:submit` and
  * `editor:cancel` for the page to act on; `reset` empties it when the
  * page asks (a comment was posted). Lazy: TipTap and ProseMirror
@@ -49,6 +52,7 @@ const COMMANDS = {
     code: (chain) => chain.toggleCode(),
     bulletList: (chain) => chain.toggleBulletList(),
     orderedList: (chain) => chain.toggleOrderedList(),
+    taskList: (chain) => chain.toggleTaskList(),
     blockquote: (chain) => chain.toggleBlockquote(),
     codeBlock: (chain) => chain.toggleCodeBlock(),
 };
@@ -160,13 +164,12 @@ const UserMention = reference({
 });
 
 export default class extends Controller {
-    static targets = ['input', 'content', 'button'];
+    static targets = ['input', 'content', 'button', 'linkPanel', 'linkInput', 'linkRemove'];
     static values = {
         issuesUrl: String,
         usersUrl: String,
         uploadUrl: String,
         placeholder: String,
-        linkPrompt: String,
         languageLabel: String,
         plainText: String,
         uploadFailed: String,
@@ -189,6 +192,8 @@ export default class extends Controller {
             extensions: [
                 StarterKit.configure({ underline: false, codeBlock: false, heading: { levels: [2, 3] }, link: { openOnClick: false } }),
                 codeBlock({ language: this.languageLabelValue, plain: this.plainTextValue }),
+                TaskList,
+                TaskItem.configure({ nested: true }),
                 Markdown,
                 AttachmentImage,
                 Placeholder.configure({ placeholder: this.placeholderValue }),
@@ -197,6 +202,10 @@ export default class extends Controller {
                 Extension.create({
                     name: 'pageKeys',
                     addKeyboardShortcuts: () => ({
+                        'Mod-k': () => {
+                            this.openLink();
+                            return true;
+                        },
                         'Mod-Enter': () => {
                             this.dispatch('submit');
                             return true;
@@ -229,21 +238,91 @@ export default class extends Controller {
 
     run({ params: { command } }) {
         if ('link' === command) {
-            this.toggleLink();
+            this.openLink();
             return;
         }
         COMMANDS[command]?.(this.editor.chain().focus()).run();
     }
 
-    toggleLink() {
-        const chain = this.editor.chain().focus().extendMarkRange('link');
-        if (this.editor.isActive('link')) {
-            chain.unsetLink().run();
+    /*
+     * The panel of a link, under the text selected: the whole link when the
+     * caret is in one, whose address it shows.
+     */
+    openLink() {
+        if (!this.editor.isEditable) {
             return;
         }
-        const href = window.prompt(this.linkPromptValue, 'https://');
-        if (href && 'https://' !== href) {
+        this.editor.chain().focus().extendMarkRange('link').run();
+        const { from, to } = this.editor.state.selection;
+        const start = this.editor.view.coordsAtPos(from);
+        const end = this.editor.view.coordsAtPos(to);
+        const root = this.element.getBoundingClientRect();
+        const panel = this.linkPanelTarget;
+        panel.hidden = false;
+        panel.style.top = `${end.bottom - root.top + 6}px`;
+        panel.style.left = `${Math.max(4, Math.min(start.left - root.left, root.width - panel.offsetWidth - 4))}px`;
+        this.linkRemoveTarget.hidden = !this.editor.isActive('link');
+        this.linkInputTarget.value = this.editor.getAttributes('link').href ?? '';
+        this.linkInputTarget.removeAttribute('aria-invalid');
+        this.linkInputTarget.focus();
+        this.linkInputTarget.select();
+    }
+
+    /* An address of the web and nothing else: one typed without its scheme gets https. Left empty, the link goes. */
+    applyLink() {
+        const typed = this.linkInputTarget.value.trim();
+        if ('' === typed) {
+            this.removeLink();
+            return;
+        }
+        const href = /^[a-z][a-z0-9+.-]*:/i.test(typed) ? typed : `https://${typed}`;
+        if (!/^https?:\/\/[^\s/]+\S*$/i.test(href)) {
+            this.linkInputTarget.setAttribute('aria-invalid', 'true');
+            return;
+        }
+        const chain = this.editor.chain().focus();
+        if (this.editor.state.selection.empty) {
+            // Nothing to put it on: the address is written, as a link.
+            chain.insertContent({ type: 'text', text: typed, marks: [{ type: 'link', attrs: { href } }] }).run();
+        } else {
             chain.setLink({ href }).run();
+        }
+        this.closeLink();
+    }
+
+    removeLink() {
+        this.editor.chain().focus().unsetLink().run();
+        this.closeLink();
+    }
+
+    closeLink() {
+        this.linkPanelTarget.hidden = true;
+    }
+
+    linkKey(event) {
+        if ('Enter' === event.key) {
+            // Never the form the editor is in.
+            event.preventDefault();
+            this.applyLink();
+        } else if ('Escape' === event.key) {
+            // Closes the panel and nothing behind it: neither the edit nor a dialog.
+            event.preventDefault();
+            event.stopPropagation();
+            this.closeLink();
+            this.editor.commands.focus();
+        }
+    }
+
+    /* A button of the panel leaves the focus in the field, so that using it is not leaving. */
+    linkPress(event) {
+        if (event.target !== this.linkInputTarget) {
+            event.preventDefault();
+        }
+    }
+
+    linkLeft(event) {
+        if (!this.linkPanelTarget.contains(event.relatedTarget)) {
+            this.closeLink();
         }
     }
 

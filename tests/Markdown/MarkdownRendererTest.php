@@ -99,6 +99,15 @@ final class MarkdownRendererTest extends KernelTestCase
         self::assertStringNotContainsString(' onload=', $html, 'a language is a word, never an attribute');
     }
 
+    public function testAnItemToTickShowsItsBox(): void
+    {
+        $html = $this->renderer->render("- [ ] write the test\n- [x] fix #MD-SPT-2\n- [y] not a box", $this->user('nadia.benali@cairn.test'), $this->scene->shop);
+
+        self::assertStringContainsString('<li><input disabled="" type="checkbox"> write the test</li>', $html);
+        self::assertStringContainsString('<li><input checked="" disabled="" type="checkbox"> fix <a class="issue-reference"', $html, 'the rest of the item is text like any other');
+        self::assertStringContainsString('<li>[y] not a box</li>', $html);
+    }
+
     public function testAnIssueReferenceIsALinkOnlyForWhoMaySeeTheIssue(): void
     {
         $markdown = 'Like #MD-SPT-2, see #MD-SPT-6 and #ZZ-ZZ-1, not abc#MD-SPT-2.';

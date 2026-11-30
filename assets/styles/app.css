@@ -278,6 +278,28 @@ a.issue-reference:hover {
 .tiptap li > p {
     margin-block: 0;
 }
+/* An item to tick (`- [ ]`): its box stands where the bullet was, once rendered and in the editor, whose own item holds a label and its text. */
+.prose li:has(> input[type="checkbox"]:first-child, > p:first-child > input[type="checkbox"]:first-child),
+.tiptap ul[data-type="taskList"] > li {
+    position: relative;
+    list-style: none;
+}
+.prose li > input[type="checkbox"]:first-child,
+.prose li > p:first-child > input[type="checkbox"]:first-child,
+.tiptap ul[data-type="taskList"] > li > label {
+    position: absolute;
+    top: 0.3em;
+    left: -1.5em;
+}
+.prose li input[type="checkbox"] {
+    @apply rounded border-line-strong text-brand-solid;
+}
+.tiptap ul[data-type="taskList"] > li > label > input {
+    @apply block cursor-pointer;
+}
+.tiptap ul[data-type="taskList"] > li[data-checked="true"] > div {
+    @apply text-muted;
+}
 /* Inline code is a chip, not a word between backticks; a block keeps its own ground. */
 .prose :not(pre) > code {
     @apply rounded bg-sunken box-decoration-clone px-1 py-0.5 font-mono text-[0.9em];

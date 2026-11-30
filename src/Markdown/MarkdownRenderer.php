@@ -21,6 +21,7 @@ use League\CommonMark\Extension\CommonMark\Node\Inline\Image;
 use League\CommonMark\Extension\CommonMark\Node\Inline\Link;
 use League\CommonMark\Extension\ExternalLink\ExternalLinkExtension;
 use League\CommonMark\Extension\Strikethrough\StrikethroughExtension;
+use League\CommonMark\Extension\TaskList\TaskListExtension;
 use League\CommonMark\Node\Block\Document;
 use League\CommonMark\Node\Inline\Text;
 use League\CommonMark\Node\Node;
@@ -35,7 +36,9 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
  * bare (`https://…`, `www.…`, an email) becomes a link, links to other sites
  * open in a new tab without a referrer, and only attachments are shown as
  * images: a remote image would log who reads the text. A code block is
- * handed to the page (`CodeBlockRenderer`). The two references
+ * handed to the page (`CodeBlockRenderer`), and an item that starts with
+ * `[ ]` or `[x]` shows a box, ticked or not, that the reader does not
+ * tick: it is changed where the text is written. The two references
  * are parsed into nodes, then resolved in one query each: `#MD-SPT-12`
  * becomes a link when the reader may see that issue and stays text
  * otherwise, so that a private issue cannot be probed; `@[Name](user:12)`
@@ -68,6 +71,7 @@ final class MarkdownRenderer
         ]);
         $environment->addExtension(new CommonMarkCoreExtension());
         $environment->addExtension(new StrikethroughExtension());
+        $environment->addExtension(new TaskListExtension());
         $environment->addExtension(new AutolinkExtension());
         $environment->addExtension(new ExternalLinkExtension());
         $environment->addInlineParser(new IssueReferenceParser());

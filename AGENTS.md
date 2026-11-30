@@ -756,7 +756,10 @@ src/
   rendered, by the one highlighter of `assets/highlighting.js`: the
   server sends the code as text (`Markdown/CodeBlockRenderer`), and a
   language is never guessed. A block is copied by the button of its
-  corner (`Ui:CodeCopy`).
+  corner (`Ui:CodeCopy`). An item of a list that starts with `[ ]`
+  or `[x]` is a box, ticked where the text is written and nowhere else:
+  once rendered it is read, since ticking it would be a change of the
+  text without its command.
 - **Files are attachments**: pending while what they go with is being
   written, then claimed by the command that saves the text
   (`IssueHandlerSupport::claimAttachments()`). A file follows what it goes
