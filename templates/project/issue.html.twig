@@ -60,7 +60,7 @@
                     <p class="truncate"><span class="font-mono">{{ detail.issue.key }}</span> · {{ detail.issue.title }}</p>
                 </twig:block>
                 <twig:block name="content">
-                    {{ include('widget/_report.html.twig', { report: report }) }}
+                    {{ include('widget/_report.html.twig', { report: report, copies: true }) }}
                 </twig:block>
             </twig:Ui:Dialog>
         {% endif %}

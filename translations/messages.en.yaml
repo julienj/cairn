@@ -1522,6 +1522,10 @@ widget:
         attached: Technical report attached
         row: Report
         open: View the report
+        problems: '{1}1 problem noted|]1,Inf[ %count% problems noted'
+        copy: Copy the report
+        copy_line: Copy
+        copied: Copied
         view: View
         include: Attach this report
         back: Back to the form
@@ -1562,7 +1566,7 @@ widget:
         event:
             page: Page
             error: Error
-            collected: Problem reported
+            collected: Report noted
         zoom: Zoom
         preferences: System
         preference:

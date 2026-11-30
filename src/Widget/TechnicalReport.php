@@ -237,6 +237,11 @@ final readonly class TechnicalReport
      * nothing of causes), and, for an error or a failure that came back,
      * which time this is out of how many (`seen`, `of`).
      *
+     * What happened before the first page seen has no page above it: the
+     * list of the pages starts where the site started to keep it. It is
+     * headed by the page its actions name, or, when no page was seen at
+     * all, by the page of the report: a page without a moment, first.
+     *
      * @return list<array{type: 'action'|'page'|'error'|'request', at: ?string, entry: array<string, mixed>, before: ?int, gap: ?int, follows: bool, seen: int, of: int}>
      */
     public function timeline(): array
@@ -249,6 +254,10 @@ final readonly class TechnicalReport
             }
         }
         usort($events, static fn (array $one, array $other): int => [null === $one['at'], $one['at']] <=> [null === $other['at'], $other['at']]);
+
+        if (null !== $opening = $this->openingPage($events)) {
+            array_unshift($events, ['type' => 'page', 'at' => null, 'entry' => $opening]);
+        }
 
         $collected = self::seconds($this->data['collectedAt']);
         $signature = static fn (array $event): ?string => match ($event['type']) {
@@ -283,6 +292,40 @@ final readonly class TechnicalReport
         }
 
         return $timeline;
+    }
+
+    /**
+     * The page what happened first happened on, when the events do not
+     * start with one: the one the first of their actions names, or the
+     * page of the report when no other was seen. Null when they start
+     * with a page, when nothing has a moment, or when nothing says.
+     *
+     * @param list<array{type: string, at: ?string, entry: array<string, mixed>}> $events
+     *
+     * @return array{url: string, title: ?string, at: null}|null
+     */
+    private function openingPage(array $events): ?array
+    {
+        $url = null;
+        $first = null;
+        foreach ($events as $event) {
+            if (null === $event['at'] || 'page' === $event['type']) {
+                break;
+            }
+            $url ??= 'action' === $event['type'] ? $event['entry']['page'] : null;
+            $first ??= $event;
+        }
+        if (null === $first) {
+            return null;
+        }
+        $url ??= [] === $this->data['pages'] ? $this->data['page']['url'] : null;
+        if (null === $url) {
+            return null;
+        }
+        // its title, when the report holds that page
+        $titles = array_column([...$this->data['pages'], $this->data['page']], 'title', 'url');
+
+        return ['url' => $url, 'title' => $titles[$url] ?? null, 'at' => null];
     }
 
     /**

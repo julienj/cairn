@@ -1522,6 +1522,10 @@ widget:
         attached: Rapport technique joint
         row: Rapport
         open: Voir le rapport
+        problems: '{1}1 problème relevé|]1,Inf[ %count% problèmes relevés'
+        copy: Copier le rapport
+        copy_line: Copier
+        copied: Copié
         view: Voir
         include: Joindre ce rapport
         back: Retour au formulaire
@@ -1562,7 +1566,7 @@ widget:
         event:
             page: Page
             error: Erreur
-            collected: Signalement
+            collected: Rapport relevé
         zoom: Zoom
         preferences: Système
         preference:

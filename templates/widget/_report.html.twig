@@ -1,9 +1,10 @@
-{# What the widget noted on the site a problem is reported from, as the issue keeps it (`report`, a Widget/TechnicalReport, or null): the page, the environment, what the site says of itself, what happened in its order (the pages seen, what the reporter did, the errors of the console, what failed on the network). Shown to the reporter before sending, then on the page of the issue, the same: what is noted and what never is stands under the pointer, beside the title of what happened. Everything in it is what a site said: text, never markup. A page or a file it names opens in another tab when its address is one of the web (`report.opens`), without saying where from; a request of the page and the source of an error stay text. #}
+{# What the widget noted on the site a problem is reported from, as the issue keeps it (`report`, a Widget/TechnicalReport, or null): the page, the environment, what the site says of itself, what happened in its order (the pages seen, what the reporter did, the errors of the console, what failed on the network). Shown to the reporter before sending, then on the page of the issue, the same: what is noted and what never is stands under the pointer, beside the title of what happened. On the page of the issue (`copies`) the report is copied whole as markdown, and a line gives what one searches a code base for: the frame of the widget is not allowed the clipboard. Everything in it is what a site said: text, never markup. A page or a file it names opens in another tab when its address is one of the web (`report.opens`), without saying where from; a request of the page and the source of an error stay text. #}
 {# An address as a reader of the report needs it: what follows the origin of the page when it shares it, whole otherwise. #}
 {% macro address(url, origin) -%}
     {%- set addressRest = origin and url starts with origin ? url|slice(origin|length) : null -%}
     {{- addressRest is null or (addressRest != '' and addressRest|first not in ['/', '?', '#']) ? url : (addressRest ?: '/') -}}
 {%- endmacro %}
+{% set copies = copies|default(false) %}
 {% if report is null %}
     <p class="text-sm text-muted">{{ 'widget.report.none'|trans }}</p>
 {% else %}
@@ -13,6 +14,15 @@
         {# Where: the page the problem is reported from. #}
         <section>
             <h3 class="sr-only">{{ 'widget.report.page'|trans }}</h3>
+            {% if copies %}
+                <div class="float-right ml-3" data-controller="clipboard">
+                    <twig:Ui:Button size="sm" icon="copy" data-action="clipboard#copy">
+                        <span data-clipboard-target="idle">{{ 'widget.report.copy'|trans }}</span>
+                        <span data-clipboard-target="done" hidden>{{ 'widget.report.copied'|trans }}</span>
+                    </twig:Ui:Button>
+                    <pre hidden data-clipboard-target="source">{{ include('widget/_report_markdown.html.twig', { report: report }) }}</pre>
+                </div>
+            {% endif %}
             {% if report.page.title %}<div class="text-sm font-medium text-strong">{{ report.page.title }}</div>{% endif %}
             {% if report.opens(report.page.url) %}
                 <a href="{{ report.page.url }}" target="_blank" rel="noopener noreferrer" class="break-all font-mono text-muted hover:text-brand hover:underline">{{ report.page.url }}<twig:ux:icon name="lucide:external-link" class="ml-1 inline h-3 w-3 align-[-1px]" /></a>
@@ -77,7 +87,6 @@
 
         {# What happened, in its order: the pages seen, what the reporter did, the errors of the console and what failed on the network, read together from the lists of the report (`timeline`); what has no moment comes last. A page seen heads what happened on it; what came right after an action hangs from it. #}
         {% set reportTimeline = report.timeline %}
-        {% set reportTimed = reportTimeline|filter(event => event.at)|length %}
         {# Each kind with its count is a filter, pressed while its lines show, and says what the sign of its lines stands for. #}
         {% set activityKinds = { page: report.pages|length, action: report.actions|length, error: report.errors|length, request: report.network|length } %}
         {% set activityIcons = { page: 'file', action: 'mouse-pointer-click', error: 'circle-alert', request: 'arrow-left-right' } %}
@@ -121,7 +130,7 @@
                         {% else %}
                             {# Seen before in this report: the first time carries the weight. #}
                             {% set eventTone = event.seen > 1 ? 'text-body' : 'text-strong' %}
-                            <li class="grid grid-cols-[2.75rem_minmax(0,1fr)] gap-x-2" data-timeline-target="line" data-kind="{{ event.type }}">
+                            <li class="group grid grid-cols-[2.75rem_minmax(0,1fr)] gap-x-2" data-timeline-target="line" data-kind="{{ event.type }}"{% if copies %} data-controller="clipboard"{% if event.type == 'request' and report.opens(eventEntry.url) %} data-clipboard-text-value="{{ eventEntry.url }}"{% endif %}{% endif %}>
                                 {{ eventTime }}
                                 <div class="flex min-w-0 items-start gap-2 py-1 {{ event.follows ? 'ml-1.5 border-l border-line pl-3' }}">
                                     {% if event.type == 'action' %}
@@ -133,8 +142,9 @@
                                                 {% if eventEntry.name and eventEntry.role %}<span class="text-muted">· {{ eventEntry.role }}</span>{% endif %}
                                                 {% if eventEntry.count > 1 %}<span class="text-muted">· ×{{ eventEntry.count }}</span>{% endif %}
                                             </span>
-                                            {% if eventEntry.selector %}<span class="ml-auto min-w-0 truncate font-mono text-[11px] text-faint" title="{{ eventEntry.selector }}">{{ eventEntry.selector }}</span>{% endif %}
+                                            {% if eventEntry.selector %}<span class="ml-auto min-w-0 truncate font-mono text-[11px] text-faint" title="{{ eventEntry.selector }}" data-clipboard-target="source">{{ eventEntry.selector }}</span>{% endif %}
                                         </span>
+                                        {% if eventEntry.selector %}{% if copies %}<twig:Ui:CopyButton size="sm" :label="'widget.report.copy_line'|trans" :copiedLabel="'widget.report.copied'|trans" class="hover-actions -my-1" />{% endif %}{% endif %}
                                     {% elseif event.type == 'request' %}
                                         {# What the server refused is the site's fault and red; a file that is not there is a lesser one. #}
                                         {% set requestFailed = eventEntry.status is same as(0) or eventEntry.status >= 500 %}
@@ -145,20 +155,22 @@
                                         </span>
                                         {% if event.of > 1 %}<span class="shrink-0 tabular-nums text-faint" title="{{ 'widget.report.repeated'|trans({ '%count%': event.of }) }}">{{ event.seen }}/{{ event.of }}</span>{% endif %}
                                         {% if eventEntry.status is not null %}<twig:Ui:Badge :tone="requestFailed ? 'red' : 'amber'" size="sm" class="shrink-0 font-mono">{{ eventEntry.status ?: 'widget.report.no_answer'|trans }}</twig:Ui:Badge>{% endif %}
+                                        {% if report.opens(eventEntry.url) %}{% if copies %}<twig:Ui:CopyButton size="sm" :label="'widget.report.copy_line'|trans" :copiedLabel="'widget.report.copied'|trans" class="hover-actions -my-1" />{% endif %}{% endif %}
                                     {% else %}
                                         <span class="mt-px inline-flex shrink-0 text-red" title="{{ 'widget.report.event.error'|trans }}"><twig:ux:icon name="lucide:circle-alert" class="h-3.5 w-3.5" /></span>
                                         <span class="min-w-0 flex-1 break-words font-mono {{ eventTone }}">
                                             <span class="sr-only">{{ 'widget.report.event.error'|trans }}</span>
-                                            {{ eventEntry.message }}
+                                            <span data-clipboard-target="source">{{ eventEntry.message }}</span>
                                             {% if eventEntry.source %}<span class="block break-all text-muted" title="{{ eventEntry.source }}">{{ _self.address(eventEntry.source, reportOrigin) }}</span>{% endif %}
                                         </span>
                                         {% if event.of > 1 %}<span class="shrink-0 tabular-nums text-faint" title="{{ 'widget.report.repeated'|trans({ '%count%': event.of }) }}">{{ event.seen }}/{{ event.of }}</span>{% endif %}
+                                        {% if copies %}<twig:Ui:CopyButton size="sm" :label="'widget.report.copy_line'|trans" :copiedLabel="'widget.report.copied'|trans" class="hover-actions -my-1" />{% endif %}
                                     {% endif %}
                                 </div>
                             </li>
                         {% endif %}
                         {# The moment every other one is counted from. #}
-                        {% if loop.index == reportTimed and event.before is not null %}
+                        {% if event.before is not null and (reportTimeline[loop.index] ?? { at: null }).at is null %}
                             <li class="grid grid-cols-[2.75rem_minmax(0,1fr)] gap-x-2">
                                 <span class="py-1 text-right font-mono text-[11px] tabular-nums text-muted" title="{{ report.collectedAt|date('H:i:s') }}">0:00</span>
                                 <div class="flex min-w-0 items-start gap-2 py-1 text-muted">

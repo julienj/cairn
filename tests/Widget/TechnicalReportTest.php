@@ -176,6 +176,20 @@ final class TechnicalReportTest extends TestCase
         self::assertNotNull($silent);
         self::assertNull($silent->origin());
         self::assertSame([true, true, false, false, false], array_map($silent->opens(...), ['https://staging.example.com/cart', 'HTTP://localhost:8001', 'javascript:alert(1)', 'about:blank', '/cart']), 'only an address of the web is ever a link');
-        self::assertNull($silent->timeline()[0]['before'], 'a report that does not say when it was written counts from nothing');
+        self::assertSame([['page', 'about:blank'], ['error', 'Once']], array_map(static fn (array $event): array => [$event['type'], $event['entry']['url'] ?? $event['entry']['message']], $silent->timeline()), 'when no page was seen, what happened did on the page of the report');
+        self::assertNull($silent->timeline()[1]['before'], 'a report that does not say when it was written counts from nothing');
+
+        $opened = TechnicalReport::from([
+            'page' => ['url' => 'https://staging.example.com/cart', 'title' => 'Cart'],
+            'errors' => [['kind' => 'console', 'message' => 'As the page loaded', 'at' => '2026-11-24T10:14:00.000Z']],
+            'pages' => [
+                ['url' => 'https://staging.example.com/cart', 'title' => 'Cart', 'at' => '2026-11-24T10:14:08.000Z'],
+                ['url' => 'https://staging.example.com/', 'title' => 'Home', 'at' => '2026-11-24T10:14:20.000Z'],
+            ],
+            'actions' => [['kind' => 'click', 'name' => 'Cart', 'page' => 'https://staging.example.com/', 'at' => '2026-11-24T10:14:07.000Z']],
+        ]);
+        self::assertNotNull($opened);
+        self::assertSame(['page', null, 'https://staging.example.com/', 'Home'], [$opened->timeline()[0]['type'], $opened->timeline()[0]['at'], $opened->timeline()[0]['entry']['url'], $opened->timeline()[0]['entry']['title']], 'what happened before the first page seen is headed by the page its actions name, with the title the report holds for it');
+        self::assertCount(5, $opened->timeline());
     }
 }

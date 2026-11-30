@@ -31,6 +31,7 @@ use App\Security\Permission;
 use App\Security\PlaceMove;
 use App\Security\Viewer;
 use App\Twig\Components\DispatchesCommands;
+use App\Widget\TechnicalReport;
 use App\Workflow\WorkflowProvider;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
@@ -201,11 +202,11 @@ final class Properties
     }
 
     /**
-     * Whether the issue was reported from a site through the widget, with what the site noted.
+     * What the site noted when the issue was reported from it through the widget, null when it was not.
      */
-    public function hasReport(): bool
+    public function report(): ?TechnicalReport
     {
-        return $this->reports->has($this->issue);
+        return $this->reports->reportOf($this->issue);
     }
 
     public function hasReleases(): bool
