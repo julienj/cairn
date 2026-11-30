@@ -443,6 +443,7 @@ projects:
     no_match: Aucun projet ne correspond.
 
 editor:
+    toolbar: Mise en forme
     bold: Gras
     italic: Italique
     strike: Barré
