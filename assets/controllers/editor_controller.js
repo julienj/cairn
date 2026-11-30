@@ -15,7 +15,8 @@ import { LANGUAGES, declaredOnly } from '../highlighting.js';
  * hidden, stays the value: forms submit it and live components bind it
  * with data-model; every change writes the markdown back and fires
  * `input`. `#` suggests issues (`#MD-SPT-12`), `@` people
- * (`@[Claire Martin](user:12)`), pasted or dropped images are uploaded,
+ * (`@[Claire Martin](user:12)`), pasted markdown is read as such, pasted
+ * or dropped images are uploaded,
  * other files offered to the page as `editor:files`. A code block
  * names its language in a menu of its corner and is coloured as it will
  * be once saved (highlighting.js). The address of a link is asked in a
@@ -44,6 +45,13 @@ const AttachmentImage = Image.extend({
         return ['span', { class: 'text-muted' }, String(HTMLAttributes.src ?? '')];
     },
 });
+
+/*
+ * What tells a pasted text is markdown with blocks in it: a list, a
+ * title, a quote, a fence. A text without any is left to the editor, which
+ * keeps its lines as they are (a log, an address).
+ */
+const MARKDOWN_BLOCK = /^ {0,3}(?:[-*+] +\S|\d{1,9}[.)] +\S|#{1,6} +\S|> ?\S|```|~~~)/m;
 
 const COMMANDS = {
     bold: (chain) => chain.toggleBold(),
@@ -223,7 +231,7 @@ export default class extends Controller {
             ],
             editorProps: {
                 attributes: { class: 'prose prose-sm max-w-none min-h-[inherit] focus:outline-none' },
-                handlePaste: (view, event) => this.uploadAll(event.clipboardData?.files),
+                handlePaste: (view, event) => this.uploadAll(event.clipboardData?.files) || this.pasteMarkdown(event.clipboardData),
                 handleDrop: (view, event, slice, moved) => !moved && this.uploadAll(event.dataTransfer?.files),
             },
             onUpdate: () => this.write(),
@@ -365,6 +373,24 @@ export default class extends Controller {
         }
 
         return true;
+    }
+
+    /*
+     * A text pasted as text (from a terminal, a file, another tracker) is
+     * read as the markdown it is, blocks included; the editor alone only
+     * reads what stands in a line. What was copied from a page comes with
+     * its HTML and is left to the editor, as is anything pasted in a code
+     * block. A code editor sends HTML too, of its colours: its text is
+     * what counts.
+     */
+    pasteMarkdown(data) {
+        const text = data?.getData('text/plain') ?? '';
+        const formatted = data?.types.includes('text/html') && !data.types.includes('vscode-editor-data');
+        if (formatted || this.editor.isActive('codeBlock') || !MARKDOWN_BLOCK.test(text)) {
+            return false;
+        }
+
+        return this.editor.commands.insertContent(text, { contentType: 'markdown' });
     }
 
     toast(message) {
