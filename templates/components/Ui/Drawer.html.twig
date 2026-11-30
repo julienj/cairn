@@ -4,7 +4,7 @@
 <div data-controller="drawer" {{ attributes.without('class') }}>
     {% block trigger %}{% endblock %}
     <div data-drawer-target="backdrop" data-action="click->drawer#close" class="hidden fixed inset-0 z-40 bg-black/10"></div>
-    <div data-drawer-target="panel" class="{{ drawerPanelClasses.apply({}, attributes.render('class'))|tailwind_merge }}" role="dialog" aria-label="{{ title }}">
+    <div data-drawer-target="panel" class="{{ drawerPanelClasses.apply({}, attributes.render('class'))|tailwind_merge }}" role="dialog" aria-label="{{ title }}" inert>
         <div class="flex items-center gap-2 border-b border-line px-4 h-12">
             <h2 class="font-semibold text-strong">{{ title }}</h2>
             <button type="button" data-action="drawer#close" class="ml-auto rounded p-1 text-muted hover:bg-sunken" aria-label="{{ 'action.close'|trans }}"><twig:ux:icon name="lucide:x" class="h-4 w-4" /></button>
