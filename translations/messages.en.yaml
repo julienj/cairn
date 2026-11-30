@@ -459,6 +459,11 @@ editor:
     upload_refused: You cannot send an image here.
     images_only: Only images can be pasted here.
 
+markdown:
+    code:
+        copy: Copy the code
+        copied: Code copied
+
 draft:
     leave:
         title: Leave this page?

@@ -5,7 +5,7 @@ import twig from 'highlight.js/lib/languages/twig';
 
 /*
  * The one highlighter of code blocks, shared by the editor and by the
- * text once rendered (code-highlight controller), so that a block reads
+ * text once rendered (code-block controller), so that a block reads
  * the same while it is written and afterwards. A block is coloured only
  * when it names a language known here; nothing is ever guessed.
  */

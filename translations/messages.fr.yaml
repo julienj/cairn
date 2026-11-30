@@ -459,6 +459,11 @@ editor:
     upload_refused: Vous ne pouvez pas envoyer d'image ici.
     images_only: Seules les images peuvent être collées ici.
 
+markdown:
+    code:
+        copy: Copier le code
+        copied: Code copié
+
 draft:
     leave:
         title: Quitter cette page ?

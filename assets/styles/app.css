@@ -237,6 +237,15 @@ a.issue-reference:hover {
 .prose > :last-child {
     margin-bottom: 0;
 }
+/* A code block scrolls inside itself, so that the button of its corner (Ui:CodeCopy) stays there. */
+.prose pre {
+    position: relative;
+    overflow: hidden;
+}
+.prose pre > code {
+    display: block;
+    overflow-x: auto;
+}
 /* The syntax of a code block (highlight.js, in the editor and once rendered): one palette, as its ground is one. */
 .prose pre :is(.hljs-comment, .hljs-quote, .hljs-meta) {
     color: var(--color-code-comment);
@@ -324,6 +333,10 @@ a.issue-reference:hover {
     }
     time {
         font-variant-numeric: tabular-nums;
+    }
+    /* Code is read sign by sign, and copied: `->` stays two signs. */
+    code, pre, kbd {
+        font-variant-ligatures: none;
     }
     /* Clipped while it moves and while it is closed only: a menu opened inside must be free to go past the card. */
     details::details-content {

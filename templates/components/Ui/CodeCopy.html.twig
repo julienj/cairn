@@ -1,0 +1,5 @@
+{# The button that copies a code block of a rendered text: the `code-block` controller of each block puts a copy of it in its corner, where the `clipboard` controller of the block answers it. Shown when the block is hovered or the button reached, always on a touch screen. Drawn once, by the base template. #}
+{% set codeCopyClasses = html_cva(base: 'absolute right-1.5 top-1.5 bg-code-ground text-code-comment opacity-0 hover:bg-slate-700 hover:text-code-text focus-visible:opacity-100 [@media(hover:none)]:opacity-100 [pre:hover>&]:opacity-100') %}
+<template data-code-copy-template {{ attributes }}>
+    <twig:Ui:CopyButton size="sm" :label="'markdown.code.copy'|trans" :copiedLabel="'markdown.code.copied'|trans" class="{{ codeCopyClasses.apply({}, attributes.render('class'))|tailwind_merge }}" />
+</template>

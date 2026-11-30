@@ -88,12 +88,14 @@ final class MarkdownRendererTest extends KernelTestCase
         self::assertStringContainsString('<code>#MD-SPT-2</code>', $html);
     }
 
-    public function testACodeBlockThatNamesItsLanguageIsHandedToThePageToColour(): void
+    public function testACodeBlockIsHandedToThePageToCopyAndToColour(): void
     {
-        $html = $this->renderer->render("```php\n<?php echo '<b>';\n```\n\n```\nplain\n```\n\n```\" onload=\"x\n```", $this->user('nadia.benali@cairn.test'), $this->scene->shop);
+        $html = $this->renderer->render("```php\n<?php echo '<b>';\n```\n\n```\nplain\n```\n\n    indented\n\n```\" onload=\"x\n```", $this->user('nadia.benali@cairn.test'), $this->scene->shop);
 
-        self::assertStringContainsString('<pre><code data-controller="code-highlight" data-skip-morph class="language-php">&lt;?php echo \'&lt;b&gt;\';', $html, 'the code is sent as text');
-        self::assertStringContainsString("<pre><code>plain\n</code></pre>", $html, 'no language, nothing to colour');
+        $code = '<pre data-controller="clipboard code-block"><code data-clipboard-target="source" data-code-block-target="code" data-skip-morph';
+        self::assertStringContainsString($code.' class="language-php">&lt;?php echo \'&lt;b&gt;\';', $html, 'the code is sent as text, with its language');
+        self::assertStringContainsString($code.">plain\n</code></pre>", $html, 'no language, nothing to colour');
+        self::assertStringContainsString($code.">indented\n</code></pre>", $html);
         self::assertStringNotContainsString(' onload=', $html, 'a language is a word, never an attribute');
     }
 

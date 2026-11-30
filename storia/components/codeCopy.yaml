@@ -1,0 +1,4 @@
+# Composite: rendered by codeCopy.html.twig next to this file. The button of the page, in the corner of a code block that asks for it.
+variants:
+    with_language: { args: { language: php, code: "echo 'hello';" } }
+    plain: { args: { language: '', code: 'castor start' } }
