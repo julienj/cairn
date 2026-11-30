@@ -4,4 +4,4 @@
     base: 'fixed bottom-4 z-[60] max-w-lg rounded-md bg-inverse text-on-inverse text-sm px-3 py-2 shadow-lg transition duration-200 ease-out starting:opacity-0 motion-safe:starting:translate-y-2 motion-safe:starting:scale-95',
     variants: { position: { center: 'left-1/2 -translate-x-1/2', right: 'right-4' } },
 ) %}
-<div class="{{ toastClasses.apply({ position: position }, attributes.render('class'))|tailwind_merge }}" role="status" data-controller="toast" data-toast-delay-value="{{ delay }}" {{ attributes }}>{% block content %}{% endblock %}</div>
+<div class="{{ toastClasses.apply({ position: position }, attributes.render('class'))|tailwind_merge }}" data-controller="toast" data-toast-delay-value="{{ delay }}" {{ attributes }}>{% block content %}{% endblock %}</div>
