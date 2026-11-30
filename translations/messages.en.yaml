@@ -753,7 +753,7 @@ admin:
             fields: 'Fields and links'
             history: 'History'
         moved: 'Order saved.'
-        drag: 'Drag to reorder'
+        drag: 'Drag to reorder, or press the up and down arrows'
         edit: 'Edit'
         save: 'Save'
         create: 'Create'
@@ -1249,7 +1249,7 @@ project:
             create: Create the category
             created: 'Category "%name%" created.'
             empty: No category yet. Create one so that issues can be filed.
-            drag: Drag to reorder
+            drag: 'Drag to reorder, or press the up and down arrows'
             issue_count: '{0}no issue|{1}1 issue|]1,Inf[ %count% issues'
             archived_badge: Archived
             private_badge: Internal users only

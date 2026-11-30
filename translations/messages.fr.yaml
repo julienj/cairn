@@ -753,7 +753,7 @@ admin:
             fields: 'Champs et liens'
             history: 'Historique'
         moved: 'Ordre enregistré.'
-        drag: 'Glisser pour réordonner'
+        drag: 'Glisser pour réordonner, ou flèches haut et bas'
         edit: 'Modifier'
         save: 'Enregistrer'
         create: 'Créer'
@@ -1249,7 +1249,7 @@ project:
             create: Créer la catégorie
             created: 'Catégorie « %name% » créée.'
             empty: Aucune catégorie. Créez-en une pour que des demandes puissent être déposées.
-            drag: Glisser pour réordonner
+            drag: 'Glisser pour réordonner, ou flèches haut et bas'
             issue_count: '{0}aucune demande|{1}1 demande|]1,Inf[ %count% demandes'
             archived_badge: Archivée
             private_badge: Réservée aux internes
