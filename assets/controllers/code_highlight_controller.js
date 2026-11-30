@@ -5,8 +5,9 @@ import { lowlight, toNodes } from '../highlighting.js';
 /*
  * Colours a code block of a rendered text (MarkdownRenderer puts it on
  * the `<code>` of a block that names a language). The server sends the
- * code as text; a live component that redraws sends it again, so the
- * block is painted again whenever something else than us changed it.
+ * code as text; a live component that redraws writes it again
+ * (`data-skip-morph`: morphed, our spans would stay beside the text), so
+ * the block is painted again whenever something else than us changed it.
  * Lazy: the highlighter is only fetched on a page that shows code.
  */
 export default class extends Controller {

@@ -171,6 +171,8 @@ final class MarkdownRenderer
         foreach ($this->nodes($document, FencedCode::class) as $code) {
             if ('' !== ($code->getInfoWords()[0] ?? '')) {
                 $code->data->set('attributes/data-controller', 'code-highlight');
+                // A live component that redraws would keep the spans the page added and write the code beside them.
+                $code->data->set('attributes/data-skip-morph', true);
             }
         }
     }
