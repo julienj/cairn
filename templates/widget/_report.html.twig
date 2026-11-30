@@ -108,7 +108,7 @@
                         {% set eventEntry = event.entry %}
                         {# How long before the report, the hour under the pointer; the hour itself when the report does not say when it was written. #}
                         {% set eventTime %}
-                            <span class="py-1 text-right font-mono text-[11px] tabular-nums text-muted" {% if event.at %}title="{{ event.at|date('H:i:s') }}"{% endif %}>{% if event.before is not null %}−{{ '%d:%02d'|format(event.before // 60, event.before % 60) }}{% elseif event.at %}{{ event.at|date('H:i:s') }}{% endif %}</span>
+                            <span class="py-1 text-right font-mono text-[11px] tabular-nums text-muted" {% if event.at %}title="{{ event.at|date('H:i:s') }}"{% endif %}>{% if event.before is not null %}{{ event.before ? '−' }}{{ '%d:%02d'|format(event.before // 60, event.before % 60) }}{% elseif event.at %}{{ event.at|date('H:i:s') }}{% endif %}</span>
                         {% endset %}
                         {# Nothing happened for a while: said, so that what follows is not read as what came right after. #}
                         {% if event.gap is not null and event.gap >= 10 and event.type != 'page' %}
