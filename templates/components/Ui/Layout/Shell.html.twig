@@ -1,7 +1,9 @@
 {# Page shell: the header (block `header`), the project sidebar when given (block `sidebar`), a breadcrumb (block `breadcrumb`) and the page (content).
+   The first stop of the Tab key is a link that shows only then and leads past the header and the navigation, to the page itself.
    Drives the mobile sidebar through the `sidebar` Stimulus controller: the header's burger calls sidebar#open. #}
 {% set layoutShellClasses = html_cva(base: 'min-h-screen') %}
 <div class="{{ layoutShellClasses.apply({}, attributes.render('class'))|tailwind_merge }}" data-controller="sidebar" {{ attributes }}>
+    <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-[70] focus:rounded-md focus:bg-overlay focus:px-3 focus:py-2 focus:text-sm focus:font-medium focus:text-brand focus:shadow-lg">{{ 'nav.skip'|trans }}</a>
     {% block header %}{% endblock %}
     <div class="flex min-h-[calc(100vh-var(--spacing-header))]">
         {% if block('sidebar') is not empty %}
@@ -10,7 +12,7 @@
         {% endif %}
         <div class="flex-1 min-w-0 flex flex-col">
             {% block breadcrumb %}{% endblock %}
-            <main class="flex-1 min-w-0">{% block content %}{% endblock %}</main>
+            <main id="main" tabindex="-1" class="flex-1 min-w-0 focus:outline-none">{% block content %}{% endblock %}</main>
         </div>
     </div>
 </div>

@@ -317,6 +317,7 @@ filter:
     clear_one: Clear this filter
 
 nav:
+    skip: Skip to content
     home: Home
     my_issues: My issues
     projects: Projects

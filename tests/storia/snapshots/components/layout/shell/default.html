@@ -1,5 +1,6 @@
 <div class="-m-4">
     <div class="min-h-screen" data-controller="sidebar" >
+    <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-[70] focus:rounded-md focus:bg-overlay focus:px-3 focus:py-2 focus:text-sm focus:font-medium focus:text-brand focus:shadow-lg">Skip to content</a>
     <div class="sticky top-0 z-50 h-header bg-slate-900 px-4 flex items-center text-xs text-slate-400">header</div>    <div class="flex min-h-[calc(100vh-var(--spacing-header))]">
                     <div data-sidebar-target="backdrop" data-action="click->sidebar#close" class="hidden fixed inset-0 z-30 bg-black/30 md:hidden"></div>
             <aside class="fixed md:sticky top-header bottom-0 left-0 z-40 w-56 md:h-[calc(100vh-var(--spacing-header))] shrink-0 flex flex-col bg-surface border-r border-line transition-transform -translate-x-full md:translate-x-0" data-sidebar-target="panel" >
@@ -10,7 +11,7 @@
     <nav class="flex-1 overflow-y-auto px-2 py-3 space-y-5 text-body"><div class="px-2 text-xs text-faint">sidebar</div></nav>
 </aside>
                 <div class="flex-1 min-w-0 flex flex-col">
-                        <main class="flex-1 min-w-0"><div class="p-6 text-xs text-faint">content</div>
+                        <main id="main" tabindex="-1" class="flex-1 min-w-0 focus:outline-none"><div class="p-6 text-xs text-faint">content</div>
     </main>
         </div>
     </div>

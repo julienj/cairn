@@ -1,8 +1,9 @@
 <div class="-m-4">
     <div class="min-h-screen" data-controller="sidebar" >
+    <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-[70] focus:rounded-md focus:bg-overlay focus:px-3 focus:py-2 focus:text-sm focus:font-medium focus:text-brand focus:shadow-lg">Skip to content</a>
     <div class="sticky top-0 z-50 h-header bg-slate-900 px-4 flex items-center text-xs text-slate-400">header</div>    <div class="flex min-h-[calc(100vh-var(--spacing-header))]">
                 <div class="flex-1 min-w-0 flex flex-col">
-                        <main class="flex-1 min-w-0"><div class="p-6 text-xs text-faint">content</div>
+                        <main id="main" tabindex="-1" class="flex-1 min-w-0 focus:outline-none"><div class="p-6 text-xs text-faint">content</div>
     </main>
         </div>
     </div>

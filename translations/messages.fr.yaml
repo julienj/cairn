@@ -317,6 +317,7 @@ filter:
     clear_one: Retirer ce filtre
 
 nav:
+    skip: Aller au contenu
     home: Accueil
     my_issues: Mes demandes
     projects: Projets
