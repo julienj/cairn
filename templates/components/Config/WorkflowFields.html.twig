@@ -12,7 +12,7 @@
             {% for asked in workflowFieldsAsked %}
                 <li id="workflow-field-{{ asked.field.id }}" data-sortable-target="item" data-sortable-id="{{ asked.field.id }}" draggable="true" data-action="dragstart->sortable#start dragover->sortable#over drop->sortable#drop dragend->sortable#end"
                     class="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2.5 hover:bg-subtle">
-                    <span class="cursor-grab text-ghost hover:text-muted" title="{{ 'admin.configuration.drag'|trans }}"><twig:ux:icon name="lucide:grip-vertical" class="h-4 w-4" /></span>
+                    <span role="button" tabindex="0" class="cursor-grab rounded text-ghost hover:text-muted" title="{{ 'admin.configuration.drag'|trans }}" aria-label="{{ 'admin.configuration.drag'|trans }}" data-action="keydown->sortable#nudge"><twig:ux:icon name="lucide:grip-vertical" class="h-4 w-4" /></span>
                     <div class="min-w-0 flex-1 leading-tight">
                         <div class="text-sm font-medium text-strong">{{ asked.field.label }}</div>
                         <div class="text-xs text-muted">{{ ('field_type.' ~ asked.field.type.value)|trans }}{% if asked.field.internalOnly %} · {{ 'admin.configuration.fields.internal_only'|trans }}{% endif %}</div>

@@ -1,5 +1,5 @@
 {# The accesses of a team, on its page of the administration: where it holds a role, one row per workspace or project. The role of a row is a select bound to `roles`, applied on change; removing a row asks for a confirmation in place; a form closing the list adds, picking a workspace or a project in a searchable list. Which teams hold a role somewhere is on the Access page of that workspace or project. `this` is read before the pickers, whose blocks see their own. #}
-{% set accessesSelectClasses = 'h-8 rounded-md border border-line-strong bg-surface py-0 pl-2 pr-8 text-sm text-body focus:border-focus focus:outline-none focus:ring-0' %}
+{% set accessesSelectClasses = 'h-8 rounded-md border border-line-strong bg-surface py-0 pl-2 pr-8 text-sm text-body focus:border-focus focus:outline-none focus:ring-2 focus:ring-brand-line' %}
 {% set accessesList = this.accesses %}
 {% set accessesRowRoles = this.rolesFor %}
 <div {{ attributes }} class="space-y-4">

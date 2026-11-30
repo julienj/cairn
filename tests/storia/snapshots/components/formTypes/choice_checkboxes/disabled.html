@@ -1,9 +1,9 @@
 <form name="field" method="post">
-                <div  >
-            <label  class="block font-medium text-sm text-body">
+                        <div  >
+            <label id="field_label"  class="block font-medium text-sm text-body">
             Affected browsers
                                 </label>
-                    <div class="mt-1 flex flex-col gap-1.5">
+                    <div role="group" aria-labelledby="field_label" aria-describedby="field_help" class="mt-1 flex flex-col gap-1.5">
                             <label class="items-center gap-2 text-sm cursor-pointer has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-60 inline-flex" >
     <input type="checkbox"  value="chrome" id="field_0" name="field[]" disabled=""  class="h-4 w-4 rounded border-line-strong text-brand">
     Chrome

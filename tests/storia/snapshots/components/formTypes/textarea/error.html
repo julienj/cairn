@@ -1,11 +1,11 @@
 <form name="field" method="post" rows="4" placeholder="Which problem does this feature solve, and for whom?">
-                <div  >
-            <label for="field" class="block font-medium text-sm text-body">
+                        <div  >
+            <label id="field_label" for="field" class="block font-medium text-sm text-body">
             Goal
-            <span class="text-red">*</span>                    </label>
-                    <textarea rows="4" class="mt-1 w-full rounded-md border bg-surface px-3 py-2 text-sm focus:outline-none focus:ring-2 disabled:cursor-not-allowed disabled:bg-subtle disabled:text-muted border-red-solid focus:border-red-solid focus:ring-red-line"  id="field" name="field" required="" placeholder="Which problem does this feature solve, and for whom?" aria-describedby="field_help"></textarea>
+            <span class="text-red" aria-hidden="true">*</span>                    </label>
+                    <textarea rows="4" class="mt-1 w-full rounded-md border bg-surface px-3 py-2 text-sm focus:outline-none focus:ring-2 disabled:cursor-not-allowed disabled:bg-subtle disabled:text-muted border-red-solid focus:border-red-solid focus:ring-red-line"  id="field" name="field" required="" placeholder="Which problem does this feature solve, and for whom?" aria-describedby="field_help field_errors" aria-invalid="true"></textarea>
 
-            <p id="field_help" class="mt-1 text-xs text-faint">The need rather than the solution.</p>                <ul class="mt-1 space-y-0.5 text-xs text-red">
+            <p id="field_help" class="mt-1 text-xs text-faint">The need rather than the solution.</p>                <ul id="field_errors" class="mt-1 space-y-0.5 text-xs text-red">
             <li>This value is not valid.</li>        </ul>
     </div>
 

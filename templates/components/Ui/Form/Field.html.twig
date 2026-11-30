@@ -1,5 +1,5 @@
-{# Label, required or optional marker, control (content), help text and errors (block `errors`). `compact` for dense forms. #}
-{% props label = null, for = null, required = false, optional = false, help = null, helpId = null, compact = false %}
+{# Label, required or optional marker, control (content), help text and errors (block `errors`). `compact` for dense forms. `labelId` gives the label an id, for a control that is no field of the browser (a picker, a group of radios) to be named by it. #}
+{% props label = null, for = null, required = false, optional = false, help = null, helpId = null, labelId = null, compact = false %}
 {% set fieldClasses = html_cva() %}
 {% set fieldLabelClasses = html_cva(
     base: 'block font-medium',
@@ -8,9 +8,9 @@
 {% set fieldClass = fieldClasses.apply({}, attributes.render('class'))|tailwind_merge %}
 <div {% if fieldClass %}class="{{ fieldClass }}"{% endif %} {{ attributes }}>
     {% if label %}
-        <label {% if for %}for="{{ for }}"{% endif %} class="{{ fieldLabelClasses.apply({ compact: compact }) }}">
+        <label {% if labelId %}id="{{ labelId }}"{% endif %} {% if for %}for="{{ for }}"{% endif %} class="{{ fieldLabelClasses.apply({ compact: compact }) }}">
             {{ label }}
-            {% if required %}<span class="text-red">*</span>{% endif %}
+            {% if required %}<span class="text-red" aria-hidden="true">*</span>{% endif %}
             {% if optional %}<span class="text-faint font-normal">{{ 'form.optional'|trans }}</span>{% endif %}
         </label>
     {% endif %}

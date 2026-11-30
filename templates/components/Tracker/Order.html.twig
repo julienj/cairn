@@ -17,7 +17,7 @@
                         {% set orderCount = orderCounts[tracker.id] ?? 0 %}
                         <li id="tracker-{{ tracker.id }}" data-sortable-target="item" data-sortable-id="{{ tracker.id }}" draggable="true" data-action="dragstart->sortable#start dragover->sortable#over drop->sortable#drop dragend->sortable#end"
                             class="flex items-center gap-2 px-2 py-2 {{ tracker.id == current ? 'bg-brand-soft' : 'hover:bg-subtle' }}">
-                            <span class="cursor-grab text-ghost hover:text-muted" title="{{ 'project.settings.tracker.drag'|trans }}"><twig:ux:icon name="lucide:grip-vertical" class="h-4 w-4" /></span>
+                            <span role="button" tabindex="0" class="cursor-grab rounded text-ghost hover:text-muted" title="{{ 'project.settings.tracker.drag'|trans }}" aria-label="{{ 'project.settings.tracker.drag'|trans }}" data-action="keydown->sortable#nudge"><twig:ux:icon name="lucide:grip-vertical" class="h-4 w-4" /></span>
                             <a href="{{ path('app_project_settings_tracker', orderRoute|merge({ tracker: tracker.id })) }}" class="min-w-0 flex-1 leading-tight" {% if tracker.id == current %}aria-current="page"{% endif %}>
                                 <span class="block text-sm truncate text-strong">{{ tracker.name }}</span>
                                 <span class="block text-xs text-muted truncate">{{ orderWorkflows[tracker.workflowId] ?? tracker.workflowId }} · {{ 'project.settings.tracker.issue_count'|trans({ '%count%': orderCount }) }}</span>

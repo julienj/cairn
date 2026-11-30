@@ -1,12 +1,12 @@
 <form name="field" method="post">
-                <div  >
-            <label for="field" class="block font-medium text-sm text-body">
+                        <div  >
+            <label id="field_label" for="field" class="block font-medium text-sm text-body">
             Desired due date
                                 </label>
-                            <input type="date" class="mt-1 w-full h-9 rounded-md border bg-surface text-sm px-3 focus:outline-none focus:ring-2 disabled:cursor-not-allowed disabled:bg-subtle disabled:text-muted border-red-solid focus:border-red-solid focus:ring-red-line"  id="field" name="field" aria-describedby="field_help">
+                            <input type="date" class="mt-1 w-full h-9 rounded-md border bg-surface text-sm px-3 focus:outline-none focus:ring-2 disabled:cursor-not-allowed disabled:bg-subtle disabled:text-muted border-red-solid focus:border-red-solid focus:ring-red-line"  id="field" name="field" aria-describedby="field_help field_errors" aria-invalid="true">
 
 
-            <p id="field_help" class="mt-1 text-xs text-faint">Help text</p>                <ul class="mt-1 space-y-0.5 text-xs text-red">
+            <p id="field_help" class="mt-1 text-xs text-faint">Help text</p>                <ul id="field_errors" class="mt-1 space-y-0.5 text-xs text-red">
             <li>This value is not a valid date.</li>        </ul>
     </div>
 

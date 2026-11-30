@@ -1,5 +1,5 @@
 {# The roles a project template gives to teams, laid out by role as the accesses of a project are (Ui:RowGroup): under each role the teams that get it, with one button for what may be done on its row (Ui:RowMenu): its role changed, or taken back after a confirmation in place. A form closing the list adds a team, picked in a searchable list. `this` is read before the nested components, whose blocks see their own. #}
-{% set teamAccessesSelectClasses = 'h-8 rounded-md border border-line-strong bg-surface py-0 pl-2 pr-8 text-sm text-body focus:border-focus focus:outline-none focus:ring-0' %}
+{% set teamAccessesSelectClasses = 'h-8 rounded-md border border-line-strong bg-surface py-0 pl-2 pr-8 text-sm text-body focus:border-focus focus:outline-none focus:ring-2 focus:ring-brand-line' %}
 {% set teamAccessesSections = this.sections %}
 <section {{ attributes }} class="rounded-lg border border-line bg-surface" data-loading="addClass(opacity-60)">
     {% if error %}

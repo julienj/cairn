@@ -24,7 +24,7 @@
             {% else %}
                 <li id="config-choice-{{ choice.value }}" data-sortable-target="item" data-sortable-id="{{ choice.value }}" draggable="true" data-action="dragstart->sortable#start dragover->sortable#over drop->sortable#drop dragend->sortable#end"
                     class="flex items-center gap-3 px-3 py-2.5 hover:bg-subtle">
-                    <span class="cursor-grab text-ghost hover:text-muted" title="{{ 'admin.configuration.drag'|trans }}"><twig:ux:icon name="lucide:grip-vertical" class="h-4 w-4" /></span>
+                    <span role="button" tabindex="0" class="cursor-grab rounded text-ghost hover:text-muted" title="{{ 'admin.configuration.drag'|trans }}" aria-label="{{ 'admin.configuration.drag'|trans }}" data-action="keydown->sortable#nudge"><twig:ux:icon name="lucide:grip-vertical" class="h-4 w-4" /></span>
                     <div class="min-w-0 flex-1 flex flex-wrap items-center gap-x-2 gap-y-1">
                         <span class="text-sm font-medium text-strong">{{ choice.label }}</span>
                         <span class="font-mono text-[11px] text-faint">{{ choice.value }}</span>

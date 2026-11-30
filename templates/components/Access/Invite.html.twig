@@ -1,5 +1,5 @@
 {# The dialog that invites whoever has no account in Cairn yet onto a project: an external account, a role and an invitation. Closed, it draws nothing but its root, which the button of the page opens (`open`). `this` is read before the dialog, whose blocks see their own. #}
-{% set inviteSelectClasses = 'h-8 rounded-md border border-line-strong bg-surface py-0 pl-2 pr-8 text-sm text-body focus:border-focus focus:outline-none focus:ring-0' %}
+{% set inviteSelectClasses = 'h-8 rounded-md border border-line-strong bg-surface py-0 pl-2 pr-8 text-sm text-body focus:border-focus focus:outline-none focus:ring-2 focus:ring-brand-line' %}
 <div {{ attributes }}>
     {% if adding %}
         {% set inviteRoles = this.roles %}

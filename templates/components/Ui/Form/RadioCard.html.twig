@@ -2,7 +2,7 @@
    `model` becomes the input's `data-model` inside a live component: passed as a plain `data-model` attribute, Live would bind the card's `value` to the parent instead. #}
 {% props title, description = null, checked = false, dashed = false, large = false, model = null %}
 {% set radioCardClasses = html_cva(
-    base: 'block cursor-pointer bg-surface has-[:checked]:border-brand-solid has-[:checked]:bg-brand-soft/40 has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-60',
+    base: 'block cursor-pointer bg-surface has-[:checked]:border-brand-solid has-[:checked]:bg-brand-soft/40 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-60',
     variants: {
         large: { true: 'rounded-lg border-2 p-4 hover:border-brand-line', false: 'rounded-md border p-3 hover:border-line-strong' },
         dashed: { true: 'border-dashed border-line-strong', false: 'border-line' },

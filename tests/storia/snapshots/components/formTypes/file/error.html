@@ -1,12 +1,12 @@
 <form name="field" method="post" enctype="multipart/form-data">
-                <div  >
-            <label for="field" class="block font-medium text-sm text-body">
+                        <div  >
+            <label id="field_label" for="field" class="block font-medium text-sm text-body">
             Archive
-            <span class="text-red">*</span>                    </label>
-                            <input type="file" class="mt-1 w-full text-sm focus:outline-none disabled:cursor-not-allowed disabled:bg-subtle disabled:text-muted border-red-solid focus:border-red-solid focus:ring-red-line h-auto rounded-none border-0 bg-transparent p-0 text-muted focus:ring-0 file:mr-3 file:h-9 file:cursor-pointer file:rounded-md file:border file:border-solid file:border-line-strong file:bg-surface file:px-3 file:text-sm file:font-medium file:text-body hover:file:bg-subtle"  id="field" name="field" required="" aria-describedby="field_help">
+            <span class="text-red" aria-hidden="true">*</span>                    </label>
+                            <input type="file" class="mt-1 w-full text-sm focus:outline-none disabled:cursor-not-allowed disabled:bg-subtle disabled:text-muted border-red-solid focus:border-red-solid focus:ring-red-line h-auto rounded-none border-0 bg-transparent p-0 text-muted focus:ring-0 file:mr-3 file:h-9 file:cursor-pointer file:rounded-md file:border file:border-solid file:border-line-strong file:bg-surface file:px-3 file:text-sm file:font-medium file:text-body hover:file:bg-subtle"  id="field" name="field" required="" aria-describedby="field_help field_errors" aria-invalid="true">
 
 
-            <p id="field_help" class="mt-1 text-xs text-faint">A zip, 10 MB at most.</p>                <ul class="mt-1 space-y-0.5 text-xs text-red">
+            <p id="field_help" class="mt-1 text-xs text-faint">A zip, 10 MB at most.</p>                <ul id="field_errors" class="mt-1 space-y-0.5 text-xs text-red">
             <li>This value is not a valid file.</li>        </ul>
     </div>
 

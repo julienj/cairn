@@ -21,7 +21,7 @@
             <nav class="group/crumb flex items-center gap-1.5 px-4 sm:px-6 h-10 text-xs text-muted border-b border-line {{ layoutSticky ? 'sticky top-header z-30 bg-surface/80 backdrop-blur-md transition-shadow data-stuck:shadow-[0_6px_16px_-12px_rgb(0_0_0/0.35)]' : 'bg-surface/60' }}" aria-label="{{ 'nav.breadcrumb'|trans }}"{% if layoutSticky %} data-controller="sticky-title"{% endif %}>
                 {% set layoutSidebarCollapsed = sidebar_collapsed() %}
                 {% set layoutSidebarLabel = (layoutSidebarCollapsed ? 'nav.expand' : 'nav.collapse')|trans %}
-                <button type="button" class="hidden md:inline-flex h-6 w-6 -ml-1.5 mr-1 shrink-0 items-center justify-center rounded-md text-faint hover:bg-sunken hover:text-body focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-line"
+                <button type="button" class="hidden md:inline-flex h-6 w-6 -ml-1.5 mr-1 shrink-0 items-center justify-center rounded-md text-faint hover:bg-sunken hover:text-body"
                     title="{{ layoutSidebarLabel }}" aria-label="{{ layoutSidebarLabel }}" aria-expanded="{{ layoutSidebarCollapsed ? 'false' : 'true' }}"
                     data-collapse-label="{{ 'nav.collapse'|trans }}" data-expand-label="{{ 'nav.expand'|trans }}" data-sidebar-target="toggle" data-action="sidebar#toggle">
                     <twig:ux:icon name="lucide:panel-left-close" class="h-4 w-4 sidebar-collapsed:hidden" />

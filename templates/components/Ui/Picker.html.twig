@@ -1,5 +1,5 @@
-{# A choice among many: a field-like button shows what is chosen (`label`, or `placeholder` when nothing is) and opens a list narrowed by a search field. Put `Ui:Dropdown:Item`s in the content, each with `data-list-filter-target="item"` and a `data-text`, its action picking (a live action, then `dropdown#close`); group them in `Ui:Picker:Group`s when they are. Structure only: the picker holds no data. In a plain form the `picker` controller around it writes the choice (PickerType). `invalid` turns the border red. With `src` the list is not narrowed in the page: the address is asked for the items matching what is typed (`q`) and its answer replaces the content of the element marked `data-list-filter-target="results"`. #}
-{% props label = null, placeholder = '', searchPlaceholder = '', empty = '', width = 'full', invalid = false, src = null %}
+{# A choice among many: a field-like button shows what is chosen (`label`, or `placeholder` when nothing is) and opens a list narrowed by a search field. Put `Ui:Dropdown:Item`s in the content, each with `data-list-filter-target="item"` and a `data-text`, its action picking (a live action, then `dropdown#close`); group them in `Ui:Picker:Group`s when they are. Structure only: the picker holds no data. In a plain form the `picker` controller around it writes the choice (PickerType). `invalid` turns the border red. `id` goes to the button, the field a label leads to; `labelledby` is the id of that label, read before what is chosen, `describedby` the ids of what says more (a help, errors). With `src` the list is not narrowed in the page: the address is asked for the items matching what is typed (`q`) and its answer replaces the content of the element marked `data-list-filter-target="results"`. #}
+{% props label = null, placeholder = '', searchPlaceholder = '', empty = '', width = 'full', invalid = false, src = null, id = null, labelledby = null, describedby = null %}
 {% set pickerClasses = html_cva(base: 'block') %}
 {% set pickerTriggerClasses = html_cva(
     base: 'inline-flex h-9 w-full items-center gap-2 rounded-md border bg-surface pl-3 pr-2 text-left text-sm hover:bg-subtle focus:border-focus focus:outline-none focus:ring-2 focus:ring-brand-line',
@@ -13,6 +13,10 @@
 {% set pickerSearchPlaceholder = searchPlaceholder %}
 {% set pickerEmpty = empty %}
 {% set pickerSrc = src %}
+{% set pickerId = id %}
+{% set pickerLabelledBy = labelledby %}
+{% set pickerDescribedBy = describedby %}
+{% set pickerInvalid = invalid %}
 {% set pickerTriggerClass = pickerTriggerClasses.apply({ chosen: label is not null, invalid: invalid }) %}
 {# The caller's items, read before the nested dropdown whose own `content` block hosts them. #}
 {% set pickerItems %}{% block content %}{% endblock %}{% endset %}
@@ -20,7 +24,7 @@
 {% set pickerChosenLine %}{% block chosen %}{% endblock %}{% endset %}
 <twig:Ui:Dropdown :width="width" class="{{ pickerClasses.apply({}, attributes.render('class'))|tailwind_merge }}" {{ ...attributes.without('class') }}>
     <twig:block name="trigger">
-        <button type="button" data-action="dropdown#toggle" aria-expanded="false" aria-haspopup="listbox" class="{{ pickerTriggerClass }}">
+        <button type="button"{% if pickerId %} id="{{ pickerId }}"{% endif %}{% if pickerId and pickerLabelledBy %} aria-labelledby="{{ pickerLabelledBy }} {{ pickerId }}"{% endif %}{% if pickerDescribedBy %} aria-describedby="{{ pickerDescribedBy }}"{% endif %}{% if pickerInvalid %} aria-invalid="true"{% endif %} data-action="dropdown#toggle" aria-expanded="false" class="{{ pickerTriggerClass }}">
             <span class="flex min-w-0 flex-1 items-center gap-2.5 truncate" data-picker-target="label">{% if pickerChosenLine|trim is not empty %}{{ pickerChosenLine }}{% else %}<span class="truncate" data-picker-target="chosen">{{ pickerLabel ?? pickerPlaceholder }}</span>{% endif %}</span>
             <twig:ux:icon name="lucide:chevrons-up-down" class="h-3.5 w-3.5 shrink-0 text-faint" />
         </button>
