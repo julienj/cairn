@@ -215,6 +215,30 @@ a.issue-reference:hover {
 .mention {
     @apply rounded bg-sky-soft px-1 font-medium text-sky;
 }
+/* Paragraphs and lists sit closer than the typography plugin sets them: these are notes, not
+   articles. What is inside a list item keeps the plugin's own rhythm. */
+.prose :where(p, ul, ol):not(:where(li *)) {
+    margin-block: 0.75em;
+}
+.prose > :first-child {
+    margin-top: 0;
+}
+.prose > :last-child {
+    margin-bottom: 0;
+}
+/* The editor wraps every list item in a paragraph: it reads as the tight list it will be saved as. */
+.tiptap li > p {
+    margin-block: 0;
+}
+/* Inline code is a chip, not a word between backticks; a block keeps its own ground. */
+.prose :not(pre) > code {
+    @apply rounded bg-sunken box-decoration-clone px-1 py-0.5 font-mono text-[0.9em];
+    font-weight: inherit;
+}
+.prose :not(pre) > code::before,
+.prose :not(pre) > code::after {
+    content: none;
+}
 .tiptap p.is-editor-empty:first-child::before {
     @apply pointer-events-none float-left h-0 text-faint;
     content: attr(data-placeholder);
