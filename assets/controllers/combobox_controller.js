@@ -14,11 +14,20 @@ import { Controller } from '@hotwired/stimulus';
  *   </ul>
  * </div>
  */
+let serial = 0;
+
 export default class extends Controller {
     static targets = ['input', 'list', 'option'];
 
     connect() {
         this.active = -1;
+        // the field says which list is its own, and which option the arrows reached: a screen reader reads it
+        serial += 1;
+        this.listTarget.id ||= `combobox-${serial}`;
+        this.optionTargets.forEach((option, index) => {
+            option.id ||= `${this.listTarget.id}-${index}`;
+        });
+        this.inputTarget.setAttribute('aria-controls', this.listTarget.id);
         this.onDocumentClick = (event) => {
             if (!this.element.contains(event.target)) {
                 this.close();
@@ -43,6 +52,7 @@ export default class extends Controller {
             option.removeAttribute('aria-selected');
             visible += matches ? 1 : 0;
         }
+        this.inputTarget.removeAttribute('aria-activedescendant');
         this.active = -1;
         visible > 0 ? this.show() : this.close();
     }
@@ -89,6 +99,7 @@ export default class extends Controller {
         options.forEach((option, index) => {
             if (index === this.active) {
                 option.setAttribute('aria-selected', 'true');
+                this.inputTarget.setAttribute('aria-activedescendant', option.id);
                 option.scrollIntoView({ block: 'nearest' });
             } else {
                 option.removeAttribute('aria-selected');
@@ -118,6 +129,8 @@ export default class extends Controller {
         document.removeEventListener('click', this.onDocumentClick);
         this.listTarget.hidden = true;
         this.inputTarget.setAttribute('aria-expanded', 'false');
+        this.inputTarget.removeAttribute('aria-activedescendant');
+        this.optionTargets.forEach((option) => option.removeAttribute('aria-selected'));
         this.active = -1;
     }
 

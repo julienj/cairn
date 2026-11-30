@@ -25,7 +25,7 @@
                         {% for accessRow in accessFound.accounts %}
                             {% set accessAccount = accessRow.user %}
                             <li>
-                                <button type="button" role="option" tabindex="-1" class="{{ accessOptionClass }}" {% if accessRow.state == 'existing' %}data-suggestions-target="option" data-action="live#action" data-live-action-param="choose" data-live-user-param="{{ accessAccount.id }}"{% else %}disabled{% endif %}>
+                                <button type="button" role="option" tabindex="-1" id="grants-option-user-{{ accessAccount.id }}" class="{{ accessOptionClass }}" {% if accessRow.state == 'existing' %}data-suggestions-target="option" data-action="live#action" data-live-action-param="choose" data-live-user-param="{{ accessAccount.id }}"{% else %}disabled{% endif %}>
                                     <twig:User:Identity :user="accessAccount" size="md" />
                                     {% if accessRow.state != 'existing' %}<span class="shrink-0 text-xs text-muted">{{ ('project.access.state.' ~ accessRow.state)|trans }}</span>{% endif %}
                                 </button>
@@ -34,7 +34,7 @@
                         {% for accessRow in accessFound.teams %}
                             {% set accessTeam = accessRow.team %}
                             <li>
-                                <button type="button" role="option" tabindex="-1" class="{{ accessOptionClass }} text-sm" {% if accessRow.state == 'existing' %}data-suggestions-target="option" data-action="live#action" data-live-action-param="chooseTeam" data-live-team-param="{{ accessTeam.id }}"{% else %}disabled{% endif %}>
+                                <button type="button" role="option" tabindex="-1" id="grants-option-team-{{ accessTeam.id }}" class="{{ accessOptionClass }} text-sm" {% if accessRow.state == 'existing' %}data-suggestions-target="option" data-action="live#action" data-live-action-param="chooseTeam" data-live-team-param="{{ accessTeam.id }}"{% else %}disabled{% endif %}>
                                     <twig:Team:Line :team="accessTeam" :hint="accessRow.state == 'existing' ? 'team' : false" />
                                     {% if accessRow.state != 'existing' %}<span class="shrink-0 text-xs text-muted">{{ ('project.access.state.' ~ accessRow.state)|trans }}</span>{% endif %}
                                 </button>

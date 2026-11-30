@@ -15,6 +15,8 @@ import { Controller } from '@hotwired/stimulus';
  *   <button data-suggestions-target="option" data-action="live#action" …>Claire Martin</button>
  * </div>
  */
+let serial = 0;
+
 export default class extends Controller {
     static targets = ['option'];
     static values = { for: String };
@@ -51,5 +53,17 @@ export default class extends Controller {
         options.forEach((option, position) => {
             option.setAttribute('aria-selected', position === marked ? 'true' : 'false');
         });
+        // the field says which option is marked, for a screen reader to read it
+        const field = this.element.querySelector('input');
+        if (!field) {
+            return;
+        }
+        if (options[marked]) {
+            serial += 1;
+            options[marked].id ||= `suggestion-${serial}`;
+            field.setAttribute('aria-activedescendant', options[marked].id);
+        } else {
+            field.removeAttribute('aria-activedescendant');
+        }
     }
 }
