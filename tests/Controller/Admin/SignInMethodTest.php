@@ -91,6 +91,23 @@ final class SignInMethodTest extends WebTestCase
         self::assertSelectorExists('form[action$="/invite"]', 'to be invited, since it has no password any more');
     }
 
+    public function testTheListSaysWhichAccountsSignInWithTheProvider(): void
+    {
+        $this->client->request('GET', '/admin/users');
+        self::assertSelectorNotExists('tbody [data-sign-in="sso"]', 'every account of the scene has a password');
+
+        $claire = $this->scene->user('claire.martin@maison-dupont.test');
+        $this->client->request('GET', '/admin/users/'.$claire->getId());
+        $this->client->submitForm('Save', ['user[authMethod]' => 'sso']);
+
+        $this->client->request('GET', '/admin/users');
+        self::assertSelectorCount(1, 'tbody [data-sign-in="sso"]');
+        self::assertSelectorTextContains('tbody tr:has([data-sign-in="sso"])', 'Claire');
+        self::assertSelectorTextContains('tbody [data-sign-in="sso"]', 'Acme ID');
+        $this->client->request('GET', '/admin/users/'.$claire->getId());
+        self::assertSelectorTextContains('main [data-sign-in="sso"]', 'Acme ID');
+    }
+
     private function account(string $email): User
     {
         $entityManager = self::getContainer()->get(EntityManagerInterface::class);

@@ -59,6 +59,7 @@ final class UserController extends AbstractController
         return $this->render('admin/users.html.twig', [
             'filters' => $filters,
             'users' => $this->queries->ask(new SearchUsers($filters->q, $filters->type, $filters->state, $filters->page)),
+            'ssoName' => $this->sso->name(),
         ]);
     }
 

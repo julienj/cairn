@@ -22,18 +22,19 @@
                     {% else %}
                         <twig:Ui:Badge tone="emerald">{{ 'admin.user.state.active'|trans }}</twig:Ui:Badge>
                     {% endif %}
-                    {% if user.usesSso %}<twig:Ui:Badge tone="blue">{{ ssoName }}</twig:Ui:Badge>{% endif %}
                     {% if user.admin %}<twig:Ui:Badge tone="indigo">{{ 'admin.user.type.admin'|trans }}</twig:Ui:Badge>{% endif %}
-                    {% if user.hasTotp %}<twig:Ui:Badge tone="emerald" icon="shield-check" data-test="two-factor-badge">{{ 'admin.user.two_factor.badge'|trans }}</twig:Ui:Badge>{% endif %}
                 </div>
                 <p class="mt-0.5 text-sm text-muted">{{ user.email }}{% if user.company %} · {{ user.company }}{% endif %} · {{ (user.internal ? 'admin.user.type.internal' : 'admin.user.type.external')|trans }}</p>
             </div>
-            {% if userPending %}
-                <form method="post" action="{{ path('app_admin_user_invite', { id: user.id }) }}" class="ml-auto">
-                    <input type="hidden" name="_token" value="{{ csrf_token('submit') }}" data-controller="csrf-protection">
-                    <twig:Ui:Button type="submit" icon="send">{{ 'admin.user.invitation_resend'|trans }}</twig:Ui:Button>
-                </form>
-            {% endif %}
+            <div class="ml-auto flex flex-wrap items-center gap-4">
+                <twig:User:SignIn :user="user" :provider="ssoName" />
+                {% if userPending %}
+                    <form method="post" action="{{ path('app_admin_user_invite', { id: user.id }) }}">
+                        <input type="hidden" name="_token" value="{{ csrf_token('submit') }}" data-controller="csrf-protection">
+                        <twig:Ui:Button type="submit" icon="send">{{ 'admin.user.invitation_resend'|trans }}</twig:Ui:Button>
+                    </form>
+                {% endif %}
+            </div>
         </div>
 
         {% if userPending %}

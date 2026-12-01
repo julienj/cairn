@@ -695,12 +695,17 @@ admin:
         created_sso: "Compte de %name% créé. Aucun mail n'est parti : la connexion se fait avec %provider%."
         sso_pending: "Ce compte ne s'est pas encore connecté avec %provider% : il y sera retrouvé par son adresse, %email%."
         two_factor:
-            badge: 2FA
             title: Double authentification
             help: "Ce compte utilise une application d'authentification. Si la personne a perdu son téléphone, réinitialisez-la : elle se connecte avec son mot de passe et la configure de nouveau."
             reset: Réinitialiser
             reset_confirm: "Réinitialiser le second facteur de %name% ?"
             reset_done: "Le second facteur de %name% a été réinitialisé."
+        sign_in:
+            password: Mot de passe
+            with_two_factor: avec 2FA
+            without_two_factor: sans 2FA
+            to_choose: à choisir
+            sso: SSO
         auth_method:
             label: Méthode de connexion
             password: Mot de passe
@@ -729,6 +734,7 @@ admin:
         column:
             user: Utilisateur
             type: Type
+            sign_in: Connexion
             state: État
         type:
             label: Type

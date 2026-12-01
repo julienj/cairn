@@ -1,0 +1,41 @@
+{# How an account signs in, where accounts are managed: a tile with its icon, then the method and what goes with it, on two lines. Through the identity provider (`provider`, its name), with a password and the second factor, a password alone, or a password still to be chosen from the invitation. #}
+{% props user, provider %}
+{% if user.usesSso %}
+    {% set signInKind, signInIcon, signInMethod, signInDetail = 'sso', 'shield-user', provider, 'admin.user.sign_in.sso'|trans %}
+{% elseif user.hasTotp %}
+    {% set signInKind, signInIcon, signInMethod, signInDetail = 'two_factor', 'shield-check', 'admin.user.sign_in.password'|trans, 'admin.user.sign_in.with_two_factor'|trans %}
+{% elseif not user.hasPassword %}
+    {% set signInKind, signInIcon, signInMethod, signInDetail = 'pending', 'key-round', 'admin.user.sign_in.password'|trans, 'admin.user.sign_in.to_choose'|trans %}
+{% else %}
+    {% set signInKind, signInIcon, signInMethod, signInDetail = 'password', 'key-round', 'admin.user.sign_in.password'|trans, 'admin.user.sign_in.without_two_factor'|trans %}
+{% endif %}
+{% set signInClasses = html_cva(base: 'flex min-w-0 items-center gap-2.5') %}
+{% set signInTileClasses = html_cva(
+    base: 'flex h-7 w-7 shrink-0 items-center justify-center rounded-md ring-1 ring-inset',
+    variants: {
+        kind: {
+            sso: 'bg-blue-soft text-blue ring-blue-line',
+            two_factor: 'bg-emerald-soft text-emerald ring-emerald-line',
+            password: 'bg-sunken text-muted ring-line',
+            pending: 'text-faint ring-line-strong',
+        },
+    },
+) %}
+{% set signInDetailClasses = html_cva(
+    base: 'block truncate text-[11px]',
+    variants: {
+        kind: {
+            sso: 'text-blue',
+            two_factor: 'text-emerald',
+            password: 'text-muted',
+            pending: 'text-muted',
+        },
+    },
+) %}
+<span class="{{ signInClasses.apply({}, attributes.render('class'))|tailwind_merge }}" data-sign-in="{{ signInKind }}" {{ attributes }}>
+    <span class="{{ signInTileClasses.apply({ kind: signInKind }) }}"><twig:ux:icon name="lucide:{{ signInIcon }}" class="h-4 w-4" /></span>
+    <span class="min-w-0 leading-tight">
+        <span class="block truncate text-xs {{ signInKind == 'pending' ? 'text-muted' : 'text-strong' }}">{{ signInMethod }}</span>
+        <span class="{{ signInDetailClasses.apply({ kind: signInKind }) }}">{{ signInDetail }}</span>
+    </span>
+</span>

@@ -312,15 +312,16 @@ final class AdminTest extends WebTestCase
 
         $this->enableTwoFactorOn($thomas, self::totpSecret());
         $this->client->request('GET', '/admin/users');
-        self::assertSelectorTextContains('tbody [data-test="two-factor-badge"]', '2FA');
+        self::assertSelectorTextContains('tbody tr:has([data-sign-in="two_factor"])', 'Thomas');
         $this->client->request('GET', '/admin/users/'.$thomas->getId());
-        self::assertSelectorTextContains('[data-test="two-factor-badge"]', '2FA');
+        self::assertSelectorTextContains('[data-sign-in="two_factor"]', 'with 2FA');
         $this->client->submitForm('Reset');
 
         self::assertResponseRedirects('/admin/users/'.$thomas->getId());
         $this->client->followRedirect();
         self::assertSelectorTextContains('body', 'The second factor of Thomas Girard was reset.');
         self::assertSelectorNotExists('form[action$="/two-factor/reset"]');
+        self::assertSelectorNotExists('[data-sign-in="two_factor"]');
         $thomas = $this->entity(User::class, ['email' => 'thomas.girard@cairn.test']) ?? self::fail('no Thomas');
         self::assertFalse($thomas->hasTotp());
     }

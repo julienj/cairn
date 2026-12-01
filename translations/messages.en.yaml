@@ -695,12 +695,17 @@ admin:
         created_sso: 'Account of %name% created. Nothing was mailed: they sign in with %provider%.'
         sso_pending: 'This account has not signed in with %provider% yet: it will be found there by its address, %email%.'
         two_factor:
-            badge: 2FA
             title: Two-factor authentication
             help: 'This account uses an authentication app. If the person lost their phone, reset it: they sign in with their password and set it up again.'
             reset: Reset
             reset_confirm: 'Reset the second factor of %name%?'
             reset_done: 'The second factor of %name% was reset.'
+        sign_in:
+            password: Password
+            with_two_factor: with 2FA
+            without_two_factor: without 2FA
+            to_choose: to be chosen
+            sso: SSO
         auth_method:
             label: Sign-in method
             password: Password
@@ -729,6 +734,7 @@ admin:
         column:
             user: User
             type: Type
+            sign_in: Sign-in
             state: State
         type:
             label: Type
