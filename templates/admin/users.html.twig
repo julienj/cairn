@@ -55,7 +55,7 @@
                         <td class="sm:px-4 sm:py-2.5 order-4 ml-auto sm:ml-0">
                             {% if not user.active %}
                                 <twig:Ui:Badge>{{ 'admin.user.state.deactivated'|trans }}</twig:Ui:Badge>
-                            {% elseif user.awaitsPassword %}
+                            {% elseif user.awaitsFirstSignIn %}
                                 <twig:Ui:Badge tone="amber">{{ 'admin.user.state.invited'|trans }}</twig:Ui:Badge>
                             {% else %}
                                 <twig:Ui:Badge tone="emerald">{{ 'admin.user.state.active'|trans }}</twig:Ui:Badge>

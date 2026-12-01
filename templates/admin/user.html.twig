@@ -8,7 +8,7 @@
 {% endblock %}
 
 {% block content %}
-    {% set userPending = user.awaitsPassword %}
+    {% set userPending = user.awaitsFirstSignIn %}
     <div class="mx-auto max-w-page px-4 sm:px-6 py-5 space-y-5">
         <div class="flex flex-wrap items-center gap-4">
             <twig:User:Avatar :user="user" size="2xl" />
@@ -38,11 +38,7 @@
         </div>
 
         {% if userPending %}
-            <twig:Ui:Callout tone="amber" size="sm">{{ 'admin.user.invitation_pending'|trans({ '%email%': user.email }) }}</twig:Ui:Callout>
-        {% endif %}
-
-        {% if user.active and user.usesSso and user.oidcSubject is null %}
-            <twig:Ui:Callout tone="amber" size="sm">{{ 'admin.user.sso_pending'|trans({ '%provider%': ssoName, '%email%': user.email }) }}</twig:Ui:Callout>
+            <twig:Ui:Callout tone="amber" size="sm">{{ user.usesSso ? 'admin.user.sso_pending'|trans({ '%provider%': ssoName, '%email%': user.email }) : 'admin.user.invitation_pending'|trans({ '%email%': user.email }) }}</twig:Ui:Callout>
         {% endif %}
 
         {{ form_start(form, { attr: { class: 'rounded-lg border border-line bg-surface p-4 sm:p-5 space-y-4' } }) }}

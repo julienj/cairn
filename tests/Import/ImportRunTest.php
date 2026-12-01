@@ -177,7 +177,7 @@ final class ImportRunTest extends KernelTestCase
 
         self::assertTrue($bob->isActive());
         self::assertFalse($bob->isInternal());
-        self::assertTrue($bob->awaitsPassword(), 'created without a password, to invite');
+        self::assertTrue($bob->awaitsFirstSignIn(), 'created without a password, to invite');
         self::assertSame('Client Ltd', $bob->getCompany());
         self::assertFalse($carol->isActive());
         $access = self::getContainer()->get(AccessControl::class);

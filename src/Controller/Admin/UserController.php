@@ -73,13 +73,8 @@ final class UserController extends AbstractController
             try {
                 $user = $this->commands->dispatch(new CreateUser((string) $data->email, (string) $data->firstName, (string) $data->lastName, $data->isInternal(), $data->isAdmin(), $data->company, authMethod: $data->authMethod));
                 \assert($user instanceof User);
-                if ($user->usesSso()) {
-                    // Nothing to choose, so nothing is mailed: the person is told by whoever created the account.
-                    $this->addFlash('success', $this->translator->trans('admin.user.created_sso', ['%name%' => $user->getFullName(), '%provider%' => $this->sso->name()]));
-                } else {
-                    $this->commands->dispatch(new InviteUser((int) $user->getId()));
-                    $this->addFlash('success', $this->translator->trans('admin.user.created', ['%name%' => $user->getFullName(), '%email%' => $user->getEmail()]));
-                }
+                $this->commands->dispatch(new InviteUser((int) $user->getId()));
+                $this->addFlash('success', $this->translator->trans('admin.user.created', ['%name%' => $user->getFullName(), '%email%' => $user->getEmail()]));
 
                 return $this->redirectToRoute('app_admin_user', ['id' => $user->getId()]);
             } catch (UserException $e) {

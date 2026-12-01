@@ -135,7 +135,7 @@ final class ImportController extends AbstractController
             'import' => $import,
             'counts' => $this->records->countDone($import),
             'refused' => $this->records->findRefused($import),
-            'toInvite' => array_values(array_filter([] === $created ? [] : $this->users->findBy(['id' => $created], ['lastName' => 'ASC']), static fn (User $user): bool => $user->awaitsPassword())),
+            'toInvite' => array_values(array_filter([] === $created ? [] : $this->users->findBy(['id' => $created], ['lastName' => 'ASC']), static fn (User $user): bool => $user->awaitsFirstSignIn())),
         ]);
     }
 

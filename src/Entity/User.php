@@ -272,12 +272,13 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Equatab
     }
 
     /**
-     * Still invited: active, without a password and expected to choose
-     * one. The screens show it and offer to send the invitation again.
+     * Still invited: active and never signed in, without the password it is
+     * to choose, or unknown yet to the identity provider that signs it in.
+     * The screens show it and offer to send the invitation again.
      */
-    public function awaitsPassword(): bool
+    public function awaitsFirstSignIn(): bool
     {
-        return $this->active && null === $this->password && !$this->usesSso();
+        return $this->active && ($this->usesSso() ? null === $this->oidcSubject : null === $this->password);
     }
 
     public function getAuthMethod(): AuthMethod

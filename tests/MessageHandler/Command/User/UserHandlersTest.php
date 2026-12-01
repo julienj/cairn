@@ -84,7 +84,7 @@ final class UserHandlersTest extends KernelTestCase
         // An account left on a provider that is gone is still taken back to a password.
         $claire->signInWithSso();
         $this->commands->dispatch(new UpdateUser((int) $claire->getId(), authMethod: AuthMethod::Password));
-        self::assertTrue($claire->awaitsPassword());
+        self::assertTrue($claire->awaitsFirstSignIn());
     }
 
     public function testTheConsoleStillGivesAPassword(): void
@@ -162,7 +162,7 @@ final class UserHandlersTest extends KernelTestCase
             $this->commands->dispatch(new InviteUser((int) $claire->getId()));
             self::fail('An account with a password is not invited.');
         } catch (UserException $e) {
-            self::assertStringContainsString('already has a password', $e->getMessage());
+            self::assertStringContainsString('has signed in already', $e->getMessage());
         }
         self::assertEmailCount(2);
     }

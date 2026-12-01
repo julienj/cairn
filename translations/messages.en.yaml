@@ -692,7 +692,6 @@ admin:
         new_help: The person receives an invitation by mail and chooses their password from it.
         create_and_invite: Create and invite
         create: Create the account
-        created_sso: 'Account of %name% created. Nothing was mailed: they sign in with %provider%.'
         sso_pending: 'This account has not signed in with %provider% yet: it will be found there by its address, %email%.'
         two_factor:
             title: Two-factor authentication
@@ -710,8 +709,8 @@ admin:
             label: Sign-in method
             password: Password
             sso: '%name%'
-            help_new: 'With a password, the person receives an invitation by mail and chooses it. With %name%, nothing is mailed: they sign in there, with this email address.'
-            help: 'Going to %name% removes the password of the account and signs it out everywhere. Going back to a password leaves the account without one: send an invitation.'
+            help_new: 'Either way the person receives an invitation by mail: to choose their password, or to sign in with %name%, with this email address.'
+            help: 'Going to %name% removes the password of the account and signs it out everywhere. Going back to a password leaves the account without one. Either way the person receives an invitation by mail.'
         created: 'Account of %name% created, an invitation was sent to %email%.'
         invitation_pending: 'The invitation sent to %email% has not been accepted yet: the account has no password and cannot sign in.'
         invitation_resend: Resend the invitation
@@ -1197,7 +1196,7 @@ admin:
         team_holds_issues: '{1}An issue is assigned to the team %name%: give it to someone else first.|]1,Inf[ %count% issues are assigned to the team %name%: give them to someone else first.'
         team_not_wider: 'The role "%role%" does not widen the role "%inherited%" the team holds on the workspace.'
         deactivated: '%name% is deactivated: reactivate the account first.'
-        already_activated: '%name% already chose a password: they can use "Forgot password?" on the sign-in page.'
+        already_activated: '%name% has signed in already: "Forgot password?" on the sign-in page tells them how to come back.'
         not_member: '%name% holds no role on %project%.'
         signs_in_with_sso: '%name% signs in through the identity provider: there is no password to choose.'
         sso_not_configured: This instance has no identity provider to sign in through.
@@ -2240,10 +2239,11 @@ email:
     invitation:
         subject: Your Cairn account
         greeting: 'Hello %name%,'
-        text: An account was created for you on Cairn, where you will follow the issues of your projects. Choose your password to sign in.
+        text: You have an account on Cairn, where you follow the issues of your projects. Choose your password to sign in.
         button: Choose my password
         validity: 'This link works for %days% days. Past that, ask for a new one with "Forgot password?" on the sign-in page.'
-        footer: 'This message was sent to %email% because an account was created for this address. If you did not expect it, you can ignore it.'
+        footer: 'This message was sent to %email% because there is an account on Cairn for this address. If you did not expect it, you can ignore it.'
+        text_sso: 'You have an account on Cairn, where you follow the issues of your projects. You sign in with %provider%, with this address: %email%.'
     password_reset:
         subject: Your Cairn password
         greeting: 'Hello %name%,'
@@ -2251,6 +2251,8 @@ email:
         button: Choose a new password
         validity: This link works for an hour and once.
         footer: If you did not ask for this, ignore this message; your password stays as it is.
+        text_sso: 'You asked for a new password, but your account has none on Cairn: you sign in with %provider%, with this address: %email%.'
+        footer_sso: If you did not ask for this, ignore this message.
 
 error:
     code: 'Error %code%'

@@ -44,6 +44,7 @@ final class SignInMethodTest extends KernelTestCase
         $this->configureSso();
         self::bootKernel();
         self::applyConfiguration();
+        self::getContainer()->get('cache.rate_limiter')->clear();
         $this->commands = self::commandBus();
         $this->fixtures = new AccessFixtures(self::getContainer()->get(EntityManagerInterface::class));
     }
@@ -55,7 +56,7 @@ final class SignInMethodTest extends KernelTestCase
         self::assertInstanceOf(User::class, $user);
         self::assertTrue($user->usesSso());
         self::assertFalse($user->hasPassword());
-        self::assertFalse($user->awaitsPassword(), 'nothing to wait for: it has no password to choose');
+        self::assertTrue($user->awaitsFirstSignIn(), 'invited, until the provider knows it');
         self::assertNull($user->getOidcSubject(), 'known at the first sign-in');
 
         $this->expectException(ValidationFailedException::class);
@@ -90,6 +91,8 @@ final class SignInMethodTest extends KernelTestCase
         self::assertTrue($claire->usesSso());
         self::assertFalse($claire->hasPassword());
         self::assertCount(0, self::getContainer()->get(EntityManagerInterface::class)->getRepository(PasswordToken::class)->findBy(['user' => $claire]));
+        self::assertEmailCount(1, message: 'told how to sign in from now on');
+        self::assertEmailHtmlBodyContains(self::getMailerMessage() ?? self::fail('no mail'), '/login/sso');
     }
 
     public function testGoingBackToAPasswordForgetsTheSubjectAndWaitsForAnInvitation(): void
@@ -102,10 +105,19 @@ final class SignInMethodTest extends KernelTestCase
 
         self::assertFalse($claire->usesSso());
         self::assertNull($claire->getOidcSubject());
-        self::assertTrue($claire->awaitsPassword());
+        self::assertTrue($claire->awaitsFirstSignIn());
+        self::assertEmailCount(1, message: 'invited to choose a password');
+        self::assertEmailHtmlBodyContains(self::getMailerMessage() ?? self::fail('no mail'), '/password/set/');
+    }
 
-        $this->commands->dispatch(new InviteUser((int) $claire->getId()));
-        self::assertEmailCount(1);
+    public function testADeactivatedAccountIsToldNothing(): void
+    {
+        $claire = $this->fixtures->user('claire@client.test');
+        $claire->deactivate();
+
+        $this->commands->dispatch(new UpdateUser((int) $claire->getId(), authMethod: AuthMethod::Sso));
+
+        self::assertEmailCount(0);
     }
 
     public function testTheSameMethodChangesNothing(): void
@@ -118,24 +130,44 @@ final class SignInMethodTest extends KernelTestCase
 
         self::assertSame('acme-42', $claire->getOidcSubject());
         self::assertSame('Clara', $claire->getFirstName());
+        self::assertEmailCount(0);
     }
 
-    public function testAnAccountOfTheProviderGetsNoPasswordLink(): void
+    public function testAnAccountOfTheProviderIsInvitedThereUntilItSignsIn(): void
     {
         $claire = $this->fixtures->user('claire@client.test');
         $claire->signInWithSso();
         self::getContainer()->get(EntityManagerInterface::class)->flush();
 
-        try {
-            $this->commands->dispatch(new InviteUser((int) $claire->getId()));
-            self::fail('An account of the provider is not invited.');
-        } catch (UserException $e) {
-            self::assertStringContainsString('identity provider', $e->getMessage());
-        }
+        $this->commands->dispatch(new InviteUser((int) $claire->getId()));
+
+        self::assertEmailCount(1);
+        $mail = self::getMailerMessage() ?? self::fail('no mail');
+        self::assertEmailHtmlBodyContains($mail, '/login/sso');
+        self::assertEmailHtmlBodyContains($mail, 'claire@client.test');
+        self::assertEmailHtmlBodyNotContains($mail, '/password/set/');
+        self::assertCount(0, self::getContainer()->get(EntityManagerInterface::class)->getRepository(PasswordToken::class)->findBy(['user' => $claire]), 'no link to set a password');
+
+        $claire->bindSubject('acme-42');
+        self::getContainer()->get(EntityManagerInterface::class)->flush();
+        $this->expectException(UserException::class);
+        $this->commands->dispatch(new InviteUser((int) $claire->getId()));
+    }
+
+    public function testForgettingThePasswordOfAnAccountOfTheProviderSaysWhereItSignsIn(): void
+    {
+        $claire = $this->fixtures->user('claire@client.test');
+        $claire->signInWithSso();
+        $claire->bindSubject('acme-42');
+        self::getContainer()->get(EntityManagerInterface::class)->flush();
 
         $this->commands->dispatch(new RequestPasswordReset('claire@client.test'));
+        $this->commands->dispatch(new RequestPasswordReset('claire@client.test'));
 
-        self::assertEmailCount(0, message: 'refused, or quietly nothing');
+        self::assertEmailCount(1, message: 'once, as a reset link is');
+        $mail = self::getMailerMessage() ?? self::fail('no mail');
+        self::assertEmailHtmlBodyContains($mail, '/login/sso');
+        self::assertEmailHtmlBodyNotContains($mail, '/password/set/');
     }
 
     public function testALinkStillOutIsWorthNothingOnceTheProviderSignsIn(): void

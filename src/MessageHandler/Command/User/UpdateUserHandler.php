@@ -9,6 +9,7 @@ use App\Entity\Enum\AuthMethod;
 use App\Entity\Team;
 use App\Entity\User;
 use App\Message\Command\User\UpdateUser;
+use App\Notification\AccountMailer;
 use App\Repository\MembershipRepository;
 use App\Repository\TeamMemberRepository;
 use App\Repository\UserRepository;
@@ -25,7 +26,9 @@ use Symfony\Component\Security\Core\Exception\AccessDeniedException;
  * stays one. A person acting on
  * their own account changes their mail grouping and the activity they hide only. An account is told
  * to sign in through the identity provider only while the instance has
- * one; going back to a password is always possible.
+ * one; going back to a password is always possible. Either way an active
+ * account is invited again, to the provider or to choose its password:
+ * whoever it is learns why their sessions ended and how to come back.
  */
 #[AsMessageHandler(bus: 'command.bus')]
 final class UpdateUserHandler
@@ -37,6 +40,7 @@ final class UpdateUserHandler
         private readonly ConfigRegistry $config,
         private readonly PasswordTokens $tokens,
         private readonly SingleSignOn $sso,
+        private readonly AccountMailer $mailer,
     ) {
     }
 
@@ -98,6 +102,10 @@ final class UpdateUserHandler
         }
         $internal ? $user->makeInternal($admin) : $user->makeExternal();
         $active ? $user->reactivate() : $user->deactivate();
+
+        if (null !== $method && $active) {
+            $this->mailer->sendInvitation($user, $user->usesSso() ? null : $this->tokens->issueInvitation($user));
+        }
     }
 
     private function assertNoInternalRole(User $user): void

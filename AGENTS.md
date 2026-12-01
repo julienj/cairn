@@ -52,7 +52,12 @@ without its Doctrine bridge), `symfony/mcp-bundle`, Mercure
   `/login/sso` does not exist. How an account signs in is the
   administration's choice (`User::$authMethod`: password or SSO), one or
   the other: an account of the provider holds no password and gets no
-  password link, and the provider opens no account that has one. Nobody
+  password link, and the provider opens no account that has one. Its
+  mails are the same (`AccountMailer`), their link going to the provider
+  instead: the invitation, sent until it first signs in
+  (`User::awaitsFirstSignIn()`) and again when its method changes, and
+  the answer to "Forgot password?", held to the pace of a reset link
+  (`sso_reminder` limiter). Nobody
   is created at sign-in and no claim grants a role:
   `Security/OidcUserProvider` finds the account by the subject of the
   provider, the first time by the address it vouches for (`email_verified`
