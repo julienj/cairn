@@ -55,12 +55,12 @@
                 </twig:block>
             </twig:Ui:Dialog>
         {% elseif report %}
-            <twig:Ui:Dialog :title="'widget.report.title'|trans" :closeHref="path('app_issue_show', { workspaceKey: project.workspace.key, projectKey: project.key, number: detail.issue.number })" size="lg">
+            <twig:Ui:Dialog :title="'widget.report.title'|trans" :closeHref="path('app_issue_show', { workspaceKey: project.workspace.key, projectKey: project.key, number: detail.issue.number })" size="xl">
                 <twig:block name="description">
                     <p class="truncate"><span class="font-mono">{{ detail.issue.key }}</span> · {{ detail.issue.title }}</p>
                 </twig:block>
                 <twig:block name="content">
-                    {{ include('widget/_report.html.twig', { report: report }) }}
+                    {{ include('widget/_report.html.twig', { report: report, copies: true }) }}
                 </twig:block>
             </twig:Ui:Dialog>
         {% endif %}
