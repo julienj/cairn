@@ -60,10 +60,10 @@ final class RuleSentenceExtension implements ResetInterface
         }
     }
 
-    #[AsTwigFunction('rule_trigger_is_timed')]
-    public function triggerIsTimed(string $trigger): bool
+    #[AsTwigFunction('rule_trigger_has_actor')]
+    public function triggerHasActor(string $trigger): bool
     {
-        return true === TriggerType::tryFrom($trigger)?->isTimed();
+        return false !== TriggerType::tryFrom($trigger)?->hasActor();
     }
 
     public function reset(): void
