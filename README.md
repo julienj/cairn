@@ -233,7 +233,7 @@ Linking a repository in Cairn is then all there is to do: nothing is installed i
 
 **Deployments.** A deployment tells GitLab's environment and the commit deployed, not the issues. Cairn remembers the last commit deployed to each environment and, at the next deployment, asks GitLab which commits lie between the two: the issues those commits mention are the ones deployed. So deployments need two things the other deliveries do not:
 
-- **The instance token** (`FORGE_GITLAB_URL` and `FORGE_GITLAB_TOKEN`), to read the commits. Without it nothing is journaled on deployment.
+- **The instance token** (`FORGE_GITLAB_URL` and `FORGE_GITLAB_TOKEN`), to read the commits, and the environments the rules offer to react to. Without it nothing is journaled on deployment, and a rule is offered only the environments already seen.
 - **A webhook of the repository with Deployment events.** A system hook does not deliver deployments, so with the instance hook a repository still needs its own webhook for them. The webhooks Cairn installs have them; one installed before deployments were read, or added by hand, needs **Deployment events** ticked in GitLab. `bin/console app:forge:refresh-hooks` rewrites every webhook Cairn installed (`docker compose exec web bin/console …` with Docker).
 
 The first deployment Cairn sees of an environment only says where to count from. A deployment is read when it succeeded.

@@ -552,7 +552,11 @@ src/
   environment, and one a forge failed to describe, only move it: a refusal
   leaves it where it was, so the next deployment covers both. System hooks
   do not deliver deployments, so a repository needs a webhook of its own
-  for them. What a hook listens to is written by `GitLabApi::hook()`:
+  for them. The environments a rule may name come from the same API
+  (`Forge/RepositoryEnvironments`: the forge's list, cached a few minutes,
+  plus those already seen), asked only by the rule form
+  (`RuleContexts::ofProject(withEnvironments: true)`), never by a handler.
+  What a hook listens to is written by `GitLabApi::hook()`:
   change it with `app:forge:refresh-hooks` and the README, which says how
   an installed hook is brought up to date.
 - An import brings an archive in Cairn's own format, once and silently.

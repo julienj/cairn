@@ -44,7 +44,7 @@ enum TriggerType: string
             self::PlaceChanged => [new Parameter('place', ParameterKind::Place, required: false)],
             self::InactiveFor => [new Parameter('days', ParameterKind::Days)],
             self::CommitsPushed => [new Parameter('branch', ParameterKind::Text, required: false)],
-            self::Deployed => [new Parameter('environment', ParameterKind::Text, required: false)],
+            self::Deployed => [new Parameter('environment', ParameterKind::Environment, required: false)],
             default => [],
         };
     }

@@ -17,8 +17,9 @@ use Symfony\Contracts\HttpClient\HttpClientInterface;
  * GitLab's REST API, with the instance token of `FORGE_GITLAB_TOKEN` on
  * the instance of `FORGE_GITLAB_URL`. Project webhooks: the hook
  * listens to pushes, merge requests and deployments and sends the secret as
- * `X-Gitlab-Token`; and the commits between two others, to tell what a
- * deployment shipped. GitLab answers 404 both for a hook already gone and
+ * `X-Gitlab-Token`; the commits between two others, to tell what a
+ * deployment shipped; and the environments of a repository, which a rule
+ * is offered to react to. GitLab answers 404 both for a hook already gone and
  * for a project the token lost access to; both are taken as gone. With
  * `FORGE_GITLAB_HOOK_SECRET`, a system hook of the instance delivers every
  * repository instead (`GitLabRequestParser` checks it) and nothing is
@@ -86,6 +87,19 @@ final class GitLabApi implements ForgeApi
         $this->call('DELETE', \sprintf('/projects/%s/hooks/%s', rawurlencode($repositoryPath), rawurlencode($hookId)), null, [204, 404]);
     }
 
+    public function environments(string $repositoryPath): array
+    {
+        $listed = $this->call('GET', \sprintf('/projects/%s/environments', rawurlencode($repositoryPath)), null, query: ['states' => 'available', 'per_page' => '100']);
+        $names = [];
+        foreach ($listed as $environment) {
+            if (\is_array($environment) && '' !== $name = PayloadText::text($environment['name'] ?? null, 255)) {
+                $names[] = $name;
+            }
+        }
+
+        return $names;
+    }
+
     public function commitsBetween(string $repositoryPath, string $from, string $to): array
     {
         $comparison = $this->call('GET', \sprintf('/projects/%s/repository/compare', rawurlencode($repositoryPath)), null, query: ['from' => $from, 'to' => $to, 'straight' => 'false']);
@@ -115,7 +129,7 @@ final class GitLabApi implements ForgeApi
      * @param list<int>                 $silent statuses that end the call with nothing to read
      * @param array<string, string>     $query
      *
-     * @return array<string, mixed>
+     * @return array<array-key, mixed>
      */
     private function call(string $method, string $path, ?array $json, array $silent = [], array $query = []): array
     {

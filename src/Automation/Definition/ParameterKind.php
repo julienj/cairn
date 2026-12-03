@@ -30,15 +30,18 @@ enum ParameterKind
     case Text;
     /** Yes or no. */
     case Flag;
+    /** The name of an environment of the forge, as it names it: offered those of the repositories linked to the project, and kept as it is when the forge no longer lists it. */
+    case Environment;
 
     /**
      * Whether the value is picked among what is offered where the rule is
      * written (a place, a member, an option), not typed: one that is no
-     * longer offered cannot stay in a form.
+     * longer offered cannot stay in a form. An environment is offered
+     * too, but it lives on the forge: a rule keeps one the forge lost.
      */
     public function isChosen(): bool
     {
-        return !\in_array($this, [self::Days, self::Text, self::Flag], true);
+        return !\in_array($this, [self::Days, self::Text, self::Flag, self::Environment], true);
     }
 
     /**

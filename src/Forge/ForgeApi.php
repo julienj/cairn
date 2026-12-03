@@ -45,6 +45,14 @@ interface ForgeApi
     public function uninstallHook(string $repositoryPath, string $hookId): void;
 
     /**
+     * The names of the environments the forge lists for the repository,
+     * the live ones: what a deployment may be told to go to.
+     *
+     * @return list<string>
+     */
+    public function environments(string $repositoryPath): array;
+
+    /**
      * The commits `$to` has and `$from` has not, in the order of the forge,
      * the first hundred at most: what a deployment shipped over the one
      * before it.

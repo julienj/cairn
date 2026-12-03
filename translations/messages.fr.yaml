@@ -2076,8 +2076,8 @@ automation:
         branch_placeholder: main
         branch_help: "Nom de la branche, tel qu'il est dans GitLab. Laissez vide pour toutes les branches."
         environment: Environnement (tous si vide)
-        environment_placeholder: production
-        environment_help: "Nom de l'environnement, tel qu'il est dans GitLab (Déploiements > Environnements), majuscules comprises. Laissez vide pour tous les environnements."
+        environment_help: "Les environnements que GitLab liste pour les dépôts liés au projet, et ceux déjà vus lors d'un déploiement (la liste est relue toutes les quelques minutes). « N'importe quel environnement » réagit à tous."
+        any_environment: n'importe quel environnement
         referent_today: "Aujourd'hui : %name%."
         referent_missing: "Personne aujourd'hui : l'action est sautée tant qu'un référent n'est pas désigné."
         referent_unavailable: "%name% est désigné mais ne répond pas aujourd'hui (compte désactivé, ou autre rôle depuis) : l'action est sautée."

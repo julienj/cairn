@@ -20,6 +20,8 @@ final class RuleChecker
 {
     public const int MAX_DAYS = 3650;
     public const int MAX_TEXT = 10_000;
+    /** An environment is named by the forge, in a column of 255. */
+    public const int MAX_NAME = 255;
     public const int MAX_STEPS = 20;
 
     /**
@@ -103,6 +105,7 @@ final class RuleChecker
             },
             ParameterKind::Text => \is_string($value) && '' !== trim($value) && mb_strlen($value) <= self::MAX_TEXT,
             ParameterKind::Flag => \is_bool($value),
+            ParameterKind::Environment => \is_string($value) && '' !== trim($value) && mb_strlen($value) <= self::MAX_NAME,
         };
     }
 }

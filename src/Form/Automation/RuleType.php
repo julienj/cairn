@@ -112,7 +112,7 @@ final class RuleType extends AbstractType
         $type = $enum::tryFrom(\is_string($row['type'] ?? null) ? $row['type'] : '') ?? $enum::cases()[0];
         $params = $builder->create('params', FormType::class, ['label' => false]);
         foreach ($type->parameters() as $parameter) {
-            [$field, $fieldOptions] = $this->field($parameter, $type, $tracker, $context);
+            [$field, $fieldOptions] = $this->field($parameter, $type, $tracker, $context, $row['params'][$parameter->name] ?? null);
             $params->add($parameter->name, $field, $fieldOptions);
         }
 
@@ -126,7 +126,7 @@ final class RuleType extends AbstractType
      *
      * @return array{class-string<FormTypeInterface<mixed>>, array<string, mixed>}
      */
-    private function field(Parameter $parameter, TriggerType|ConditionType|ActionType $owner, ?string $tracker, RuleContext $context): array
+    private function field(Parameter $parameter, TriggerType|ConditionType|ActionType $owner, ?string $tracker, RuleContext $context, mixed $current): array
     {
         $workflow = $context->workflow($tracker);
         $choices = match ($parameter->kind) {
@@ -139,6 +139,7 @@ final class RuleType extends AbstractType
                 array_map(fn (Criticality $criticality): string => $this->translator->trans('criticality.'.$criticality->value), Criticality::cases()),
             ),
             ParameterKind::Target => $this->targets($owner, $context),
+            ParameterKind::Environment => $this->environments($context, $current),
             default => null,
         };
 
@@ -148,9 +149,9 @@ final class RuleType extends AbstractType
             // Several values: one box each, at least one checked.
             $parameter->multiple => [ChoiceType::class, ['multiple' => true, 'expanded' => true, 'constraints' => [new Count(min: 1)]] + $this->choice($choices ?? [])],
             null !== $choices => [ChoiceType::class, [
-                'placeholder' => $this->translator->trans($parameter->required ? 'automation.form.choose' : 'automation.form.any_place'),
+                'placeholder' => $this->translator->trans($parameter->required ? 'automation.form.choose' : (ParameterKind::Environment === $parameter->kind ? 'automation.form.any_environment' : 'automation.form.any_place')),
                 'constraints' => $parameter->required ? [new NotBlank()] : [],
-            ] + $this->choice($choices, $parameter->required)],
+            ] + (ParameterKind::Environment === $parameter->kind ? ['attr' => ['aria-label' => $this->translator->trans('automation.form.'.$parameter->name)]] : []) + $this->choice($choices, $parameter->required)],
             ParameterKind::Days === $parameter->kind => [IntegerType::class, [
                 'label' => false,
                 'attr' => ['min' => 1, 'max' => RuleChecker::MAX_DAYS, 'aria-label' => $this->translator->trans('automation.form.days')],
@@ -174,6 +175,24 @@ final class RuleType extends AbstractType
             ]],
             default => [CheckboxType::class, ['label' => 'automation.form.'.$parameter->name, 'required' => false]],
         };
+    }
+
+    /**
+     * The environments of the forge, and the one the rule already names
+     * when the forge no longer lists it: a rule is not rewritten behind
+     * its back.
+     *
+     * @return array<string, string> name => name
+     */
+    private function environments(RuleContext $context, mixed $current): array
+    {
+        $names = $context->environments;
+        if (\is_string($current) && '' !== $current && !\in_array($current, $names, true)) {
+            $names[] = $current;
+            natcasesort($names);
+        }
+
+        return array_combine($names, $names);
     }
 
     /**

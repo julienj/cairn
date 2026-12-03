@@ -2076,8 +2076,8 @@ automation:
         branch_placeholder: main
         branch_help: Name of the branch, as in GitLab. Leave empty for any branch.
         environment: Environment (any if empty)
-        environment_placeholder: production
-        environment_help: Name of the environment, as in GitLab (Operate > Environments), case included. Leave empty for any environment.
+        environment_help: 'The environments GitLab lists for the repositories linked to the project, and those already seen in a deployment (the list is read again every few minutes). “Any environment” reacts to all of them.'
+        any_environment: any environment
         referent_today: 'Today: %name%.'
         referent_missing: 'Nobody today: the action is skipped until a referent is designated.'
         referent_unavailable: '%name% is designated but does not answer today (account deactivated, or another role since): the action is skipped.'

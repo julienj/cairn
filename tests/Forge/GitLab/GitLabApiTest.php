@@ -38,6 +38,16 @@ final class GitLabApiTest extends TestCase
         self::assertSame('Léa Fontaine', $commits[1]->authorName);
     }
 
+    public function testTheEnvironmentsAreTheLiveOnesTheForgeListsByName(): void
+    {
+        $response = new MockResponse((string) json_encode([['id' => 1, 'name' => 'production'], ['id' => 2, 'name' => "review/fix\0-export"], ['id' => 3], 'not an environment']));
+
+        $names = $this->api($response)->environments('maison-dupont/shop');
+
+        self::assertSame('https://gitlab.test/api/v4/projects/maison-dupont%2Fshop/environments?states=available&per_page=100', $response->getRequestUrl());
+        self::assertSame(['production', 'review/fix-export'], $names);
+    }
+
     public function testNoMoreThanAHundredCommitsAreRead(): void
     {
         $commits = array_map(static fn (int $i): array => ['id' => str_pad((string) $i, 40, '0', \STR_PAD_LEFT), 'title' => 't', 'message' => 'm'], range(1, 150));
