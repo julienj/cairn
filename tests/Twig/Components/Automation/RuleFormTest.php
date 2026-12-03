@@ -85,6 +85,23 @@ final class RuleFormTest extends KernelTestCase
         self::assertStringNotContainsString('automation_rule[actions][1]', $render);
     }
 
+    public function testTheCodeIsAFamilyOfTriggersAndAPushIsLimitedToABranch(): void
+    {
+        $component = $this->component();
+
+        $render = (string) $component->set('automation_rule.trigger.type', 'commits_pushed')->render();
+        self::assertStringContainsString('On the code', $render);
+        self::assertStringContainsString('name="automation_rule[trigger][params][branch]"', $render);
+        self::assertStringContainsString('When commits are pushed: assign it to', $render, 'any branch when none is named');
+
+        $render = (string) $component->set('automation_rule.trigger.params.branch', 'main')->render();
+        self::assertStringContainsString('When commits are pushed on the branch “main”', $render);
+
+        $render = (string) $component->set('automation_rule.trigger.type', 'merge_request_merged')->render();
+        self::assertStringContainsString('When a merge request is merged', $render);
+        self::assertStringNotContainsString('automation_rule[trigger][params][branch]', $render, 'the value of the type the row had is gone');
+    }
+
     public function testAStepIsChosenAmongSeveralWhateverTheWorkflow(): void
     {
         $component = $this->component();

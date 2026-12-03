@@ -17,6 +17,7 @@ use App\Entity\Enum\BudgetLineStatus;
 use App\Entity\Enum\BudgetUnit;
 use App\Entity\Enum\Criticality;
 use App\Entity\Enum\JournalEntryType;
+use App\Entity\Enum\MergeRequestState;
 use App\Entity\Enum\RunOutcome;
 use App\Entity\Issue;
 use App\Entity\JournalEntry;
@@ -28,6 +29,8 @@ use App\Message\Command\Automation\CreateRule;
 use App\Message\Command\Budget\AddBudgetLine;
 use App\Message\Command\Budget\CreateBudget;
 use App\Message\Command\Budget\UpdateBudget;
+use App\Message\Command\Forge\RecordCommits;
+use App\Message\Command\Forge\RecordMergeRequest;
 use App\Message\Command\Issue\AddComment;
 use App\Message\Command\Issue\ApplyTransition;
 use App\Message\Command\Issue\CreateIssue;
@@ -39,6 +42,7 @@ use App\Message\Notification\NotifyIssueChange;
 use App\MessageHandler\Notification\NotifyIssueChangeHandler;
 use App\Notification\SubscriptionRules;
 use App\Tests\KernelHelpers;
+use App\Tests\MessageHandler\Command\Forge\ForgeTestSupport;
 use App\Tests\MessageHandler\Command\Issue\IssueFixtures;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
@@ -186,6 +190,59 @@ final class RuleEngineTest extends KernelTestCase
         self::assertSame('3 say', $comments[0]->getAuthorName());
         self::assertFalse($issue->isPrivate(), 'the fourth rule in a row is not run');
         self::assertSame([RunOutcome::Stopped], array_map(static fn (AutomationRun $run): RunOutcome => $run->getOutcome(), $this->runs($fourth)));
+    }
+
+    public function testCommitsPushedOnTheBranchWantedRunTheRule(): void
+    {
+        $repository = (new ForgeTestSupport($this->entityManager))->link($this->fixtures->access->shop);
+        $rule = $this->rule('Raise on main', [TriggerType::CommitsPushed, ['branch' => 'main']], [], [[ActionType::SetCriticality, ['criticality' => 'high']]]);
+        $issue = $this->fixtures->createIssue($this->fixtures->client);
+        $push = static fn (Issue $issue, string $branch, string $sha): RecordCommits => new RecordCommits((int) $repository->getId(), $issue->getKey(), $branch, 'https://gitlab.test/maison-dupont/shop/-/tree/'.$branch, [ForgeTestSupport::commit($sha)]);
+
+        $this->commands->dispatch($push($issue, 'develop', 'aaa111'));
+        self::assertSame(Criticality::Normal, $issue->getCriticality(), 'another branch');
+        self::assertSame([], $this->runs($rule));
+
+        $this->commands->dispatch($push($issue, 'main', 'bbb222'));
+        self::assertSame(Criticality::High, $issue->getCriticality());
+        $runs = $this->runs($rule);
+        self::assertCount(1, $runs);
+        self::assertSame(TriggerType::CommitsPushed->value, $runs[0]->getTrigger());
+        self::assertNull($runs[0]->getActor(), 'the forge acted');
+    }
+
+    public function testCommitsPushedOnAnyBranchRunTheRule(): void
+    {
+        $repository = (new ForgeTestSupport($this->entityManager))->link($this->fixtures->access->shop);
+        $rule = $this->rule('Raise on a push', [TriggerType::CommitsPushed, []], [], [[ActionType::SetCriticality, ['criticality' => 'high']]]);
+        $issue = $this->fixtures->createIssue($this->fixtures->client);
+
+        $this->commands->dispatch(new RecordCommits((int) $repository->getId(), $issue->getKey(), 'feature/x', 'https://gitlab.test/maison-dupont/shop/-/tree/feature/x', [ForgeTestSupport::commit('ccc333')]));
+
+        self::assertSame(Criticality::High, $issue->getCriticality());
+        self::assertCount(1, $this->runs($rule));
+    }
+
+    public function testEachStateOfAMergeRequestRunsItsOwnRules(): void
+    {
+        $repository = (new ForgeTestSupport($this->entityManager))->link($this->fixtures->access->shop);
+        $opened = $this->rule('On open', [TriggerType::MergeRequestOpened, []], [], [[ActionType::Comment, ['body' => 'Opened.']]]);
+        $merged = $this->rule('On merge', [TriggerType::MergeRequestMerged, []], [], [[ActionType::Comment, ['body' => 'Merged.']]]);
+        $closed = $this->rule('On close', [TriggerType::MergeRequestClosed, []], [], [[ActionType::Comment, ['body' => 'Closed.']]]);
+        $issue = $this->fixtures->createIssue($this->fixtures->client);
+        $deliver = fn (MergeRequestState $state, int $number) => $this->commands->dispatch(new RecordMergeRequest((int) $repository->getId(), $issue->getKey(), ForgeTestSupport::mergeRequest($state, $number)));
+
+        $deliver(MergeRequestState::Opened, 1);
+        $deliver(MergeRequestState::Closed, 1);
+        $deliver(MergeRequestState::Opened, 1);
+        $deliver(MergeRequestState::Opened, 2);
+        $deliver(MergeRequestState::Merged, 2);
+        $deliver(MergeRequestState::Merged, 2);
+
+        self::assertCount(3, $this->runs($opened), 'opened, opened again, and the second one');
+        self::assertCount(1, $this->runs($closed));
+        self::assertCount(1, $this->runs($merged), 'a merged request is final, delivered twice it counts once');
+        self::assertNull($this->runs($merged)[0]->getActor());
     }
 
     public function testAStepConditionHoldsOnAnyOfItsPlaces(): void
