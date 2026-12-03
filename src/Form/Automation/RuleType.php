@@ -160,7 +160,11 @@ final class RuleType extends AbstractType
             ParameterKind::Text === $parameter->kind && !$parameter->required => [TextType::class, [
                 'label' => false,
                 'required' => false,
-                'attr' => ['maxlength' => 255, 'aria-label' => $this->translator->trans('automation.form.'.$parameter->name)],
+                'attr' => [
+                    'maxlength' => 255,
+                    'aria-label' => $this->translator->trans('automation.form.'.$parameter->name),
+                    'placeholder' => $this->translator->trans('automation.form.'.$parameter->name.'_placeholder'),
+                ],
                 'constraints' => [new Length(max: 255)],
             ]],
             ParameterKind::Text === $parameter->kind => [TextareaType::class, [

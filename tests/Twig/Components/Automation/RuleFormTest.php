@@ -94,17 +94,24 @@ final class RuleFormTest extends KernelTestCase
         self::assertStringContainsString('name="automation_rule[trigger][params][branch]"', $render);
         self::assertStringContainsString('When commits are pushed: assign it to', $render, 'any branch when none is named');
 
+        self::assertStringContainsString('Name of the branch, as in GitLab. Leave empty for any branch.', $render);
+        self::assertStringContainsString('placeholder="main"', $render);
+
         $render = (string) $component->set('automation_rule.trigger.params.branch', 'main')->render();
         self::assertStringContainsString('When commits are pushed on the branch “main”', $render);
 
         $render = (string) $component->set('automation_rule.trigger.type', 'deployed')->render();
         self::assertStringContainsString('name="automation_rule[trigger][params][environment]"', $render);
         self::assertStringContainsString('When the issue is deployed: assign it to', $render);
+        self::assertStringContainsString('Name of the environment, as in GitLab', $render);
+        self::assertStringContainsString('placeholder="production"', $render);
+        self::assertStringNotContainsString('Name of the branch', $render);
         self::assertStringContainsString('When the issue is deployed to “production”', (string) $component->set('automation_rule.trigger.params.environment', 'production')->render());
 
         $render = (string) $component->set('automation_rule.trigger.type', 'merge_request_merged')->render();
         self::assertStringContainsString('When a merge request is merged', $render);
         self::assertStringNotContainsString('automation_rule[trigger][params][branch]', $render, 'the value of the type the row had is gone');
+        self::assertStringNotContainsString('Leave empty for any', $render, 'a trigger without a parameter has no help of its own');
     }
 
     public function testAStepIsChosenAmongSeveralWhateverTheWorkflow(): void

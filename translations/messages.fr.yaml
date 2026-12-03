@@ -2073,7 +2073,11 @@ automation:
         timed_help: "Compté depuis la dernière action d'une personne : ce que font les règles ne remet pas le compteur à zéro. La règle agit une fois, puis attend que quelqu'un intervienne."
         days: jours
         branch: Branche (toutes si vide)
+        branch_placeholder: main
+        branch_help: "Nom de la branche, tel qu'il est dans GitLab. Laissez vide pour toutes les branches."
         environment: Environnement (tous si vide)
+        environment_placeholder: production
+        environment_help: "Nom de l'environnement, tel qu'il est dans GitLab (Déploiements > Environnements), majuscules comprises. Laissez vide pour tous les environnements."
         referent_today: "Aujourd'hui : %name%."
         referent_missing: "Personne aujourd'hui : l'action est sautée tant qu'un référent n'est pas désigné."
         referent_unavailable: "%name% est désigné mais ne répond pas aujourd'hui (compte désactivé, ou autre rôle depuis) : l'action est sautée."
