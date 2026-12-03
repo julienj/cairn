@@ -25,11 +25,13 @@ use App\Entity\Membership;
 use App\Entity\PendingNotification;
 use App\Entity\Tracker;
 use App\Entity\User;
+use App\Forge\GitLab\GitLabApi;
 use App\Message\Command\Automation\CreateRule;
 use App\Message\Command\Budget\AddBudgetLine;
 use App\Message\Command\Budget\CreateBudget;
 use App\Message\Command\Budget\UpdateBudget;
 use App\Message\Command\Forge\RecordCommits;
+use App\Message\Command\Forge\RecordDeployment;
 use App\Message\Command\Forge\RecordMergeRequest;
 use App\Message\Command\Issue\AddComment;
 use App\Message\Command\Issue\ApplyTransition;
@@ -46,7 +48,10 @@ use App\Tests\MessageHandler\Command\Forge\ForgeTestSupport;
 use App\Tests\MessageHandler\Command\Issue\IssueFixtures;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
+use Symfony\Component\HttpClient\MockHttpClient;
+use Symfony\Component\HttpClient\Response\MockResponse;
 use Symfony\Component\Messenger\Transport\InMemory\InMemoryTransport;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 /**
  * The automation rules of a project, triggered by the real commands.
@@ -243,6 +248,32 @@ final class RuleEngineTest extends KernelTestCase
         self::assertCount(1, $this->runs($closed));
         self::assertCount(1, $this->runs($merged), 'a merged request is final, delivered twice it counts once');
         self::assertNull($this->runs($merged)[0]->getActor());
+    }
+
+    public function testADeploymentRunsTheRulesOfItsEnvironment(): void
+    {
+        $repository = (new ForgeTestSupport($this->entityManager))->link($this->fixtures->access->shop);
+        $issue = $this->fixtures->createIssue($this->fixtures->client);
+        $shipped = static fn (): MockResponse => new MockResponse((string) json_encode(['commits' => [['id' => str_repeat('d', 40), 'title' => 'fix', 'message' => 'fix: '.$issue->getKey(), 'web_url' => 'https://gitlab.test/c/d', 'author_name' => 'Nadia Benali']]]));
+        self::getContainer()->set(GitLabApi::class, new GitLabApi(new MockHttpClient([$shipped(), $shipped()]), self::getContainer()->get(UrlGeneratorInterface::class), 'https://gitlab.test/', 'glpat-test', 'https://cairn.test'));
+        $inProduction = $this->rule('Raise in production', [TriggerType::Deployed, ['environment' => 'production']], [], [[ActionType::SetCriticality, ['criticality' => 'high']]]);
+        $anywhere = $this->rule('Comment on any deployment', [TriggerType::Deployed, []], [], [[ActionType::Comment, ['body' => 'Shipped.']]]);
+        $deploy = fn (string $environment, string $sha) => $this->commands->dispatch(new RecordDeployment((int) $repository->getId(), $environment, str_repeat($sha, 40)));
+        $deploy('staging', 'a');
+        $deploy('production', 'a');
+
+        $deploy('staging', 'b');
+        self::assertSame(Criticality::Normal, $issue->getCriticality(), 'staging is not production');
+        self::assertSame([], $this->runs($inProduction));
+        self::assertCount(1, $this->runs($anywhere));
+
+        $deploy('production', 'b');
+        self::assertSame(Criticality::High, $issue->getCriticality());
+        $runs = $this->runs($inProduction);
+        self::assertCount(1, $runs);
+        self::assertSame(TriggerType::Deployed->value, $runs[0]->getTrigger());
+        self::assertNull($runs[0]->getActor());
+        self::assertCount(2, $this->runs($anywhere));
     }
 
     public function testAStepConditionHoldsOnAnyOfItsPlaces(): void

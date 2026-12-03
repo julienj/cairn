@@ -165,6 +165,8 @@ final class RuleEngine implements ResetInterface
             TriggerType::MergeRequestOpened => self::reported($event, JournalEntryType::MergeRequestOpened, JournalEntryType::MergeRequestReopened),
             TriggerType::MergeRequestMerged => self::reported($event, JournalEntryType::MergeRequestMerged),
             TriggerType::MergeRequestClosed => self::reported($event, JournalEntryType::MergeRequestClosed),
+            TriggerType::Deployed => $event instanceof CodeReferenced
+                && array_any($event->entries, static fn (JournalEntry $entry): bool => JournalEntryType::Deployed === $entry->getType() && self::matches($trigger->text('environment'), $entry->text('environment'))),
             TriggerType::InactiveFor => false,
         };
     }

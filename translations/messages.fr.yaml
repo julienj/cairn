@@ -2073,6 +2073,7 @@ automation:
         timed_help: "Compté depuis la dernière action d'une personne : ce que font les règles ne remet pas le compteur à zéro. La règle agit une fois, puis attend que quelqu'un intervienne."
         days: jours
         branch: Branche (toutes si vide)
+        environment: Environnement (tous si vide)
         referent_today: "Aujourd'hui : %name%."
         referent_missing: "Personne aujourd'hui : l'action est sautée tant qu'un référent n'est pas désigné."
         referent_unavailable: "%name% est désigné mais ne répond pas aujourd'hui (compte désactivé, ou autre rôle depuis) : l'action est sautée."
@@ -2094,6 +2095,7 @@ automation:
         merge_request_opened: Une merge request est ouverte
         merge_request_merged: Une merge request est fusionnée
         merge_request_closed: Une merge request est fermée sans être fusionnée
+        deployed: La demande est déployée
     condition:
         actor: La personne qui a agi
         assignee: La demande est assignée
@@ -2150,6 +2152,8 @@ automation:
             merge_request_opened: Quand une merge request est ouverte
             merge_request_merged: Quand une merge request est fusionnée
             merge_request_closed: Quand une merge request est fermée sans être fusionnée
+            deployed: "Quand la demande est déployée sur « %environment% »"
+            deployed_any: Quand la demande est déployée
         if:
             actor:
                 internal: la personne qui a agi est un utilisateur interne
@@ -2210,6 +2214,7 @@ automation:
             merge_request_opened: une merge request ouverte
             merge_request_merged: une merge request fusionnée
             merge_request_closed: une merge request fermée
+            deployed: un déploiement
             rule: une autre règle
         outcome:
             applied: Appliquée

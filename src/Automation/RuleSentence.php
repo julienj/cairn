@@ -60,6 +60,9 @@ final class RuleSentence
             TriggerType::PlaceChanged => '' === $trigger->text('place')
                 ? $this->translator->trans($key.'_any')
                 : $this->translator->trans($key, ['%place%' => $places[$trigger->text('place')] ?? self::BLANK]),
+            TriggerType::Deployed => '' === $trigger->text('environment')
+                ? $this->translator->trans($key.'_any')
+                : $this->translator->trans($key, ['%environment%' => $trigger->text('environment')]),
             TriggerType::InactiveFor => $this->translator->trans($key, ['%count%' => max(1, (int) $trigger->text('days'))]),
             TriggerType::CommitsPushed => '' === $trigger->text('branch')
                 ? $this->translator->trans($key.'_any')

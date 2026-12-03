@@ -2073,6 +2073,7 @@ automation:
         timed_help: 'Counted from the last time a person acted: what rules do does not reset the count. The rule acts once, then waits for someone to act.'
         days: days
         branch: Branch (any if empty)
+        environment: Environment (any if empty)
         referent_today: 'Today: %name%.'
         referent_missing: 'Nobody today: the action is skipped until a referent is designated.'
         referent_unavailable: '%name% is designated but does not answer today (account deactivated, or another role since): the action is skipped.'
@@ -2094,6 +2095,7 @@ automation:
         merge_request_opened: A merge request is opened
         merge_request_merged: A merge request is merged
         merge_request_closed: A merge request is closed without being merged
+        deployed: The issue is deployed
     condition:
         actor: The person who acted
         assignee: The issue is assigned
@@ -2150,6 +2152,8 @@ automation:
             merge_request_opened: When a merge request is opened
             merge_request_merged: When a merge request is merged
             merge_request_closed: When a merge request is closed without being merged
+            deployed: 'When the issue is deployed to “%environment%”'
+            deployed_any: When the issue is deployed
         if:
             actor:
                 internal: the person who acted is an internal user
@@ -2210,6 +2214,7 @@ automation:
             merge_request_opened: a merge request opened
             merge_request_merged: a merge request merged
             merge_request_closed: a merge request closed
+            deployed: a deployment
             rule: another rule
         outcome:
             applied: Applied
