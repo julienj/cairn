@@ -30,6 +30,8 @@ enum JournalEntryType: string
     case MergeRequestMerged = 'merge_request_merged';
     case MergeRequestClosed = 'merge_request_closed';
     case MergeRequestReopened = 'merge_request_reopened';
+    /** A deployment shipped commits mentioning the issue to an environment: where, and with which commit. */
+    case Deployed = 'deployed';
     /** The issue was brought from another tracker: where it came from, and what was not kept. */
     case Imported = 'imported';
 
@@ -37,7 +39,7 @@ enum JournalEntryType: string
     public function isCode(): bool
     {
         return match ($this) {
-            self::CommitsPushed, self::MergeRequestOpened, self::MergeRequestMerged, self::MergeRequestClosed, self::MergeRequestReopened => true,
+            self::CommitsPushed, self::MergeRequestOpened, self::MergeRequestMerged, self::MergeRequestClosed, self::MergeRequestReopened, self::Deployed => true,
             default => false,
         };
     }

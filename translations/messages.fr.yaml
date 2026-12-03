@@ -144,12 +144,16 @@ issue:
         merge_request_merged: 'a relevé la fusion de la merge request !%number% « %title% » dans %repository%'
         merge_request_closed: 'a relevé la fermeture de la merge request !%number% « %title% » dans %repository%'
         merge_request_reopened: 'a relevé la réouverture de la merge request !%number% « %title% » dans %repository%'
+        deployed: 'a relevé son déploiement sur %environment% (%repository%)'
         imported: 'a importé la demande depuis %source% (%ref%)'
     code:
         title: Code
         commits_count: '{1} 1 commit|]1,Inf[ %count% commits'
         branch: Branche
         repository: Dépôt
+        environment: Environnement
+        commit: Commit
+        deployed: Déployée
         author: Auteur
         open: 'Ouvrir dans %forge%'
         heading:
