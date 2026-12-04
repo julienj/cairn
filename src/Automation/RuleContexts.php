@@ -9,6 +9,7 @@ use App\Config\ConfigRegistry;
 use App\Entity\Project;
 use App\Entity\ProjectTemplate;
 use App\Entity\Team;
+use App\Forge\RepositoryEnvironments;
 use App\Message\Query\Project\ListProjectMembers;
 use App\Message\Query\Project\ListProjectTeams;
 use App\Message\QueryBus;
@@ -38,10 +39,14 @@ final class RuleContexts
         private readonly TeamRepository $teams,
         private readonly AutomationRuleRepository $rules,
         private readonly TeamsWithoutAccess $teamsWithoutAccess,
+        private readonly RepositoryEnvironments $environments,
     ) {
     }
 
-    public function ofProject(Project $project): RuleContext
+    /**
+     * @param bool $withEnvironments whether to read the environments of the forge, which the form offers and nothing else needs: the checker and the sentences leave the forge alone
+     */
+    public function ofProject(Project $project, bool $withEnvironments = false): RuleContext
     {
         $definition = $this->config->definition();
         $trackers = [];
@@ -64,7 +69,7 @@ final class RuleContexts
         // A rule copied from a template may name a team that holds no role here yet: it stays offered, and said so.
         $idle = $this->teamsWithoutAccess->of($project, $this->rules->findByProject($project), activeOnly: false);
 
-        return new RuleContext($trackers, $workflows, $definition->places, $roles, $people, self::named($this->queries->ask(new ListProjectTeams($project))) + $idle, array_keys($idle));
+        return new RuleContext($trackers, $workflows, $definition->places, $roles, $people, self::named($this->queries->ask(new ListProjectTeams($project))) + $idle, array_keys($idle), $withEnvironments ? $this->environments->of($project) : []);
     }
 
     public function ofTemplate(ProjectTemplate $template): RuleContext

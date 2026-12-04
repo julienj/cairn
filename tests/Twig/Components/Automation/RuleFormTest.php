@@ -5,13 +5,20 @@ declare(strict_types=1);
 namespace App\Tests\Twig\Components\Automation;
 
 use App\Entity\AutomationRule;
+use App\Entity\RepositoryEnvironment;
+use App\Forge\GitLab\GitLabApi;
 use App\Message\Command\Automation\CreateRule;
 use App\Message\CommandBus;
 use App\Repository\AutomationRuleRepository;
+use App\Tests\MessageHandler\Command\Forge\ForgeTestSupport;
 use App\Tests\Scene\ShopScene;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
+use Symfony\Component\HttpClient\MockHttpClient;
+use Symfony\Component\HttpClient\Response\MockResponse;
 use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Symfony\UX\LiveComponent\Test\InteractsWithLiveComponents;
 use Symfony\UX\LiveComponent\Test\TestLiveComponent;
@@ -26,10 +33,17 @@ final class RuleFormTest extends KernelTestCase
     use InteractsWithLiveComponents;
 
     private ShopScene $scene;
+    private KernelBrowser $client;
+    /** @var list<MockResponse> what GitLab answers next */
+    private array $gitlab = [];
 
     protected function setUp(): void
     {
-        self::bootKernel();
+        // the browser behind the component would boot the kernel again and lose the forge below
+        $this->client = new KernelBrowser(self::bootKernel());
+        $this->client->disableReboot();
+        // before the scene: the forges are looked up once, with the first service that needs one
+        self::getContainer()->set(GitLabApi::class, new GitLabApi(new MockHttpClient(fn (): MockResponse => array_shift($this->gitlab) ?? new MockResponse('[]')), self::getContainer()->get(UrlGeneratorInterface::class), 'https://gitlab.test/', 'glpat-test', 'https://cairn.test'));
         $this->scene = ShopScene::load(self::getContainer());
     }
 
@@ -83,6 +97,35 @@ final class RuleFormTest extends KernelTestCase
         $render = (string) $component->call('addAction')->call('removeAction', ['index' => 0])->render();
         self::assertStringContainsString('name="automation_rule[actions][0][params][target]"', $render, 'the row added took the place of the one removed');
         self::assertStringNotContainsString('automation_rule[actions][1]', $render);
+    }
+
+    public function testTheCodeIsAFamilyOfTriggersAndAPushIsLimitedToABranch(): void
+    {
+        $component = $this->component();
+
+        $render = (string) $component->set('automation_rule.trigger.type', 'commits_pushed')->render();
+        self::assertStringContainsString('On the code', $render);
+        self::assertStringContainsString('name="automation_rule[trigger][params][branch]"', $render);
+        self::assertStringContainsString('When commits are pushed: assign it to', $render, 'any branch when none is named');
+
+        self::assertStringContainsString('Name of the branch, as in GitLab. Leave empty for any branch.', $render);
+        self::assertStringContainsString('placeholder="main"', $render);
+
+        $render = (string) $component->set('automation_rule.trigger.params.branch', 'main')->render();
+        self::assertStringContainsString('When commits are pushed on the branch “main”', $render);
+
+        $render = (string) $component->set('automation_rule.trigger.type', 'deployed')->render();
+        self::assertStringContainsString('name="automation_rule[trigger][params][environment]"', $render);
+        self::assertStringContainsString('When the issue is deployed: assign it to', $render);
+        self::assertStringContainsString('The environments GitLab lists for the repositories linked to the project', $render);
+        self::assertStringContainsString('any environment', $render);
+        self::assertStringNotContainsString('Name of the branch', $render);
+        self::assertStringContainsString('When the issue is deployed to “production”', (string) $component->set('automation_rule.trigger.params.environment', 'production')->render());
+
+        $render = (string) $component->set('automation_rule.trigger.type', 'merge_request_merged')->render();
+        self::assertStringContainsString('When a merge request is merged', $render);
+        self::assertStringNotContainsString('automation_rule[trigger][params][branch]', $render, 'the value of the type the row had is gone');
+        self::assertStringNotContainsString('Leave empty for any', $render, 'a trigger without a parameter has no help of its own');
     }
 
     public function testAStepIsChosenAmongSeveralWhateverTheWorkflow(): void
@@ -189,9 +232,43 @@ final class RuleFormTest extends KernelTestCase
         self::assertSame([], $this->rules());
     }
 
+    public function testAnEnvironmentIsChosenAmongThoseOfTheLinkedRepositories(): void
+    {
+        $entityManager = self::getContainer()->get(EntityManagerInterface::class);
+        $repository = (new ForgeTestSupport($entityManager))->link($this->scene->shop);
+        $entityManager->persist(new RepositoryEnvironment($repository, 'preprod', str_repeat('a', 40)));
+        $entityManager->flush();
+        self::getContainer()->get('cache.app')->clear();
+        $this->gitlab = [new MockResponse('[{"name":"staging"},{"name":"production"}]')];
+        $component = $this->component()->set('automation_rule.trigger.type', 'deployed');
+
+        $render = (string) $component->render();
+        self::assertSame(['', 'preprod', 'production', 'staging'], $this->environmentOptions($render), 'those GitLab lists and those already seen, sorted, after “any environment”');
+        self::assertStringContainsString('When the issue is deployed: assign it to', $render);
+
+        self::assertStringContainsString('When the issue is deployed to “production”', (string) $component->set('automation_rule.trigger.params.environment', 'production')->render());
+
+        $render = (string) $component->set('automation_rule.trigger.params.environment', 'review/old')->render();
+        self::assertSame(['', 'preprod', 'production', 'review/old', 'staging'], $this->environmentOptions($render), 'the environment a rule names stays offered when GitLab no longer lists it');
+        self::assertStringContainsString('When the issue is deployed to “review/old”', $render);
+    }
+
+    /**
+     * @return list<string> the values of the options of the environment field
+     */
+    private function environmentOptions(string $render): array
+    {
+        preg_match('~<select[^>]*name="automation_rule\[trigger\]\[params\]\[environment\]".*?</select>~s', $render, $select);
+        $field = $select[0] ?? '';
+        self::assertNotSame('', $field, 'the environment is a choice, not a text');
+        preg_match_all('~<option value="([^"]*)"~', $field, $options);
+
+        return $options[1];
+    }
+
     private function component(?AutomationRule $rule = null): TestLiveComponent
     {
-        return $this->createLiveComponent('Automation:RuleForm', ['project' => $this->scene->shop, 'rule' => $rule])->actingAs($this->scene->user('thomas.girard@cairn.test'));
+        return $this->createLiveComponent('Automation:RuleForm', ['project' => $this->scene->shop, 'rule' => $rule], $this->client)->actingAs($this->scene->user('thomas.girard@cairn.test'));
     }
 
     /**

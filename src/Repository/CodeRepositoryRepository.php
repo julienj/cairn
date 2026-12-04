@@ -43,4 +43,17 @@ class CodeRepositoryRepository extends ServiceEntityRepository
     {
         return $this->findOneBy(['project' => $project, 'forge' => $forge, 'path' => CodeRepository::normalizePath($path)]);
     }
+
+    /**
+     * The links whose webhook Cairn installed through the forge's API.
+     *
+     * @return list<CodeRepository>
+     */
+    public function findInstalled(): array
+    {
+        return $this->createQueryBuilder('r')
+            ->where('r.hookId IS NOT NULL')
+            ->orderBy('r.forge')->addOrderBy('r.path')
+            ->getQuery()->getResult();
+    }
 }

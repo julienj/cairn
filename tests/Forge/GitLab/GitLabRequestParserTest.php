@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Forge\GitLab;
 
+use App\Forge\Event\DeploymentReceived;
 use App\Forge\Event\PushReceived;
 use App\Forge\GitLab\GitLabRequestParser;
 use App\Tests\MessageHandler\Command\Forge\ForgeTestSupport;
@@ -209,5 +210,66 @@ final class GitLabRequestParserTest extends KernelTestCase
 
         $this->expectException(RejectWebhookException::class);
         $this->parser->parse($request, '');
+    }
+
+    /**
+     * @param array<string, mixed> $payload
+     *
+     * @return list<string> the names of the events a delivery of the shop's repository makes
+     */
+    private function names(array $payload): array
+    {
+        $events = $this->parser->parse(self::request($payload, str_repeat('ab', 20)), '');
+        self::assertIsArray($events);
+
+        return array_values(array_map(static fn ($event): string => $event->getName(), $events));
+    }
+
+    public function testASuccessfulDeploymentNamesTheEnvironmentAndTheFullCommit(): void
+    {
+        $shop = $this->forge->link($this->access->shop, secret: str_repeat('ab', 20));
+
+        $events = $this->parser->parse(self::request(self::fixture('gitlab_deployment'), str_repeat('ab', 20)), '');
+
+        self::assertIsArray($events);
+        self::assertCount(1, $events);
+        $event = $events[0];
+        self::assertInstanceOf(DeploymentReceived::class, $event);
+        self::assertSame($shop->getId(), $event->codeRepositoryId);
+        self::assertSame('production', $event->environment);
+        self::assertSame('da1560886d4f094c3e6c9ef40349f7d38b5d27d7', $event->sha, 'read from the commit URL, the payload has the short one only');
+        self::assertSame('https://gitlab.test/maison-dupont/shop/-/jobs/796', $event->url);
+    }
+
+    public function testADeploymentWithoutAFullShaFallsBackToTheShortOne(): void
+    {
+        $this->forge->link($this->access->shop, secret: str_repeat('ab', 20));
+        $payload = self::fixture('gitlab_deployment');
+        unset($payload['commit_url']);
+
+        $events = $this->parser->parse(self::request($payload, str_repeat('ab', 20)), '');
+
+        self::assertIsArray($events);
+        self::assertInstanceOf(DeploymentReceived::class, $events[0] ?? null);
+        self::assertSame('da156088', $events[0]->sha);
+    }
+
+    #[TestWith(['running'])]
+    #[TestWith(['failed'])]
+    #[TestWith(['canceled'])]
+    public function testADeploymentThatDidNotSucceedIsIgnored(string $status): void
+    {
+        $this->forge->link($this->access->shop, secret: str_repeat('ab', 20));
+        $payload = ['status' => $status] + self::fixture('gitlab_deployment');
+
+        self::assertSame(['ignored'], $this->names($payload));
+    }
+
+    public function testADeploymentWithoutAnEnvironmentOrWithAStrangeShaIsIgnored(): void
+    {
+        $this->forge->link($this->access->shop, secret: str_repeat('ab', 20));
+
+        self::assertSame(['ignored'], $this->names(['environment' => ''] + self::fixture('gitlab_deployment')));
+        self::assertSame(['ignored'], $this->names(['sha' => 'main; rm -rf /'] + self::fixture('gitlab_deployment')));
     }
 }

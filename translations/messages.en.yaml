@@ -144,12 +144,16 @@ issue:
         merge_request_merged: 'noted that the merge request !%number% “%title%” in %repository% was merged'
         merge_request_closed: 'noted that the merge request !%number% “%title%” in %repository% was closed'
         merge_request_reopened: 'noted that the merge request !%number% “%title%” in %repository% was reopened'
+        deployed: 'noted that it was deployed to %environment% (%repository%)'
         imported: 'imported the issue from %source% (%ref%)'
     code:
         title: Code
         commits_count: '{1} 1 commit|]1,Inf[ %count% commits'
         branch: Branch
         repository: Repository
+        environment: Environment
+        commit: Commit
+        deployed: Deployed
         author: Author
         open: 'Open in %forge%'
         heading:
@@ -2068,6 +2072,12 @@ automation:
         event_help: The rule acts at once, in the same move as what triggered it.
         timed_help: 'Counted from the last time a person acted: what rules do does not reset the count. The rule acts once, then waits for someone to act.'
         days: days
+        branch: Branch (any if empty)
+        branch_placeholder: main
+        branch_help: Name of the branch, as in GitLab. Leave empty for any branch.
+        environment: Environment (any if empty)
+        environment_help: 'The environments GitLab lists for the repositories linked to the project, and those already seen in a deployment (the list is read again every few minutes). “Any environment” reacts to all of them.'
+        any_environment: any environment
         referent_today: 'Today: %name%.'
         referent_missing: 'Nobody today: the action is skipped until a referent is designated.'
         referent_unavailable: '%name% is designated but does not answer today (account deactivated, or another role since): the action is skipped.'
@@ -2076,6 +2086,7 @@ automation:
         body_help: Signed with the name of the rule, sent to the followers like any comment.
     trigger_group:
         event: On an event
+        code: On the code
         timed: On time
     trigger:
         issue_created: An issue is created
@@ -2084,6 +2095,11 @@ automation:
         place_changed: The issue changes step
         criticality_changed: The criticality of the issue changes
         inactive_for: No activity for
+        commits_pushed: Commits are pushed
+        merge_request_opened: A merge request is opened
+        merge_request_merged: A merge request is merged
+        merge_request_closed: A merge request is closed without being merged
+        deployed: The issue is deployed
     condition:
         actor: The person who acted
         assignee: The issue is assigned
@@ -2135,6 +2151,13 @@ automation:
             place_changed_any: When the issue changes step
             criticality_changed: When the criticality of the issue changes
             inactive_for: '{1}After a day without activity|]1,Inf[After %count% days without activity'
+            commits_pushed: 'When commits are pushed on the branch “%branch%”'
+            commits_pushed_any: When commits are pushed
+            merge_request_opened: When a merge request is opened
+            merge_request_merged: When a merge request is merged
+            merge_request_closed: When a merge request is closed without being merged
+            deployed: 'When the issue is deployed to “%environment%”'
+            deployed_any: When the issue is deployed
         if:
             actor:
                 internal: the person who acted is an internal user
@@ -2191,6 +2214,11 @@ automation:
             place_changed: '%name% moved it'
             criticality_changed: '%name% changed the criticality'
             inactive_for: no activity
+            commits_pushed: commits pushed
+            merge_request_opened: a merge request opened
+            merge_request_merged: a merge request merged
+            merge_request_closed: a merge request closed
+            deployed: a deployment
             rule: another rule
         outcome:
             applied: Applied

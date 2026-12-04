@@ -141,7 +141,7 @@ final class RuleForm extends AbstractController
 
     protected function ruleContext(): RuleContext
     {
-        return $this->contexts->ofProject($this->project);
+        return $this->contexts->ofProject($this->project, withEnvironments: true);
     }
 
     protected function storedRule(): ?AutomationRule

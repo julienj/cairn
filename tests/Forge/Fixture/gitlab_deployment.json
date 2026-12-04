@@ -1,0 +1,24 @@
+{
+  "object_kind": "deployment",
+  "status": "success",
+  "status_changed_at": "2026-11-12 09:30:00 +0100",
+  "deployment_id": 15,
+  "deployable_id": 796,
+  "deployable_url": "https://gitlab.test/maison-dupont/shop/-/jobs/796",
+  "environment": "production",
+  "environment_slug": "production",
+  "environment_external_url": "https://shop.example.test",
+  "project": {
+    "id": 15,
+    "name": "Shop",
+    "web_url": "https://gitlab.test/maison-dupont/shop",
+    "namespace": "Maison Dupont",
+    "path_with_namespace": "maison-dupont/shop",
+    "default_branch": "main"
+  },
+  "short_sha": "da156088",
+  "user": { "id": 4, "name": "Nadia Benali", "username": "nadia" },
+  "user_url": "https://gitlab.test/nadia",
+  "commit_url": "https://gitlab.test/maison-dupont/shop/-/commit/da1560886d4f094c3e6c9ef40349f7d38b5d27d7",
+  "commit_title": "test(export): 8 000 orders"
+}

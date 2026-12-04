@@ -98,6 +98,7 @@ final class RuleHandlersTest extends KernelTestCase
         yield 'a place among several that is of no workflow' => [['trigger' => $created, 'conditions' => [['type' => 'place', 'params' => ['is' => ['new', 'nowhere']]]], 'actions' => [self::COMMENT]], 'place', 'is'];
         yield 'no place at all' => [['trigger' => $created, 'conditions' => [['type' => 'place', 'params' => ['is' => []]]], 'actions' => [self::COMMENT]], 'place', 'is'];
         yield 'a criticality among several that does not exist' => [['trigger' => $created, 'conditions' => [['type' => 'criticality', 'params' => ['is' => ['high', 'urgent']]]], 'actions' => [self::COMMENT]], 'criticality', 'is'];
+        yield 'an environment too long' => [['trigger' => ['type' => 'deployed', 'params' => ['environment' => str_repeat('e', 256)]], 'actions' => [self::COMMENT]], 'deployed', 'environment'];
         yield 'no days' => [['trigger' => ['type' => 'inactive_for', 'params' => ['days' => 0]], 'actions' => [self::COMMENT]], 'inactive_for', 'days'];
         yield 'an empty comment' => [['trigger' => $created, 'actions' => [['type' => 'comment', 'params' => ['body' => '  ']]]], 'comment', 'body'];
         yield 'an unknown choice' => [['trigger' => $created, 'conditions' => [['type' => 'assignee', 'params' => ['is' => 'someone']]], 'actions' => [self::COMMENT]], 'assignee', 'is'];
@@ -119,6 +120,27 @@ final class RuleHandlersTest extends KernelTestCase
             'conditions' => [['type' => 'actor', 'params' => ['is' => 'external']]],
             'actions' => [self::COMMENT],
         ]);
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('triggersOfTheCode')]
+    public function testNobodyActsWhenAForgeReports(string $trigger): void
+    {
+        $this->expectExceptionObject(AutomationException::nobodyActs());
+        $this->create([
+            'trigger' => ['type' => $trigger],
+            'conditions' => [['type' => 'actor', 'params' => ['is' => 'external']]],
+            'actions' => [self::COMMENT],
+        ]);
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function triggersOfTheCode(): iterable
+    {
+        foreach (['commits_pushed', 'merge_request_opened', 'merge_request_merged', 'merge_request_closed', 'deployed'] as $trigger) {
+            yield $trigger => [$trigger];
+        }
     }
 
     public function testARuleIsRenamedSwitchedOffAndRewritten(): void

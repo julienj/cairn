@@ -515,6 +515,12 @@ src/
   an `actorId: null` to those. A rule must not fail the command that
   triggered it: what cannot be done is skipped and reported in its
   `AutomationRun`.
+- **Nobody acts for a forge or for time**: what a forge reports
+  (`CodeReferenced`: commits pushed, a merge request opened, merged or
+  closed, a deployment) and the passing of time start a rule with no
+  actor, so such a rule is refused a condition on who acted
+  (`TriggerType::hasActor()`). The trigger reads the journal entries of the
+  event, never a second copy of what the forge said.
 - Rules follow one another three deep (`RuleEngine::MAX_CHAIN`), once per
   issue in a chain. Time is counted from the last person or forge
   (`Issue::$lastActivityAt`), never from a rule; "due" is written once, in
@@ -535,8 +541,24 @@ src/
   instance hook costs; the two change together.
   `Forge/GitLab/GitLabRequestParser` authenticates and tames everything it
   reads, then emits neutral events (`Forge/Event/`). Code references are
-  private, without author, notify nobody and never apply a transition.
+  private, without author, notify nobody and never apply a transition by
+  themselves; only an automation rule may react to them.
   Another forge is another folder behind the same `ForgeApi` and events.
+- **A deployment names a commit, not issues.** `RepositoryEnvironment`
+  keeps the commit last deployed to each environment of a link, and
+  `RecordDeploymentHandler` asks the forge (`ForgeApi::commitsBetween()`,
+  hence the instance token) for the commits since, reads their keys and
+  journals the deployment on those issues. The first deployment of an
+  environment, and one a forge failed to describe, only move it: a refusal
+  leaves it where it was, so the next deployment covers both. System hooks
+  do not deliver deployments, so a repository needs a webhook of its own
+  for them. The environments a rule may name come from the same API
+  (`Forge/RepositoryEnvironments`: the forge's list, cached a few minutes,
+  plus those already seen), asked only by the rule form
+  (`RuleContexts::ofProject(withEnvironments: true)`), never by a handler.
+  What a hook listens to is written by `GitLabApi::hook()`:
+  change it with `app:forge:refresh-hooks` and the README, which says how
+  an installed hook is brought up to date.
 - An import brings an archive in Cairn's own format, once and silently.
   The format (`Import/ImportManifest`), the example of
   `templates/admin/import/example/` and `ImportArchiveTest` change

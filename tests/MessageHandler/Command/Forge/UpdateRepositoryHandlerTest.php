@@ -98,7 +98,7 @@ final class UpdateRepositoryHandlerTest extends KernelTestCase
         self::assertSame('42', $repository->getHookId());
         self::assertSame('POST', $this->responses[0]->getRequestMethod());
         self::assertSame('https://gitlab.test/api/v4/projects/maison-dupont%2Fshop/hooks', $this->responses[0]->getRequestUrl());
-        self::assertSame(['url' => 'https://cairn.test/webhook/gitlab', 'token' => $repository->getSecret(), 'push_events' => true, 'merge_requests_events' => true, 'enable_ssl_verification' => true], $this->body(0));
+        self::assertSame(['url' => 'https://cairn.test/webhook/gitlab', 'token' => $repository->getSecret(), 'push_events' => true, 'merge_requests_events' => true, 'deployment_events' => true, 'enable_ssl_verification' => true], $this->body(0));
         self::assertContains('PRIVATE-TOKEN: glpat-test', $this->responses[0]->getRequestOptions()['headers']);
     }
 

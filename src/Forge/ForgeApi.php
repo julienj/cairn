@@ -5,12 +5,13 @@ declare(strict_types=1);
 namespace App\Forge;
 
 use App\Entity\Enum\Forge;
+use App\Forge\Event\CommitPayload;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 
 /**
  * What Cairn asks a forge through its API, with the token of the
  * instance: installing and removing the webhook of a linked
- * repository. One implementation per forge, found by ForgeApiLocator.
+ * repository, and the commits between two others. One implementation per forge, found by ForgeApiLocator.
  * Every call throws ForgeApiException when the forge refuses or is
  * unreachable.
  */
@@ -33,8 +34,8 @@ interface ForgeApi
     public function deliveryUrl(): string;
 
     /**
-     * Creates a webhook on the repository for pushes and merge requests,
-     * sending the secret with each delivery. Returns the hook's id.
+     * Creates a webhook on the repository for pushes, merge requests and
+     * deployments, sending the secret with each delivery. Returns the hook's id.
      */
     public function installHook(string $repositoryPath, #[\SensitiveParameter] string $secret): string;
 
@@ -42,4 +43,21 @@ interface ForgeApi
 
     /** A hook already gone is not an error. */
     public function uninstallHook(string $repositoryPath, string $hookId): void;
+
+    /**
+     * The names of the environments the forge lists for the repository,
+     * the live ones: what a deployment may be told to go to.
+     *
+     * @return list<string>
+     */
+    public function environments(string $repositoryPath): array;
+
+    /**
+     * The commits `$to` has and `$from` has not, in the order of the forge,
+     * the first hundred at most: what a deployment shipped over the one
+     * before it.
+     *
+     * @return list<CommitPayload>
+     */
+    public function commitsBetween(string $repositoryPath, string $from, string $to): array;
 }
