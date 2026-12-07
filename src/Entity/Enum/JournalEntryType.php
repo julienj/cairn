@@ -21,6 +21,8 @@ enum JournalEntryType: string
     case AttachmentRemoved = 'attachment_removed';
     case CommentEdited = 'comment_edited';
     case CommentDeleted = 'comment_deleted';
+    /** A comment was shown to external users, or hidden from them. */
+    case CommentVisibility = 'comment_visibility';
     case Linked = 'linked';
     case Unlinked = 'unlinked';
     /** A forge delivered commits mentioning the issue: one entry per push, with the new commits. */

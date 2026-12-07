@@ -10,7 +10,8 @@ use App\Entity\JournalEntry;
 use App\Entity\User;
 
 /**
- * The body of a comment was rewritten.
+ * The body of a comment was rewritten, or the comment was shown to
+ * external users or hidden from them.
  */
 final readonly class CommentEdited extends IssueEvent
 {

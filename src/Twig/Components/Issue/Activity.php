@@ -101,6 +101,10 @@ final class Activity
     #[LiveProp(writable: true)]
     public ?int $deletingCommentId = null;
 
+    /** The private comment waiting for a confirmation before external users read it. */
+    #[LiveProp(writable: true)]
+    public ?int $publishingCommentId = null;
+
     /** The detail, read once per request; forgotten after an action changed the issue. */
     private ?IssueDetail $detail = null;
 
@@ -392,6 +396,7 @@ final class Activity
         $this->commentBody = $comment->getBody();
         $this->editPending = [];
         $this->deletingCommentId = null;
+        $this->publishingCommentId = null;
     }
 
     #[LiveAction]
@@ -427,6 +432,41 @@ final class Activity
     public function confirmDelete(#[LiveArg] int $id): void
     {
         $this->deletingCommentId = null === $this->editableComment($id) ? null : $id;
+        $this->publishingCommentId = null;
+    }
+
+    #[LiveAction]
+    public function confirmPublish(#[LiveArg] int $id): void
+    {
+        $comment = $this->editableComment($id);
+        $this->publishingCommentId = null !== $comment && $comment->isPrivate() && $this->canMakePrivate() ? $id : null;
+        $this->deletingCommentId = null;
+    }
+
+    #[LiveAction]
+    public function cancelPublish(): void
+    {
+        $this->publishingCommentId = null;
+    }
+
+    /** Shows the private comment waiting for its confirmation to external users. */
+    #[LiveAction]
+    public function publishComment(CommandBus $commands): void
+    {
+        $comment = null === $this->publishingCommentId ? null : $this->editableComment($this->publishingCommentId);
+        if (null === $comment) {
+            $this->publishingCommentId = null;
+
+            return;
+        }
+
+        if (!$this->tryCommand($commands, new EditComment((int) $this->viewer->get()->getId(), (int) $comment->getId(), $comment->getBody(), private: false))) {
+            return;
+        }
+
+        $this->detail = null;
+        $this->publishingCommentId = null;
+        $this->announce($this->translator->trans('issue.comment.made_public'));
     }
 
     #[LiveAction]
