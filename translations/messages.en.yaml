@@ -131,6 +131,13 @@ issue:
         comment_deleted:
             own: deleted their comment
             other: deleted the comment of %author%
+        comment_visibility:
+            public:
+                own: showed their comment to external users
+                other: showed the comment of %author% to external users
+            private:
+                own: hid their comment from external users
+                other: hid the comment of %author% from external users
         versions: Show versions
         hide_versions: Hide versions
         before: Before
@@ -169,6 +176,10 @@ issue:
         delete_confirm: Delete this comment? Its text stays in the history.
         delete_yes: Delete
         deleted: Comment deleted.
+        make_public: Show to external users
+        make_public_confirm: Show this comment to external users? They will be able to read it, with its files, and those who follow the issue will be notified.
+        make_public_yes: Show it
+        made_public: The comment is now visible to external users.
         edit_hint: Enter to save · Esc to cancel
         updated: Comment updated.
         submit: Comment

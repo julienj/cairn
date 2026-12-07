@@ -9,6 +9,7 @@
 {% set activityAwaiting = this.awaitingTransition %}
 {% set activityCanComment = this.canComment %}
 {% set activityEditable = this.editableComments %}
+{% set activityCanMakePrivate = this.canMakePrivate %}
 {% set activityPendingFiles = this.pendingFiles %}
 {% set activityEditorUrls = editor_urls(issue.project) %}
 <div data-draft {{ attributes }}>
@@ -59,9 +60,12 @@
                                 {% if entryComment.private %}<twig:Ui:Badge tone="amber" size="sm" icon="lock" class="shrink-0" title="{{ 'issue.comment.private_help'|trans }}">{{ 'issue.comment.private'|trans }}</twig:Ui:Badge>{% endif %}
                                 {% if entryComment.editedAt %}<span class="truncate italic text-faint">{{ 'issue.comment.edited'|trans({ '%date%': entryComment.editedAt|format_datetime('short', 'short') }) }}</span>{% endif %}
                                 <span class="flex-1"></span>
-                                {% if editingCommentId != entryComment.id and deletingCommentId != entryComment.id %}
+                                {% if editingCommentId != entryComment.id and deletingCommentId != entryComment.id and publishingCommentId != entryComment.id %}
                                     <span class="hover-actions -my-1.5 flex shrink-0 items-center" data-controller="clipboard" data-clipboard-text-value="#{{ commentAnchor }}">
                                         <twig:Ui:CopyButton icon="link" size="sm" :label="'issue.comment.copy_link'|trans" :copiedLabel="'issue.comment.link_copied'|trans" />
+                                        {% if commentEditable and entryComment.private and activityCanMakePrivate %}
+                                            <twig:Ui:IconButton icon="lock-open" size="sm" :label="'issue.comment.make_public'|trans" data-action="live#action" data-live-action-param="confirmPublish" data-live-id-param="{{ entryComment.id }}" />
+                                        {% endif %}
                                         {% if commentEditable %}
                                             <twig:Ui:IconButton icon="pencil" size="sm" :label="'issue.comment.edit'|trans" data-action="live#action" data-live-action-param="editComment" data-live-id-param="{{ entryComment.id }}" />
                                             <twig:Ui:IconButton icon="trash-2" size="sm" tone="danger" :label="'issue.comment.delete'|trans" data-action="live#action" data-live-action-param="confirmDelete" data-live-id-param="{{ entryComment.id }}" />
@@ -101,6 +105,15 @@
                                     </div>
                                 </form>
                             {% else %}
+                            {% if publishingCommentId == entryComment.id %}
+                                <div class="mt-2 flex flex-wrap items-center gap-2 rounded-md border border-line bg-surface px-3 py-2 text-sm text-body" role="alertdialog">
+                                    <span>{{ 'issue.comment.make_public_confirm'|trans }}</span>
+                                    <span class="ml-auto flex items-center gap-2">
+                                        <twig:Ui:Button variant="primary" size="sm" data-action="live#action" data-live-action-param="publishComment" data-loading="addAttribute(disabled)">{{ 'issue.comment.make_public_yes'|trans }}</twig:Ui:Button>
+                                        <twig:Ui:Button variant="ghost" size="sm" data-action="live#action" data-live-action-param="cancelPublish">{{ 'issue.edit.cancel'|trans }}</twig:Ui:Button>
+                                    </span>
+                                </div>
+                            {% endif %}
                             {% if deletingCommentId == entryComment.id %}
                                 <div class="mt-2 flex flex-wrap items-center gap-2 rounded-md border border-red-line bg-red-soft px-3 py-2 text-sm text-red" role="alertdialog">
                                     <span>{{ 'issue.comment.delete_confirm'|trans }}</span>
@@ -206,7 +219,7 @@
                             <input type="file" name="files[]" multiple class="sr-only" data-controller="file-picker"
                                    data-action="change->file-picker#chosen file-picker:chosen->live#action" data-live-action-param="files|attach">
                         </label>
-                        {% if this.canMakePrivate %}
+                        {% if activityCanMakePrivate %}
                             {# A switch that is pressed or not; the box around says the rest, before the comment is sent. #}
                             <label title="{{ 'issue.comment.private_help'|trans }}" class="inline-flex h-7 cursor-pointer select-none items-center gap-1.5 rounded-md px-2 text-xs font-medium has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-focus {{ private ? 'bg-amber-soft text-amber ring-1 ring-inset ring-amber-line' : 'text-muted hover:bg-sunken hover:text-body' }}">
                                 <input type="checkbox" data-model="private" {{ private ? 'checked' }} class="sr-only">

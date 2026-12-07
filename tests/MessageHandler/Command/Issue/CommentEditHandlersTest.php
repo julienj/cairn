@@ -18,6 +18,7 @@ use App\Message\Command\Issue\DeleteComment;
 use App\Message\Command\Issue\EditComment;
 use App\Message\CommandBus;
 use App\Repository\AttachmentRepository;
+use App\Security\AccessControl;
 use App\Tests\KernelHelpers;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
@@ -89,6 +90,68 @@ final class CommentEditHandlersTest extends KernelTestCase
         $this->commands->dispatch(new EditComment((int) $developer->getId(), (int) $comment->getId(), 'Estimate: 3 days.'));
 
         self::assertTrue($this->lastEntry($issue)->isPrivate());
+    }
+
+    public function testAPrivateCommentIsShownToExternalUsersWithItsFiles(): void
+    {
+        $issue = $this->fixtures->createIssue($this->fixtures->client);
+        $developer = $this->fixtures->developer;
+        $file = $this->upload($developer, 'trace.log');
+        $comment = $this->comment($developer, $issue, 'Fixed in the next release.', private: true, attachments: [$file->getUuid()->toRfc4122()]);
+        $access = self::getContainer()->get(AccessControl::class);
+        self::assertFalse($access->canSeeComment($this->fixtures->client, $comment));
+
+        $this->commands->dispatch(new EditComment((int) $developer->getId(), (int) $comment->getId(), 'Fixed in the next release.', private: false));
+
+        self::assertFalse($comment->isPrivate());
+        self::assertNull($comment->getEditedAt(), 'the text did not change');
+        self::assertTrue($access->canSeeComment($this->fixtures->client, $comment));
+        self::assertTrue($access->canSeeAttachment($this->fixtures->client, $file), 'its files follow it');
+        $entry = $this->lastEntry($issue);
+        self::assertSame(JournalEntryType::CommentVisibility, $entry->getType());
+        self::assertSame(['to' => 'public', 'author' => $developer->getFullName(), 'author_id' => $developer->getId()], $entry->getData());
+        self::assertTrue($entry->isPrivate(), 'external users read the comment, not that it was private');
+    }
+
+    public function testTheEntryOfAnActionFollowsItsCommentShownToExternalUsers(): void
+    {
+        $issue = $this->fixtures->createIssue($this->fixtures->client);
+        $developer = $this->fixtures->developer;
+        $this->commands->dispatch(new ApplyTransition((int) $developer->getId(), $issue->getKey(), 'start', 'Reproduced on staging.', commentPrivate: true));
+        $comment = $this->entityManager->getRepository(Comment::class)->findOneBy(['issue' => $issue]) ?? self::fail('no comment');
+        $transition = $this->entityManager->getRepository(JournalEntry::class)->findOneBy(['issue' => $issue, 'type' => JournalEntryType::Transitioned]) ?? self::fail('no transition entry');
+        self::assertTrue($transition->isPrivate());
+
+        $this->commands->dispatch(new EditComment((int) $developer->getId(), (int) $comment->getId(), 'Reproduced on staging.', private: false));
+
+        self::assertFalse($transition->isPrivate());
+    }
+
+    public function testATextRewrittenWhileShownStaysPrivateInTheJournal(): void
+    {
+        $issue = $this->fixtures->createIssue($this->fixtures->client);
+        $developer = $this->fixtures->developer;
+        $comment = $this->comment($developer, $issue, 'The client forgot to pay.', private: true);
+
+        $this->commands->dispatch(new EditComment((int) $developer->getId(), (int) $comment->getId(), 'Fixed.', private: false));
+
+        $edited = $this->entityManager->getRepository(JournalEntry::class)->findOneBy(['issue' => $issue, 'type' => JournalEntryType::CommentEdited]) ?? self::fail('no edit entry');
+        self::assertSame('The client forgot to pay.', $edited->getData()['from']);
+        self::assertTrue($edited->isPrivate(), 'the former text was not for external users');
+        self::assertFalse($comment->isPrivate());
+    }
+
+    public function testChangingTheVisibilityOfACommentTakesTheRightToMakeItPrivate(): void
+    {
+        $issue = $this->fixtures->createIssue($this->fixtures->client);
+        $client = $this->fixtures->client;
+        $comment = $this->comment($client, $issue, 'Thanks.');
+
+        $this->commands->dispatch(new EditComment((int) $client->getId(), (int) $comment->getId(), 'Thanks.', private: false));
+        self::assertFalse($comment->isPrivate(), 'already public: nothing to ask');
+
+        $this->expectException(AccessDeniedException::class);
+        $this->commands->dispatch(new EditComment((int) $client->getId(), (int) $comment->getId(), 'Thanks.', private: true));
     }
 
     public function testDeletingKeepsTheTextInTheJournalAndRemovesTheFiles(): void
