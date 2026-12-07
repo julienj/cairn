@@ -292,6 +292,33 @@ final class ActivityTest extends KernelTestCase
         self::assertNotNull($component->getEmittedEvent($render, 'issue:changed'));
     }
 
+    public function testAPrivateCommentIsShownToExternalUsersAfterConfirmation(): void
+    {
+        $body = 'To estimate before committing to a date.';
+        $comment = self::getContainer()->get(EntityManagerInterface::class)->getRepository(Comment::class)->findOneBy(['issue' => $this->issue, 'body' => $body]) ?? self::fail('no private comment');
+        $id = (int) $comment->getId();
+        $publish = \sprintf('data-live-action-param="confirmPublish" data-live-id-param="%d"', $id);
+        self::assertStringNotContainsString($body, (string) $this->activity('claire.martin@maison-dupont.test')->render());
+        self::assertStringNotContainsString($publish, (string) $this->activity('nadia.benali@cairn.test')->render(), 'Nadia did not write it');
+
+        $component = $this->activity('thomas.girard@cairn.test');
+        self::assertStringContainsString($publish, (string) $component->render());
+        $component->call('confirmPublish', ['id' => $id]);
+        self::assertStringContainsString('Show this comment to external users?', (string) $component->render());
+
+        $component->call('publishComment');
+        $render = $component->render();
+
+        self::assertFalse($this->reloadedComment($id)?->isPrivate());
+        self::assertStringContainsString('showed their comment to external users', (string) $render);
+        self::assertStringNotContainsString('data-live-action-param="confirmPublish"', (string) $render, 'nothing private left to show');
+        self::assertNotNull($component->getEmittedEvent($render, 'issue:changed'));
+
+        $claire = (string) $this->activity('claire.martin@maison-dupont.test')->render();
+        self::assertStringContainsString($body, $claire);
+        self::assertStringNotContainsString('showed their comment', $claire, 'that it was private is for internal users');
+    }
+
     public function testEditingControlsFollowTheRightOnTheComment(): void
     {
         $comments = self::getContainer()->get(EntityManagerInterface::class)->getRepository(Comment::class);

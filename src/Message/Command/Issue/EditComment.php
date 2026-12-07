@@ -7,8 +7,9 @@ namespace App\Message\Command\Issue;
 use Symfony\Component\Validator\Constraints as Assert;
 
 /**
- * Rewrites a comment. Both versions go to the journal. Handled by
- * EditCommentHandler.
+ * Rewrites a comment, or shows it to external users or hides it from
+ * them (`private`, null keeps it). Both versions of the text go to the
+ * journal. Handled by EditCommentHandler.
  */
 final readonly class EditComment
 {
@@ -21,6 +22,7 @@ final readonly class EditComment
         #[Assert\NotBlank(normalizer: 'trim')]
         public string $body,
         public array $attachments = [],
+        public ?bool $private = null,
     ) {
     }
 }

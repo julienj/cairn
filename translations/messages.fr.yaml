@@ -131,6 +131,13 @@ issue:
         comment_deleted:
             own: a supprimé son commentaire
             other: a supprimé le commentaire de %author%
+        comment_visibility:
+            public:
+                own: a rendu son commentaire visible pour les externes
+                other: a rendu le commentaire de %author% visible pour les externes
+            private:
+                own: a masqué son commentaire aux externes
+                other: a masqué le commentaire de %author% aux externes
         versions: Voir les versions
         hide_versions: Masquer les versions
         before: Avant
@@ -169,6 +176,10 @@ issue:
         delete_confirm: Supprimer ce commentaire ? Son texte restera dans l'historique.
         delete_yes: Supprimer
         deleted: Commentaire supprimé.
+        make_public: Rendre visible pour les externes
+        make_public_confirm: Rendre ce commentaire visible pour les externes ? Ils pourront le lire, avec ses fichiers, et ceux qui suivent la demande seront notifiés.
+        make_public_yes: Le rendre visible
+        made_public: Le commentaire est désormais visible pour les externes.
         edit_hint: Entrée pour enregistrer · Échap pour annuler
         updated: Commentaire modifié.
         submit: Commenter

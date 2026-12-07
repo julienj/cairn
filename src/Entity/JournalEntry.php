@@ -170,6 +170,29 @@ class JournalEntry
         ], $comment->isPrivate());
     }
 
+    /**
+     * A comment was shown to external users (`to`: `public`) or hidden
+     * from them (`private`), with the name of the comment's author. Seen
+     * by internal users only: the comment itself is what changed for the
+     * others.
+     */
+    public static function commentVisibilityChanged(Issue $issue, User $author, Comment $comment): self
+    {
+        return new self($issue, $author, JournalEntryType::CommentVisibility, [
+            'to' => $comment->isPrivate() ? 'private' : 'public',
+            'author' => $comment->getAuthorName(),
+            'author_id' => $comment->getAuthor()?->getId(),
+        ], true);
+    }
+
+    /** The entry is private because its comment was: it follows the comment when it is shown or hidden. */
+    public function followComment(): void
+    {
+        if (null !== $this->comment) {
+            $this->private = $this->comment->isPrivate();
+        }
+    }
+
     /** The comment this entry came with is gone; the entry stays. */
     public function detachComment(): void
     {

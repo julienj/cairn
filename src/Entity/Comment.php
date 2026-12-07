@@ -125,4 +125,14 @@ class Comment
         $this->body = trim($body);
         $this->editedAt = now();
     }
+
+    public function makePrivate(): void
+    {
+        $this->private = true;
+    }
+
+    public function makePublic(): void
+    {
+        $this->private = false;
+    }
 }
