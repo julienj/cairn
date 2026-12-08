@@ -64,7 +64,7 @@ final class Targets
     private function lastInternal(Issue $issue): ?User
     {
         if (null === $issue->getId()) {
-            return $issue->getAuthor()->isInternal() ? $issue->getAuthor() : null;
+            return true === $issue->getAuthor()?->isInternal() ? $issue->getAuthor() : null;
         }
         $entry = $this->journal->findLastByInternal($issue);
         $comment = $this->comments->findLastByInternal($issue);

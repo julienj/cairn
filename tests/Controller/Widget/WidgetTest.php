@@ -434,7 +434,7 @@ final class WidgetTest extends WebTestCase
         $this->widget('POST', '/widget/MD/SPT/report', $secret, ['report' => $form + ['fields' => ['environment' => 'preprod']], 'attachments' => [$file['uuid'] => $file['name']]]);
         $issue = $this->lastIssue();
         self::assertResponseRedirects('/widget/MD/SPT/report/sent/'.$issue->getNumber(), 303);
-        self::assertSame(['The price of Halo shows NaN', self::CLAIRE, Criticality::High, 'Bug', false], [$issue->getTitle(), $issue->getAuthor()->getEmail(), $issue->getCriticality(), $issue->getTracker()->getName(), $issue->isPrivate()]);
+        self::assertSame(['The price of Halo shows NaN', self::CLAIRE, Criticality::High, 'Bug', false], [$issue->getTitle(), $issue->getAuthor()?->getEmail(), $issue->getCriticality(), $issue->getTracker()->getName(), $issue->isPrivate()]);
         self::assertSame(1, self::getContainer()->get(IssueTagRepository::class)->count(['issue' => $issue, 'tag' => $tag]));
         $attachment = self::getContainer()->get(EntityManagerInterface::class)->getRepository(Attachment::class)->findOneBy(['uuid' => $file['uuid']]);
         self::assertSame($issue->getId(), $attachment?->getIssue()?->getId(), 'the screenshot is the issue\'s');
@@ -480,7 +480,7 @@ final class WidgetTest extends WebTestCase
         $this->widget('POST', '/widget/MD/SPT/report', $this->link(self::THOMAS), ['report' => $form + ['private' => '1', 'includeReport' => '1']]);
         self::assertResponseStatusCodeSame(303);
         $issue = $this->lastIssue();
-        self::assertSame([self::THOMAS, true], [$issue->getAuthor()->getEmail(), $issue->isPrivate()]);
+        self::assertSame([self::THOMAS, true], [$issue->getAuthor()?->getEmail(), $issue->isPrivate()]);
         self::assertTrue(self::getContainer()->get(IssueReportRepository::class)->has($issue));
 
         // the report of a private issue is as private as the issue

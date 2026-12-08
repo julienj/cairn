@@ -187,7 +187,7 @@ final class AccessControl implements ResetInterface
     public function canEditIssue(User $user, Issue $issue): bool
     {
         $project = $issue->getProject();
-        $own = $issue->getAuthor()->getId() === $user->getId() && $this->isGranted($user, Permission::IssueCreate, $project);
+        $own = $issue->getAuthor()?->getId() === $user->getId() && $this->isGranted($user, Permission::IssueCreate, $project);
 
         return $own || $this->isGranted($user, Permission::IssueEdit, $project);
     }
@@ -219,7 +219,7 @@ final class AccessControl implements ResetInterface
         $comment = $attachment->getComment();
 
         return match (true) {
-            null === $issue => $attachment->getUploadedBy()->getId() === $user->getId(),
+            null === $issue => $attachment->getUploadedBy()?->getId() === $user->getId(),
             null !== $comment => $this->canSeeComment($user, $comment),
             default => $this->canSee($user, $issue),
         };

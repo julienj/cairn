@@ -22,6 +22,7 @@ use App\Entity\Tracker;
 use App\Entity\User;
 use App\Import\ImportMapping;
 use App\Import\ImportRunner;
+use App\Import\TextRewriter;
 use App\Message\Command\Import\AbandonImport;
 use App\Message\Command\Import\ConfigureImport;
 use App\Message\Command\Import\CreateImport;
@@ -30,6 +31,7 @@ use App\Message\CommandBus;
 use App\Message\Import\AdvanceImport;
 use App\Message\Notification\NotifyIssueChange;
 use App\Message\Query\Issue\SearchIssues;
+use App\Message\Query\Issue\ShowIssue;
 use App\MessageHandler\Command\Import\ImportException;
 use App\MessageHandler\Import\AdvanceImportHandler;
 use App\Repository\ImportRecordRepository;
@@ -99,7 +101,8 @@ final class ImportRunTest extends KernelTestCase
         self::assertSame(['environment' => 'field:environment', 'browser' => 'field:browser', 'due_date' => 'field:due_date', 'module' => 'append'], $mapping->fields);
         self::assertSame(['low' => 'low', 'normal' => 'normal', 'high' => 'high', 'urgent' => 'blocking'], $mapping->priorities);
         self::assertSame(['relates' => 'related', 'blocks' => 'blocks'], $mapping->links);
-        self::assertFalse($mapping->isActive('102'), 'nobody is active unless said');
+        self::assertSame(ImportMapping::NO_ACCOUNT, $mapping->accountOf('102'), 'nobody gets an account unless said');
+        self::assertSame(ImportMapping::INACTIVE_ACCOUNT, ImportMapping::fromArray(['people' => ['102' => ['active' => false, 'role' => '']]])->accountOf('102'), 'an import configured before that choice makes the account it was asked');
     }
 
     public function testAnImportWritesTheIssuesAsTheyStoodAndNotifiesNobody(): void
@@ -113,7 +116,6 @@ final class ImportRunTest extends KernelTestCase
 
         $nadia = $this->user('nadia.benali@cairn.test');
         $bob = $this->user('bob@client.example');
-        $carol = $this->user('carol@client.example');
 
         $first = $this->issue('MD-SPT-11');
         self::assertSame('The menu overlaps the logo', $first->getTitle());
@@ -123,7 +125,7 @@ final class ImportRunTest extends KernelTestCase
         self::assertSame('new', $first->getPlace());
         self::assertSame(Criticality::Normal, $first->getCriticality());
         self::assertSame($this->scene->bugs->getId(), $first->getTracker()->getId());
-        self::assertSame($bob->getId(), $first->getAuthor()->getId());
+        self::assertSame($bob->getId(), $first->getAuthor()?->getId());
         self::assertSame($nadia->getId(), $first->getAssignee()?->getId());
         self::assertSame('1.1', $first->getRelease()?->getName());
         self::assertEquals(['environment' => 'prod', 'browser' => 'Firefox', 'due_date' => '2024-03-15'], self::getContainer()->get(IssueFieldValueRepository::class)->valuesOf($first));
@@ -133,7 +135,7 @@ final class ImportRunTest extends KernelTestCase
         self::assertCount(2, $attachments);
         [$screen, $trace] = 'screen.png' === $attachments[0]->getFilename() ? $attachments : array_reverse($attachments);
         self::assertSame('image/png', $screen->getMediaType());
-        self::assertSame($bob->getId(), $screen->getUploadedBy()->getId());
+        self::assertSame($bob->getId(), $screen->getUploadedBy()?->getId());
         self::assertNull($screen->getComment());
         self::assertFileExists(self::getContainer()->get(AttachmentStorage::class)->path($screen));
         $description = $first->getDescription();
@@ -160,7 +162,8 @@ final class ImportRunTest extends KernelTestCase
         self::assertSame('done', $second->getPlace());
         self::assertSame('2024-02-14T12:00:00+00:00', $second->getClosedAt()?->format(\DATE_ATOM));
         self::assertSame(Criticality::Low, $second->getCriticality());
-        self::assertSame($carol->getId(), $second->getAuthor()->getId());
+        self::assertNull($second->getAuthor(), 'Carol was given no account');
+        self::assertSame('Carol Former', $second->getAuthorName(), 'her name says who wrote it');
         self::assertSame(ReleaseStatus::Delivered, $second->getRelease()?->getStatus());
         self::assertSame('2024-02-16', $second->getRelease()->getDeliveredAt()?->format('Y-m-d'));
         self::assertNotNull($this->entityManager->getRepository(IssueLink::class)->findOneBy(['source' => $second, 'type' => 'blocks', 'target' => $first]));
@@ -171,7 +174,7 @@ final class ImportRunTest extends KernelTestCase
         self::assertSame('in_progress', $third->getPlace());
         self::assertTrue($third->isPrivate());
         self::assertSame(Criticality::Blocking, $third->getCriticality());
-        self::assertNull($third->getAssignee(), 'Carol has no role on the project: an open issue is not left with her');
+        self::assertNull($third->getAssignee(), 'Carol has no account, so no role on the project: an open issue is not left with her');
         self::assertSame(['Carol Former was assigned, but has no role on the project.'], $this->entityManager->getRepository(JournalEntry::class)->findOneBy(['issue' => $third])?->getData()['notes']);
         self::assertNotNull($this->entityManager->getRepository(IssueLink::class)->findOneBy(['source' => $third, 'type' => 'related', 'target' => $first]));
 
@@ -179,10 +182,9 @@ final class ImportRunTest extends KernelTestCase
         self::assertFalse($bob->isInternal());
         self::assertTrue($bob->awaitsFirstSignIn(), 'created without a password, to invite');
         self::assertSame('Client Ltd', $bob->getCompany());
-        self::assertFalse($carol->isActive());
+        self::assertNull($this->entityManager->getRepository(User::class)->findOneBy(['email' => 'carol@client.example']), 'nobody gets an account unless said');
         $access = self::getContainer()->get(AccessControl::class);
         self::assertSame('client', $access->roleOn($bob, $this->scene->shop));
-        self::assertNull($access->roleOn($carol, $this->scene->shop));
         self::assertSame('developer', $access->roleOn($nadia, $this->scene->shop), 'an access in place is not changed');
 
         $subscribers = array_map(
@@ -206,10 +208,47 @@ final class ImportRunTest extends KernelTestCase
         }
     }
 
+    public function testWhoeverIsGivenNoAccountSignsWithTheirName(): void
+    {
+        // Bob has no address: no account can be made for him. He wrote two issues, a file and now a comment.
+        $import = $this->analysed(static function (array $manifest, array $issues, array $files): array {
+            $manifest['people'][0]['email'] = 'nadia.benali@cairn.test';
+            unset($manifest['people'][1]['email']);
+            $issues[0]['comments'][0]['author'] = '102';
+
+            return [$manifest, $issues, $files];
+        });
+        $this->launch($import);
+
+        $import = $this->reload($import);
+        self::assertSame(ImportStatus::Completed, $import->getStatus(), (string) $import->getError());
+        self::assertSame([], $this->leftOut($import), 'nothing was refused: no account was asked');
+
+        $first = $this->issue('MD-SPT-11');
+        self::assertNull($first->getAuthor());
+        self::assertSame('Bob Client', $first->getAuthorName());
+        $comments = $this->entityManager->getRepository(Comment::class)->findBy(['issue' => $first], ['createdAt' => 'ASC']);
+        self::assertNull($comments[0]->getAuthor());
+        self::assertSame('Bob Client', $comments[0]->getAuthorName());
+        self::assertFalse($comments[0]->isByRule(), 'a person, not an automation');
+        self::assertSame('Fixed with #MD-SPT-12, see Bob Client.', $comments[0]->getBody(), 'a mention of someone without an account is their name');
+        self::assertNotNull($comments[1]->getAuthor(), 'Alice is Nadia, who has an account');
+        self::assertSame('ask A\\_B \\*C\\*', new TextRewriter()->references('ask {{user:1}}', static fn (): ?string => null, ['1' => [null, 'A_B *C*']]), 'a name is text, whatever markdown would read in it');
+        foreach ($this->entityManager->getRepository(Attachment::class)->findBy(['issue' => $first]) as $attachment) {
+            self::assertFileExists(self::getContainer()->get(AttachmentStorage::class)->path($attachment));
+        }
+        self::assertNull($this->entityManager->getRepository(Attachment::class)->findOneBy(['issue' => $first, 'filename' => 'screen.png'])?->getUploadedBy(), 'his file has no uploader: the issue says whose it is');
+
+        $nadia = $this->user('nadia.benali@cairn.test');
+        $detail = self::queryBus()->ask(new ShowIssue($nadia, (int) $this->scene->shop->getId(), $first->getNumber()));
+        self::assertNotNull($detail, 'the page of an issue without an author still opens');
+        self::assertSame([], $this->entityManager->getRepository(IssueSubscription::class)->findBy(['issue' => $this->issue('MD-SPT-13')]), 'nobody follows what Bob wrote and Carol was assigned: neither has an account');
+    }
+
     public function testADeactivatedAccountWithARoleKeepsItsOpenIssues(): void
     {
         $import = $this->configured();
-        $this->commands->dispatch(new ConfigureImport((int) $import->getId(), people: ['103' => ['active' => false, 'role' => 'client']]));
+        $this->commands->dispatch(new ConfigureImport((int) $import->getId(), people: ['103' => ['account' => ImportMapping::INACTIVE_ACCOUNT, 'role' => 'client']]));
         $this->launch($import);
 
         $third = $this->issue('MD-SPT-13');
@@ -435,7 +474,7 @@ final class ImportRunTest extends KernelTestCase
     public function testARoleTheAccountCannotHoldIsLeftOutAndListed(): void
     {
         $import = $this->configured();
-        $this->commands->dispatch(new ConfigureImport((int) $import->getId(), people: ['102' => ['active' => true, 'role' => 'developer']]));
+        $this->commands->dispatch(new ConfigureImport((int) $import->getId(), people: ['102' => ['account' => ImportMapping::ACTIVE_ACCOUNT, 'role' => 'developer']]));
         $this->launch($import);
 
         $import = $this->reload($import);
@@ -482,7 +521,7 @@ final class ImportRunTest extends KernelTestCase
             return [$manifest, $issues, $files];
         });
         self::assertSame(ImportStatus::Configuring, $import->getStatus(), (string) $import->getError());
-        $this->commands->dispatch(new ConfigureImport((int) $import->getId(), people: ['102' => ['active' => true, 'role' => 'client']]));
+        $this->commands->dispatch(new ConfigureImport((int) $import->getId(), people: ['102' => ['account' => ImportMapping::ACTIVE_ACCOUNT, 'role' => 'client']]));
 
         return $this->reload($import);
     }

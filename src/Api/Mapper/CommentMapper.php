@@ -54,6 +54,7 @@ final class CommentMapper
             editedAt: $comment->getEditedAt(),
             attachments: array_map($this->refs->file(...), $attachments),
             signature: $comment->getSignature(),
+            authorName: null === $comment->getAuthor() && !$comment->isByRule() ? $comment->getAuthorName() : null,
         );
     }
 }

@@ -14,7 +14,7 @@
     {% endif %}
     <div class="mt-2 flex flex-wrap gap-2" data-loading="addClass(opacity-60)">
         {% for file in filesList %}
-            <twig:Ui:Attachment :name="file.filename" :size="file.size" :image="file.image" :uploader="file.uploadedBy.fullName"
+            <twig:Ui:Attachment :name="file.filename" :size="file.size" :image="file.image" :uploader="file.uploadedBy ? file.uploadedBy.fullName : null"
                                 :href="attachment_url(file)">
                 <twig:block name="actions">
                     {% if filesCanEdit %}

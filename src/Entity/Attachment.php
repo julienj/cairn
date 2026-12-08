@@ -44,9 +44,9 @@ class Attachment
     #[ORM\ManyToOne]
     private ?Comment $comment = null;
 
+    /** Null for an imported file of someone who was given no account: what it goes with says who. */
     #[ORM\ManyToOne]
-    #[ORM\JoinColumn(nullable: false)]
-    private User $uploadedBy;
+    private ?User $uploadedBy;
 
     #[ORM\Column(length: 255)]
     private string $filename;
@@ -60,7 +60,7 @@ class Attachment
     #[ORM\Column]
     private \DateTimeImmutable $createdAt;
 
-    public function __construct(Project $project, ?Issue $issue, User $uploadedBy, string $filename, string $mediaType, int $size)
+    public function __construct(Project $project, ?Issue $issue, ?User $uploadedBy, string $filename, string $mediaType, int $size)
     {
         $this->uuid = Uuid::v4();
         $this->project = $project;
@@ -92,7 +92,7 @@ class Attachment
      * The row for a file brought from another tracker, at its date. It is
      * pending until attached to its issue or comment, as an upload is.
      */
-    public static function imported(Project $project, User $uploadedBy, string $filename, string $mediaType, int $size, \DateTimeImmutable $createdAt): self
+    public static function imported(Project $project, ?User $uploadedBy, string $filename, string $mediaType, int $size, \DateTimeImmutable $createdAt): self
     {
         $attachment = new self($project, null, $uploadedBy, $filename, $mediaType, $size);
         $attachment->createdAt = $createdAt;
@@ -153,7 +153,7 @@ class Attachment
         return \in_array($this->mediaType, self::IMAGE_TYPES, true);
     }
 
-    public function getUploadedBy(): User
+    public function getUploadedBy(): ?User
     {
         return $this->uploadedBy;
     }

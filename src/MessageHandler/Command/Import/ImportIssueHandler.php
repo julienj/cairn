@@ -83,7 +83,7 @@ final class ImportIssueHandler
             }
         }
 
-        $author = $this->user($command->authorId);
+        $author = null === $command->authorId ? null : $this->user($command->authorId);
         $assignee = null === $command->assigneeId ? null : $this->user($command->assigneeId);
         $issue = Issue::imported(
             $project,
@@ -101,6 +101,7 @@ final class ImportIssueHandler
             $command->createdAt,
             $command->updatedAt,
             $command->closedAt,
+            $command->authorName,
         );
         $this->support->arrive($issue);
         $this->entityManager->persist($issue);
@@ -110,7 +111,7 @@ final class ImportIssueHandler
         }
 
         foreach ($command->comments as $index => $imported) {
-            $comment = Comment::imported($issue, $this->user($imported->authorId), $this->rewriter->files($imported->body, $urls), $imported->private, $imported->createdAt);
+            $comment = Comment::imported($issue, null === $imported->authorId ? null : $this->user($imported->authorId), $this->rewriter->files($imported->body, $urls), $imported->private, $imported->createdAt, $imported->authorName);
             $this->entityManager->persist($comment);
             foreach ($commentFiles[$index] ?? [] as $attachment) {
                 $attachment->attachTo($issue, $comment);
@@ -119,7 +120,9 @@ final class ImportIssueHandler
 
         $this->entityManager->persist(JournalEntry::imported($issue, $command->source, $command->importedRef, $command->notes));
 
-        $this->subscriptions->subscribe($issue, $author);
+        if (null !== $author) {
+            $this->subscriptions->subscribe($issue, $author);
+        }
         if (null !== $assignee) {
             $this->subscriptions->subscribe($issue, $assignee);
         }
@@ -138,7 +141,7 @@ final class ImportIssueHandler
         $stored = new File($file->path);
         $attachment = Attachment::imported(
             $project,
-            $this->user($file->uploaderId),
+            null === $file->uploaderId ? null : $this->user($file->uploaderId),
             Attachment::safeFilename($file->name, (string) $stored->guessExtension()),
             (string) $stored->getMimeType(),
             (int) $stored->getSize(),

@@ -34,7 +34,7 @@ final class ImportMappingData
     /** @var array<array-key, string|null> */
     public array $links = [];
 
-    /** @var array<array-key, array{active?: bool, role: string|null}> */
+    /** @var array<array-key, array{account?: string, role: string|null}> */
     public array $people = [];
 
     public static function of(ImportMapping $mapping): self
