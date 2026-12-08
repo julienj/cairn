@@ -17,8 +17,9 @@ use App\Entity\Tracker;
  * into a place of that workflow; each field into a field of Cairn, a
  * line at the end of the description or nothing; each priority into a
  * criticality; each link type into Cairn's, or nothing;
- * and for each person without an account, whether theirs is created
- * active, and their role on the project. Guessed from the archive
+ * and for each person without an account, whether they get one, active
+ * or not, or none (what they wrote is then signed with their name), and
+ * their role on the project. Guessed from the archive
  * (`guess()`), changed by the administrator (ConfigureImport), read by
  * the run. Kept on the import as an array.
  */
@@ -27,14 +28,17 @@ final readonly class ImportMapping
     public const string SKIP = 'skip';
     public const string IGNORE = 'ignore';
     public const string APPEND = 'append';
+    public const string NO_ACCOUNT = 'none';
+    public const string INACTIVE_ACCOUNT = 'inactive';
+    public const string ACTIVE_ACCOUNT = 'active';
 
     /**
-     * @param array<array-key, array{target: string, name: string}>        $trackers   tracker id => `skip`, `new:<workflow>` or `tracker:<id>`, with the name of a new one
-     * @param array<array-key, array<array-key, array<array-key, string>>> $places     Cairn workflow => archive workflow => status id => place id
-     * @param array<array-key, string>                                     $fields     field id => `ignore`, `append` or `field:<id>`
-     * @param array<array-key, string>                                     $priorities priority id => Criticality value
-     * @param array<array-key, string|null>                                $links      link type id => link type of Cairn, null to leave them out
-     * @param array<array-key, array{active: bool, role: string}>          $people     person id => whether a new account is active, and their role on the project, '' for none
+     * @param array<array-key, array{target: string, name: string}>                  $trackers   tracker id => `skip`, `new:<workflow>` or `tracker:<id>`, with the name of a new one
+     * @param array<array-key, array<array-key, array<array-key, string>>>           $places     Cairn workflow => archive workflow => status id => place id
+     * @param array<array-key, string>                                               $fields     field id => `ignore`, `append` or `field:<id>`
+     * @param array<array-key, string>                                               $priorities priority id => Criticality value
+     * @param array<array-key, string|null>                                          $links      link type id => link type of Cairn, null to leave them out
+     * @param array<array-key, array{account?: string, active?: bool, role: string}> $people     person id => the account made for them (`none`, `inactive` or `active`; `active` alone is what an import configured before that choice kept), and their role on the project, '' for none
      */
     public function __construct(
         public bool $closed = true,
@@ -90,8 +94,8 @@ final readonly class ImportMapping
      * to the tracker of the project that has its name, or to a new one on
      * the workflow that resembles it; a status to the place of the same
      * label, a closed one to the first closed place; a field, a link type
-     * to those of the same label. Nobody gets an active
-     * account unless the administrator says so.
+     * to those of the same label. Nobody gets an account
+     * unless the administrator says so.
      *
      * @param list<Tracker> $existingTrackers the trackers of the target project
      */
@@ -233,13 +237,33 @@ final readonly class ImportMapping
         return ($this->closed || !$issue->closed) && null !== $this->workflowOf($issue->tracker, $existingTrackers);
     }
 
+    /**
+     * What is made for a person who has no account in Cairn: none
+     * unless chosen, and what they wrote is signed with their name.
+     */
+    public function accountOf(string $personId): string
+    {
+        $person = $this->people[$personId] ?? [];
+        $account = $person['account'] ?? null;
+        if (\in_array($account, [self::NO_ACCOUNT, self::INACTIVE_ACCOUNT, self::ACTIVE_ACCOUNT], true)) {
+            return $account;
+        }
+
+        // Configured before the choice existed: an account then, always.
+        return match ($person['active'] ?? null) {
+            true => self::ACTIVE_ACCOUNT,
+            false => self::INACTIVE_ACCOUNT,
+            default => self::NO_ACCOUNT,
+        };
+    }
+
     /** Whether the account created for a person is active. */
     public function isActive(string $personId): bool
     {
-        return true === ($this->people[$personId]['active'] ?? false);
+        return self::ACTIVE_ACCOUNT === $this->accountOf($personId);
     }
 
-    /** The role a person gets on the project, null for none. */
+    /** The role a person gets on the project, null for none: it goes to their account, so to nobody when they are given none. */
     public function roleOf(string $personId): ?string
     {
         $role = $this->people[$personId]['role'] ?? '';

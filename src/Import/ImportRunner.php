@@ -139,12 +139,16 @@ final class ImportRunner
             return;
         }
         $person = $manifest->people[$personId];
+        $account = null === $person['email'] ? null : $this->users->findOneBy(['email' => $person['email']]);
+        if (null === $account && (null === $person['email'] || ImportMapping::NO_ACCOUNT === $mapping->accountOf($personId))) {
+            // No account and no record: what they wrote is signed with their name.
+            return;
+        }
         $label = $manifest->nameOf($personId).' <'.$person['email'].'>';
-        $account = $this->users->findOneBy(['email' => $person['email']]);
         $problem = null;
         if (null === $account) {
             [$account, $problem] = $this->attempt(new CreateUser(
-                $person['email'],
+                (string) $person['email'],
                 mb_substr($person['firstName'], 0, 80),
                 mb_substr($person['lastName'], 0, 80),
                 company: null === $person['company'] ? null : mb_substr($person['company'], 0, 120),

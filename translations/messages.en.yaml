@@ -1034,7 +1034,7 @@ admin:
                 files: 'The files are in files/, named by their id. An issue or a comment lists its own with "path" (files/501), the real "name", an "author" and "createdAt".'
                 ids: 'An id is a short code of the source: letters, digits, _ - and :, 60 characters at most, unique in its list.'
                 dates: 'Dates and times are ISO 8601 with their offset (2024-03-01T09:00:00+00:00); a due date is a day (2024-03-15).'
-                people: 'Every person has an email address: it is how Cairn finds an account already there. Their "role" is optional.'
+                people: 'The email address of a person is how Cairn finds an account already there, or creates one. It is optional, and so is their "role": someone without an address gets no account, and what they wrote is signed with their name.'
                 tokens: 'In a description or a comment, {{issue:ID}} becomes the key of the issue, {{user:ID}} a mention, {{file:ID}} the address of the file (an image: ![]({{file:501}})). The text itself is Markdown.'
                 strict: 'A field "type" is text, number, date, list, boolean or link. Anything an issue names must be declared in the manifest: one thing missing refuses the archive, with its place.'
         column:
@@ -1100,7 +1100,9 @@ admin:
             no_role: No role
         accounts:
             title: '{1}The person of the archive|]1,Inf[ The %count% people of the archive'
-            intro: 'Someone whose email is already an account of Cairn is linked to it. For the others the import creates an account: deactivated to keep the history of someone who left, active for someone to invite afterwards. A deactivated account holds its role without being able to sign in.'
+            intro: 'Someone whose email is already an account of Cairn is linked to it. The others get no account unless you choose one: what they wrote is imported all the same, signed with their name. An account is deactivated to keep someone who left among the accounts, active for someone to invite afterwards. A deactivated account holds its role without being able to sign in.'
+            none: No account, signed with their name
+            no_email: No email, signed with their name
             deactivated: Create a deactivated account
             active: Create an active account
             account: Account
@@ -1108,7 +1110,7 @@ admin:
             settled: 'Already %role% on the project'
             wrote: '%issues% issues · %comments% comments'
             assigned: '{1}1 open issue assigned|]1,Inf[ %count% open issues assigned'
-            assigned_help: Someone left without a role loses the open issues assigned to them. A deactivated account with a role keeps them.
+            assigned_help: Someone left without an account or without a role loses the open issues assigned to them. A deactivated account with a role keeps them.
         summary:
             title: What the import will write
             intro: 'In the project %project%.'

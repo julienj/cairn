@@ -55,7 +55,7 @@ final readonly class CommentResource
         public int $id,
         /** Key of the issue. */
         public string $issue,
-        /** Left out when an automation rule wrote the comment: `signature` then names the rule. */
+        /** Left out when an automation rule wrote the comment (`signature` then names the rule), or someone who has no account here, for an imported one (`authorName`). */
         public ?UserRef $author,
         /** Markdown. */
         public string $body,
@@ -64,6 +64,7 @@ final readonly class CommentResource
         public ?\DateTimeImmutable $editedAt,
         public array $attachments = [],
         public ?string $signature = null,
+        public ?string $authorName = null,
     ) {
     }
 }

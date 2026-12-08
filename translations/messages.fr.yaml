@@ -1034,7 +1034,7 @@ admin:
                 files: 'Les fichiers sont dans files/, nommés par leur identifiant. Une demande ou un commentaire liste les siens avec « path » (files/501), le vrai « name », un « author » et « createdAt ».'
                 ids: 'Un identifiant est un code court de la source : lettres, chiffres, _ - et :, 60 caractères au plus, unique dans sa liste.'
                 dates: 'Les dates et heures sont en ISO 8601 avec leur décalage (2024-03-01T09:00:00+00:00) ; une échéance est un jour (2024-03-15).'
-                people: 'Chaque personne a une adresse e-mail : c''est par elle que Cairn retrouve un compte existant. Son « role » est facultatif.'
+                people: 'L''adresse e-mail d''une personne est ce par quoi Cairn retrouve un compte existant, ou en crée un. Elle est facultative, comme son « role » : une personne sans adresse n''a pas de compte, et ce qu''elle a écrit est signé de son nom.'
                 tokens: 'Dans une description ou un commentaire, {{issue:ID}} devient la clé de la demande, {{user:ID}} une mention, {{file:ID}} l''adresse du fichier (une image : ![]({{file:501}})). Le texte lui-même est du Markdown.'
                 strict: 'Le « type » d''un champ est text, number, date, list, boolean ou link. Tout ce qu''une demande nomme doit être déclaré dans le manifeste : un seul manque refuse l''archive, en indiquant l''endroit.'
         column:
@@ -1100,7 +1100,9 @@ admin:
             no_role: Aucun rôle
         accounts:
             title: '{1}La personne de l''archive|]1,Inf[ Les %count% personnes de l''archive'
-            intro: 'Une personne dont l''e-mail est déjà un compte de Cairn y est liée. Pour les autres, l''import crée un compte : inactif pour garder l''historique d''une personne partie, actif pour quelqu''un à inviter ensuite. Un compte inactif garde son rôle sans pouvoir se connecter.'
+            intro: 'Une personne dont l''e-mail est déjà un compte de Cairn y est liée. Les autres n''ont pas de compte, sauf si vous en choisissez un : ce qu''elles ont écrit est importé quand même, signé de leur nom. Un compte est inactif pour garder une personne partie parmi les comptes, actif pour quelqu''un à inviter ensuite. Un compte inactif garde son rôle sans pouvoir se connecter.'
+            none: Pas de compte, signé de son nom
+            no_email: Pas d'e-mail, signé de son nom
             deactivated: Créer un compte inactif
             active: Créer un compte actif
             account: Compte
@@ -1108,7 +1110,7 @@ admin:
             settled: 'Déjà %role% sur le projet'
             wrote: '%issues% demandes · %comments% commentaires'
             assigned: '{1}1 demande ouverte assignée|]1,Inf[ %count% demandes ouvertes assignées'
-            assigned_help: Une personne laissée sans rôle perd les demandes ouvertes qui lui sont assignées. Un compte inactif qui a un rôle les garde.
+            assigned_help: Une personne laissée sans compte ou sans rôle perd les demandes ouvertes qui lui sont assignées. Un compte inactif qui a un rôle les garde.
         summary:
             title: Ce que l'import va écrire
             intro: 'Dans le projet %project%.'

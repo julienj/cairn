@@ -40,6 +40,19 @@ final class ImportArchiveTest extends TestCase
         self::assertNotSame([], iterator_to_array($archive->issues($manifest), false), 'every line follows the manifest');
     }
 
+    public function testAPersonMayHaveNoEmail(): void
+    {
+        $manifest = $this->archive(static function (array $manifest, array $issues, array $files): array {
+            unset($manifest['people'][1]['email'], $manifest['people'][2]['email']);
+
+            return [$manifest, $issues, $files];
+        })->manifest();
+
+        self::assertNull($manifest->people['102']['email']);
+        self::assertNull($manifest->people['103']['email'], 'two people without an address share none');
+        self::assertSame('Bob Client', $manifest->nameOf('102'));
+    }
+
     public function testTheArchiveOfTheTestsIsValid(): void
     {
         $archive = $this->archive();
@@ -94,8 +107,8 @@ final class ImportArchiveTest extends TestCase
 
             return [$manifest, $issues, $files];
         }, 'Format version "2"'];
-        yield 'a person without email' => [static function (array $manifest, array $issues, array $files): array {
-            unset($manifest['people'][1]['email']);
+        yield 'an email that is not one' => [static function (array $manifest, array $issues, array $files): array {
+            $manifest['people'][1]['email'] = 'bob at client';
 
             return [$manifest, $issues, $files];
         }, 'people[1].email'];

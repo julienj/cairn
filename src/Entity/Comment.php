@@ -13,7 +13,8 @@ use function Symfony\Component\Clock\now;
 /**
  * A comment on an issue. Private comments are hidden from external users.
  * Written by a person, or by an automation rule: it then has no author
- * and is signed with the name the rule had.
+ * and is signed with the name the rule had. An imported one may be of
+ * someone who has no account: no author either, and their name.
  */
 #[ORM\Entity(repositoryClass: CommentRepository::class)]
 class Comment
@@ -33,6 +34,10 @@ class Comment
     /** The name of the automation rule that wrote the comment, when no person did. */
     #[ORM\Column(length: 120, nullable: true)]
     private ?string $signature = null;
+
+    /** Who wrote an imported comment, when they have no account here. */
+    #[ORM\Column(length: 200, nullable: true)]
+    private ?string $authorName = null;
 
     #[ORM\Column(type: Types::TEXT)]
     private string $body;
@@ -56,10 +61,14 @@ class Comment
         $this->createdAt = now();
     }
 
-    /** A comment brought from another tracker, at its date. */
-    public static function imported(Issue $issue, User $author, string $body, bool $private, \DateTimeImmutable $createdAt): self
+    /** A comment brought from another tracker, at its date, by an account or by the name of someone who has none. */
+    public static function imported(Issue $issue, ?User $author, string $body, bool $private, \DateTimeImmutable $createdAt, ?string $authorName = null): self
     {
+        if (null === $author && '' === trim((string) $authorName)) {
+            throw new \InvalidArgumentException('An imported comment has an author or the name of one.');
+        }
         $comment = new self($issue, $author, $body, $private);
+        $comment->authorName = null === $author ? mb_substr(trim((string) $authorName), 0, 200) : null;
         $comment->createdAt = $createdAt;
 
         return $comment;
@@ -94,10 +103,16 @@ class Comment
         return $this->signature;
     }
 
-    /** Who the comment reads as written by: the person, or the rule. */
+    /** Who the comment reads as written by: the person, the name an import kept, or the rule. */
     public function getAuthorName(): string
     {
-        return $this->author?->getFullName() ?? (string) $this->signature;
+        return $this->author?->getFullName() ?? $this->authorName ?? (string) $this->signature;
+    }
+
+    /** Whether an automation rule wrote the comment. */
+    public function isByRule(): bool
+    {
+        return null !== $this->signature;
     }
 
     public function getBody(): string

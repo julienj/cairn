@@ -79,7 +79,7 @@ final class CreateFormTest extends KernelTestCase
         self::assertEquals(['environment' => 'prod', 'url' => 'https://shop.test/cart'], self::getContainer()->get(IssueFieldValueRepository::class)->valuesOf($issue));
         self::assertSame('new', $issue->getPlace());
         self::assertFalse($issue->isPrivate());
-        self::assertSame('claire.martin@maison-dupont.test', $issue->getAuthor()->getEmail());
+        self::assertSame('claire.martin@maison-dupont.test', $issue->getAuthor()?->getEmail());
     }
 
     public function testAnIssueIsCreatedWithTheTagsTicked(): void

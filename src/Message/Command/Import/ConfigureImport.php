@@ -19,7 +19,7 @@ final readonly class ConfigureImport
      * @param array<array-key, string>|null                                     $fields
      * @param array<array-key, string>|null                                     $priorities
      * @param array<array-key, string|null>|null                                $links
-     * @param array<array-key, array{active: bool, role: string}>|null          $people
+     * @param array<array-key, array{account: string, role: string}>|null       $people
      */
     public function __construct(
         public int $importId,

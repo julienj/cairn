@@ -120,13 +120,15 @@ final class ImportControllerTest extends WebTestCase
         $this->client->request('GET', '/admin/imports/'.$id.'/accounts');
         self::assertSelectorTextContains('main', 'The 3 people of the archive');
         self::assertSelectorTextContains('main', '1 open issue assigned');
+        self::assertSame('none', $this->client->getCrawler()->filter('select[name="import_accounts[people][102][account]"] option[selected]')->attr('value'), 'no account unless chosen');
         self::assertSame('client', $this->client->getCrawler()->filter('select[name="import_accounts[people][102][role]"] option[selected]')->attr('value'), 'offered at first: the role that has the label of theirs in the archive');
         self::assertCount(0, $this->client->getCrawler()->filter('select[name="import_accounts[people][102][role]"] option[value="developer"]'), 'a new account is offered no internal role');
-        $this->client->submitForm('Save and continue', ['import_accounts[people][102][active]' => '1', 'import_accounts[people][103][role]' => 'client_readonly']);
+        $this->client->submitForm('Save and continue', ['import_accounts[people][102][account]' => 'active', 'import_accounts[people][103][account]' => 'inactive', 'import_accounts[people][103][role]' => 'client_readonly']);
         self::assertResponseRedirects('/admin/imports/'.$id.'/summary');
         $people = ImportMapping::fromArray($this->import()->getMapping())->people;
-        self::assertSame(['active' => true, 'role' => 'client'], $people['102']);
-        self::assertSame(['active' => false, 'role' => 'client_readonly'], $people['103']);
+        self::assertSame(['account' => 'active', 'role' => 'client'], $people['102']);
+        self::assertSame(['account' => 'inactive', 'role' => 'client_readonly'], $people['103']);
+        self::assertSame('none', $people['101']['account'] ?? null, 'nobody gets an account unless said');
 
         $this->client->followRedirect();
         self::assertSelectorTextContains('main', 'The import sends no mail and notifies nobody.');
@@ -153,6 +155,8 @@ final class ImportControllerTest extends WebTestCase
         $this->client->request('GET', '/MD/SPT/issues/'.$issue?->getNumber());
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('main', 'formerly 1001');
+        self::assertSelectorTextContains('main', 'Alice Martin', 'given no account, she signs her comments with her name');
+        self::assertNull($entityManager->getRepository(User::class)->findOneBy(['email' => 'alice@agency.example']));
         self::assertSelectorTextContains('main', 'imported the issue from Redmine (1001)');
 
         $this->client->request('GET', '/admin/imports/new');

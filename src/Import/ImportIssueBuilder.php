@@ -46,7 +46,7 @@ final class ImportIssueBuilder
 
     /**
      * @param int                             $number    the number reserved for the issue
-     * @param array<array-key, int|null>      $users     person id => account id, null when the account was refused
+     * @param array<array-key, int|null>      $users     person id => account id, null when the account was refused; whoever is not there was given none and signs with their name
      * @param callable(string): (string|null) $keyOf     the key an issue of the archive gets, null when it is not imported
      * @param list<string>                    $extracted the files taken out of the archive, which the caller removes
      * @param array<string, string>           $hidden    field of Cairn => why its values will not show on this issue, for the report
@@ -64,7 +64,7 @@ final class ImportIssueBuilder
             return $this->translator->trans('admin.import.problem.tracker', ['%name%' => $manifest->trackers[$issue->tracker]['label']]);
         }
         foreach ([$issue->author, ...array_column($issue->comments, 'author'), ...array_column($issue->allFiles(), 'author')] as $person) {
-            if (!isset($users[$person])) {
+            if (\array_key_exists($person, $users) && null === $users[$person]) {
                 return $this->translator->trans('admin.import.problem.account', ['%name%' => $manifest->nameOf($person)]);
             }
         }
@@ -111,11 +111,11 @@ final class ImportIssueBuilder
         }
 
         $names = [];
-        foreach ($users as $personId => $userId) {
-            if (null !== $userId) {
-                $names[$personId] = [$userId, $manifest->nameOf((string) $personId)];
-            }
+        foreach (array_keys($manifest->people) as $personId) {
+            $names[$personId] = [$users[$personId] ?? null, $manifest->nameOf((string) $personId)];
         }
+        // Who wrote something: their account, or their name when they were given none.
+        $signed = static fn (string $personId): ?string => isset($users[$personId]) ? null : mb_substr($manifest->nameOf($personId), 0, 200);
         $rewrite = fn (string $text): string => $this->rewriter->references($text, $keyOf, $names);
 
         $title = $issue->title;
@@ -133,11 +133,11 @@ final class ImportIssueBuilder
             $extracted[] = $path;
             $archive->extractFile($file['path'], $path);
 
-            return new ImportedFile($file['id'], $path, $file['name'], (int) $users[$file['author']], $file['createdAt']);
+            return new ImportedFile($file['id'], $path, $file['name'], $users[$file['author']] ?? null, $file['createdAt']);
         };
         $comments = [];
         foreach ($issue->comments as $comment) {
-            $comments[] = new ImportedComment((int) $users[$comment['author']], $rewrite($comment['body']), $comment['private'], $comment['createdAt'], $mapping->files ? array_map($file, $comment['files']) : []);
+            $comments[] = new ImportedComment($users[$comment['author']] ?? null, $rewrite($comment['body']), $comment['private'], $comment['createdAt'], $mapping->files ? array_map($file, $comment['files']) : [], $signed($comment['author']));
         }
 
         return new ImportIssue(
@@ -145,7 +145,7 @@ final class ImportIssueBuilder
             (int) $tracker->getId(),
             $number,
             $place->id,
-            (int) $users[$issue->author],
+            $users[$issue->author] ?? null,
             $title,
             $rewrite($description),
             Criticality::tryFrom($mapping->priorities[$issue->priority ?? ''] ?? '') ?? Criticality::DEFAULT,
@@ -162,6 +162,7 @@ final class ImportIssueBuilder
             $mapping->files ? array_map($file, $issue->files) : [],
             array_values(array_filter(array_map(static fn (string $watcher): ?int => $users[$watcher] ?? null, $issue->watchers))),
             $notes,
+            $signed($issue->author),
         );
     }
 

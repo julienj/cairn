@@ -168,7 +168,7 @@ final class ImportController extends AbstractController
         $definition = $this->config->definition();
 
         $byEmail = [];
-        foreach ($this->users->findBy(['email' => array_column($manifest->people, 'email')]) as $user) {
+        foreach ($this->users->findBy(['email' => array_values(array_filter(array_column($manifest->people, 'email'), is_string(...)))]) as $user) {
             $byEmail[$user->getEmail()] = $user;
         }
         $accounts = [];
@@ -176,7 +176,7 @@ final class ImportController extends AbstractController
         $data = new ImportMappingData();
         foreach ($manifest->people as $id => $person) {
             $id = (string) $id;
-            $account = $accounts[$id] = $byEmail[$person['email']] ?? null;
+            $account = $accounts[$id] = $byEmail[$person['email'] ?? ''] ?? null;
             $held = null === $account ? null : $this->access->roleOn($account, $import->getProject());
             if (null !== $held) {
                 $settled[$id] = $definition->role($held)->label;
@@ -184,14 +184,14 @@ final class ImportController extends AbstractController
             // Chosen before, or offered at first from the role the person had in the archive.
             $role = isset($mapping->people[$id]) ? (string) $mapping->roleOf($id) : ImportMapping::guessedRole($manifest->roles[$person['role'] ?? ''] ?? null, $definition, true === $account?->isInternal());
             $offered = '' !== $role && $definition->hasRole($role) && (true === $account?->isInternal() || !$definition->role($role)->internalOnly);
-            $data->people[$id] = ['active' => $mapping->isActive($id), 'role' => $offered ? $role : null];
+            $data->people[$id] = ['account' => $mapping->accountOf($id), 'role' => $offered ? $role : null];
         }
         $form = $this->createForm(ImportAccountsType::class, $data, ['manifest' => $manifest, 'definition' => $definition, 'accounts' => $accounts, 'settled' => $settled]);
 
         return $this->step($import, $form, $request, 'accounts', 'app_admin_import_summary', static function () use ($import, $data): ConfigureImport {
             $people = [];
             foreach ($data->people as $id => $person) {
-                $people[(string) $id] = ['active' => true === ($person['active'] ?? false), 'role' => (string) ($person['role'] ?? '')];
+                $people[(string) $id] = ['account' => $person['account'] ?? ImportMapping::NO_ACCOUNT, 'role' => (string) ($person['role'] ?? '')];
             }
 
             return new ConfigureImport((int) $import->getId(), people: $people);
@@ -215,11 +215,12 @@ final class ImportController extends AbstractController
         $manifest = ImportManifest::fromArray($import->getManifest());
         $trackers = $this->trackers->findByProject($import->getProject(), includeArchived: true);
 
-        // The open issues of the people left without a role arrive assigned to nobody.
+        // The open issues of the people left without an account or without a role arrive assigned to nobody: the role chosen for someone who is given no account goes to nobody.
         $unassigned = [];
         foreach ($analysis->openAssigned($mapping, $trackers) as $id => $issues) {
-            $account = $this->users->findOneBy(['email' => $manifest->people[$id]['email']]);
-            if (null === $mapping->roleOf((string) $id) && (null === $account || null === $this->access->roleOn($account, $import->getProject()))) {
+            $account = null === $manifest->people[$id]['email'] ? null : $this->users->findOneBy(['email' => $manifest->people[$id]['email']]);
+            $role = null === $account && ImportMapping::NO_ACCOUNT === $mapping->accountOf((string) $id) ? null : $mapping->roleOf((string) $id);
+            if (null === $role && (null === $account || null === $this->access->roleOn($account, $import->getProject()))) {
                 $unassigned[$manifest->nameOf((string) $id)] = $issues;
             }
         }

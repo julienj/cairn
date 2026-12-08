@@ -68,9 +68,13 @@ class Issue implements HasPlace
     #[ORM\Column(length: 20, enumType: Criticality::class)]
     private Criticality $criticality = Criticality::DEFAULT;
 
+    /** Null for an issue imported from someone who was given no account: `authorName` then says who. */
     #[ORM\ManyToOne]
-    #[ORM\JoinColumn(nullable: false)]
-    private User $author;
+    private ?User $author;
+
+    /** Who wrote an imported issue, when they have no account here. */
+    #[ORM\Column(length: 200, nullable: true)]
+    private ?string $authorName = null;
 
     #[ORM\ManyToOne]
     private ?User $assignee = null;
@@ -111,7 +115,7 @@ class Issue implements HasPlace
     /**
      * @param Place $place where the issue starts, the initial place of the tracker's workflow
      */
-    public function __construct(Project $project, Tracker $tracker, Place $place, int $number, User $author, string $title, string $description)
+    public function __construct(Project $project, Tracker $tracker, Place $place, int $number, ?User $author, string $title, string $description)
     {
         $this->project = $project;
         $this->tracker = $tracker;
@@ -129,13 +133,14 @@ class Issue implements HasPlace
     /**
      * An issue brought from another tracker as it stood there: its place,
      * its properties and its dates, from its creation to its last change.
+     * Its author is an account, or the name of someone who has none.
      */
     public static function imported(
         Project $project,
         Tracker $tracker,
         Place $place,
         int $number,
-        User $author,
+        ?User $author,
         string $title,
         string $description,
         Criticality $criticality,
@@ -146,8 +151,13 @@ class Issue implements HasPlace
         \DateTimeImmutable $createdAt,
         \DateTimeImmutable $updatedAt,
         ?\DateTimeImmutable $closedAt,
+        ?string $authorName = null,
     ): self {
+        if (null === $author && '' === trim((string) $authorName)) {
+            throw new \InvalidArgumentException('An imported issue has an author or the name of one.');
+        }
         $issue = new self($project, $tracker, $place, $number, $author, $title, $description);
+        $issue->authorName = null === $author ? mb_substr(trim((string) $authorName), 0, 200) : null;
         $issue->criticality = $criticality;
         $issue->assignee = $assignee;
         $issue->release = $release;
@@ -265,9 +275,15 @@ class Issue implements HasPlace
         $this->touch();
     }
 
-    public function getAuthor(): User
+    public function getAuthor(): ?User
     {
         return $this->author;
+    }
+
+    /** Who the issue reads as written by: the account, or the name the import kept. */
+    public function getAuthorName(): string
+    {
+        return $this->author?->getFullName() ?? (string) $this->authorName;
     }
 
     public function getAssignee(): ?User

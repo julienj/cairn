@@ -7,7 +7,8 @@ namespace App\Message\Command\Import;
 /**
  * A file of an imported issue or comment, taken out of the archive to
  * `path`, which the import moves into the attachments. Its `id` is what
- * the `{{file:ID}}` tokens of the texts name.
+ * the `{{file:ID}}` tokens of the texts name. Nobody uploaded the file
+ * of someone who was given no account: what it goes with names them.
  */
 final readonly class ImportedFile
 {
@@ -15,7 +16,7 @@ final readonly class ImportedFile
         public string $id,
         public string $path,
         public string $name,
-        public int $uploaderId,
+        public ?int $uploaderId,
         public \DateTimeImmutable $createdAt,
     ) {
     }
