@@ -1537,6 +1537,7 @@ widget:
         screen: Écran
         context: Transmis par le site
         activity: Activité
+        activity_about: Ce qui est relevé
         activity_help: 'Dans l''ordre : les pages vues dans cet onglet, ce qui a été cliqué, modifié ou envoyé (jamais ce qui a été saisi), les erreurs de la console et ce que la page a demandé au réseau sans l''obtenir (jamais ce qu''une requête transportait). Les adresses sont sans leurs paramètres.'
         user_agent: Ce que le navigateur dit de lui-même
         repeated: 'Relevé %count% fois dans ce rapport'

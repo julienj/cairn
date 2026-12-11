@@ -7,6 +7,7 @@ namespace App\Tests\Controller\Widget;
 use App\Entity\Attachment;
 use App\Entity\Enum\Criticality;
 use App\Entity\Issue;
+use App\Entity\IssueReport;
 use App\Entity\Project;
 use App\Entity\Tracker;
 use App\Entity\User;
@@ -25,6 +26,7 @@ use App\Repository\IssueTagRepository;
 use App\Repository\ProjectRepository;
 use App\Repository\WidgetSiteRepository;
 use App\Tests\Scene\ShopScene;
+use App\Widget\TechnicalReport;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
@@ -459,10 +461,13 @@ final class WidgetTest extends WebTestCase
             $this->client->request('GET', \sprintf('/MD/SPT/issues/%d/report', $issue->getNumber()));
             self::assertSelectorTextContains('turbo-frame#modal [role="dialog"]', 'Technical report');
             self::assertSelectorTextContains('turbo-frame#modal [role="dialog"]', 'Price not found');
-            self::assertSelectorTextNotContains('turbo-frame#modal [role="dialog"]', 'never what was typed', 'said under the pointer, not in a paragraph');
-            self::assertSelectorExists('turbo-frame#modal [title*="never what was typed"]');
+            self::assertSelectorExists('turbo-frame#modal button[title*="never what was typed"][aria-expanded="false"][aria-controls="report-activity-help"][data-action="timeline#explain"]', 'said under the pointer, by a button the keyboard and a finger reach');
+            self::assertSelectorTextContains('turbo-frame#modal p#report-activity-help[hidden][data-timeline-target="help"]', 'never what was typed', 'and written under the title once that button is pressed, not before');
             $markdown = $this->client->getCrawler()->filter('turbo-frame#modal [data-controller="clipboard"] pre[data-clipboard-target="source"]')->text(normalizeWhitespace: false);
             self::assertStringContainsString("- **Browser**: Firefox 145 · Linux\n", $markdown, 'the report is copied whole, as markdown');
+            self::assertStringContainsString("\n- **System**: Dark theme · Touch screen · Reduced motion\n", $markdown, 'what the system prefers included');
+            self::assertSelectorExists(\sprintf('a[href="/MD/SPT/issues/%d/report"]', $issue->getNumber()), 'still there behind the dialog');
+            self::assertStringContainsString('text-red', (string) $this->client->getCrawler()->filter(\sprintf('a[href="/MD/SPT/issues/%d/report"] span[title="4 problems noted"]', $issue->getNumber()))->attr('class'), 'an error or a request the server failed is counted in red');
             self::assertStringContainsString("\n- 10:14:06 GET ".self::SITE."/api/prices/halo → 500\n- 10:14:07 image ".self::SITE."/images/halo.jpg\n- 10:14:07 **Error** `Price not found`\n", $markdown);
             self::assertSelectorCount(4, 'turbo-frame#modal li[data-controller="clipboard"] button[data-action="clipboard#copy"]', 'and a line gives its address or its message');
         }
@@ -470,6 +475,19 @@ final class WidgetTest extends WebTestCase
         self::assertSelectorNotExists('a[href="/MD/SPT/issues/1/report"]', 'an issue written in Cairn has no report');
         $this->client->request('GET', '/MD/SPT/issues/1/report');
         self::assertResponseStatusCodeSame(404);
+
+        // files that are only missing are counted as the report draws them: in amber
+        $missing = TechnicalReport::from(['page' => ['url' => self::SITE.'/lamps'], 'network' => [['kind' => 'image', 'url' => self::SITE.'/images/halo.jpg', 'status' => 404], ['kind' => 'font', 'url' => self::SITE.'/fonts/brume.woff2']]]);
+        self::assertNotNull($missing);
+        $first = self::getContainer()->get(IssueRepository::class)->findOneBy(['project' => $issue->getProject(), 'number' => 1]);
+        self::assertNotNull($first);
+        $manager = self::getContainer()->get(EntityManagerInterface::class);
+        $manager->persist(new IssueReport($first, $missing));
+        $manager->flush();
+        $this->client->request('GET', '/MD/SPT/issues/1');
+        $count = $this->client->getCrawler()->filter('a[href="/MD/SPT/issues/1/report"] span[title="2 problems noted"]');
+        self::assertStringContainsString('text-amber', (string) $count->attr('class'));
+        self::assertStringNotContainsString('text-red', (string) $count->attr('class'));
     }
 
     public function testTheReportIsLeftOutWhenTheReporterSaysSoAndPrivacyIsForWhoMaySetIt(): void

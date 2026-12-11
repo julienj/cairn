@@ -1,4 +1,4 @@
-{# What the widget noted on the site a problem is reported from, as the issue keeps it (`report`, a Widget/TechnicalReport, or null): the page, the environment, what the site says of itself, what happened in its order (the pages seen, what the reporter did, the errors of the console, what failed on the network). Shown to the reporter before sending, then on the page of the issue, the same: what is noted and what never is stands under the pointer, beside the title of what happened. On the page of the issue (`copies`) the report is copied whole as markdown, and a line gives what one searches a code base for: the frame of the widget is not allowed the clipboard. Everything in it is what a site said: text, never markup. A page or a file it names opens in another tab when its address is one of the web (`report.opens`), without saying where from; a request of the page and the source of an error stay text. #}
+{# What the widget noted on the site a problem is reported from, as the issue keeps it (`report`, a Widget/TechnicalReport, or null): the page, the environment, what the site says of itself, what happened in its order (the pages seen, what the reporter did, the errors of the console, what failed on the network). Shown to the reporter before sending, then on the page of the issue, the same: what is noted and what never is stands under the pointer, beside the title of what happened, and is written under that title when its sign is pressed, for the keyboard and for a finger. On the page of the issue (`copies`) the report is copied whole as markdown, and a line gives what one searches a code base for: the frame of the widget is not allowed the clipboard. Everything in it is what a site said: text, never markup. A page or a file it names opens in another tab when its address is one of the web (`report.opens`), without saying where from; a request of the page and the source of an error stay text. #}
 {# An address as a reader of the report needs it: what follows the origin of the page when it shares it, whole otherwise. #}
 {% macro address(url, origin) -%}
     {%- set addressRest = origin and url starts with origin ? url|slice(origin|length) : null -%}
@@ -10,6 +10,15 @@
 {% else %}
     {% set reportEnvironment = report.environment %}
     {% set reportOrigin = report.origin %}
+    {# Each preference the system holds, as people name it: what is the default (light, fine pointer, no request) is said only for the theme and the pointer. #}
+    {% set reportPreferences = reportEnvironment.preferences %}
+    {% set reportPreferenceTexts = reportPreferences ? [
+        reportPreferences.colorScheme ? ('widget.report.preference.' ~ reportPreferences.colorScheme)|trans,
+        reportPreferences.pointer ? ('widget.report.preference.pointer_' ~ reportPreferences.pointer)|trans,
+        reportPreferences.reducedMotion ? 'widget.report.preference.reduced_motion'|trans,
+        reportPreferences.contrast ? ('widget.report.preference.contrast_' ~ reportPreferences.contrast)|trans,
+        reportPreferences.forcedColors ? 'widget.report.preference.forced_colors'|trans,
+    ]|filter(text => text) : [] %}
     <div class="space-y-5 text-xs">
         {# Where: the page the problem is reported from. #}
         <section>
@@ -20,7 +29,7 @@
                         <span data-clipboard-target="idle">{{ 'widget.report.copy'|trans }}</span>
                         <span data-clipboard-target="done" hidden>{{ 'widget.report.copied'|trans }}</span>
                     </twig:Ui:Button>
-                    <pre hidden data-clipboard-target="source">{{ include('widget/_report_markdown.html.twig', { report: report }) }}</pre>
+                    <pre hidden data-clipboard-target="source">{{ include('widget/_report_markdown.html.twig', { report: report, preferences: reportPreferenceTexts }) }}</pre>
                 </div>
             {% endif %}
             {% if report.page.title %}<div class="text-sm font-medium text-strong">{{ report.page.title }}</div>{% endif %}
@@ -51,19 +60,8 @@
                     {% if reportEnvironment.language %}
                         <dt class="text-muted">{{ 'widget.report.language'|trans }}</dt><dd class="min-w-0 text-strong">{{ reportEnvironment.language }}</dd>
                     {% endif %}
-                    {% set reportPreferences = reportEnvironment.preferences %}
-                    {% if reportPreferences %}
-                        {# Each preference the system holds, as people name it: what is the default (light, fine pointer, no request) is said only for the theme and the pointer. #}
-                        {% set preferenceTexts = [
-                            reportPreferences.colorScheme ? ('widget.report.preference.' ~ reportPreferences.colorScheme)|trans,
-                            reportPreferences.pointer ? ('widget.report.preference.pointer_' ~ reportPreferences.pointer)|trans,
-                            reportPreferences.reducedMotion ? 'widget.report.preference.reduced_motion'|trans,
-                            reportPreferences.contrast ? ('widget.report.preference.contrast_' ~ reportPreferences.contrast)|trans,
-                            reportPreferences.forcedColors ? 'widget.report.preference.forced_colors'|trans,
-                        ]|filter(text => text) %}
-                        {% if preferenceTexts is not empty %}
-                            <dt class="text-muted">{{ 'widget.report.preferences'|trans }}</dt><dd class="min-w-0 text-strong">{{ preferenceTexts|join(' · ') }}</dd>
-                        {% endif %}
+                    {% if reportPreferenceTexts is not empty %}
+                        <dt class="text-muted">{{ 'widget.report.preferences'|trans }}</dt><dd class="min-w-0 text-strong">{{ reportPreferenceTexts|join(' · ') }}</dd>
                     {% endif %}
                 </dl>
                 {% if reportEnvironment.userAgent %}
@@ -93,13 +91,14 @@
         <section class="space-y-2" data-controller="timeline">
             <div class="flex flex-wrap items-center gap-x-2 gap-y-1.5">
                 <h3 class="font-semibold text-strong">{{ 'widget.report.activity'|trans }}</h3>
-                <span class="inline-flex text-faint" title="{{ 'widget.report.activity_help'|trans }}"><twig:ux:icon name="lucide:info" class="h-3.5 w-3.5" /></span>
+                <button type="button" class="inline-flex cursor-pointer rounded text-faint hover:text-body aria-expanded:text-brand" title="{{ 'widget.report.activity_help'|trans }}" aria-label="{{ 'widget.report.activity_about'|trans }}" aria-expanded="false" aria-controls="report-activity-help" data-action="timeline#explain"><twig:ux:icon name="lucide:info" class="h-3.5 w-3.5" /></button>
                 <span class="ml-auto flex flex-wrap gap-1.5">
                     {% for activityKind, activityCount in activityKinds|filter(count => count > 0) %}
                         <button type="button" class="inline-flex cursor-pointer items-center gap-1 rounded-full bg-sunken px-2 py-0.5 text-body ring-1 ring-inset ring-line hover:text-strong aria-[pressed=false]:bg-transparent aria-[pressed=false]:text-faint aria-[pressed=false]:ring-line-subtle" aria-pressed="true" title="{{ 'widget.report.filter'|trans }}" data-kind="{{ activityKind }}" data-action="timeline#toggle"><twig:ux:icon name="{{ 'lucide:' ~ activityIcons[activityKind] }}" class="h-3 w-3 shrink-0 {{ activityKind == 'error' ? 'text-red' }}" />{{ ('widget.report.count.' ~ activityKind)|trans({ '%count%': activityCount }) }}</button>
                     {% endfor %}
                 </span>
             </div>
+            <p id="report-activity-help" class="text-muted" hidden data-timeline-target="help">{{ 'widget.report.activity_help'|trans }}</p>
             {% if reportTimeline is empty %}
                 <p class="text-muted">{{ 'widget.report.none'|trans }}</p>
             {% else %}
@@ -112,7 +111,7 @@
                         {% endset %}
                         {# Nothing happened for a while: said, so that what follows is not read as what came right after. #}
                         {% if event.gap is not null and event.gap >= 10 and event.type != 'page' %}
-                            <li class="flex items-center gap-2 py-1 text-[11px] text-faint">
+                            <li class="flex items-center gap-2 py-1 text-[11px] text-faint" data-timeline-target="gap">
                                 <span class="h-px flex-1 bg-line-subtle"></span>
                                 {{ event.gap < 60 ? 'widget.report.gap.seconds'|trans({ '%count%': event.gap }) : 'widget.report.gap.minutes'|trans({ '%count%': event.gap // 60 }) }}
                                 <span class="h-px flex-1 bg-line-subtle"></span>
