@@ -1,4 +1,4 @@
-{# What the `widget-report` frame shows of the page the widget is on: the issues reported from it that the viewer may see, those still open (`open`) then the closed ones (`closed`), folded. Each opens in Cairn, in another tab: the site stays where it is, and nothing is changed from here. Past what is listed, the rest is said and read in the project. #}
+{# What the `widget-report` frame shows of the page the widget is on: the issues reported from it that the viewer may see, those still open (`open`) then, folded, those closed in the last six months (`closed`): an older one says nothing of the page as it is. Each opens in Cairn, in another tab: the site stays where it is, and nothing is changed from here. Past what is listed, the rest is said and read in the project. #}
 {% set issuesRoute = { workspaceKey: project.workspace.key, projectKey: project.key } %}
 <turbo-frame id="widget-report">
     {% if open.total == 0 and closed.total == 0 %}

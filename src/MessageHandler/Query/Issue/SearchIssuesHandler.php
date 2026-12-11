@@ -203,6 +203,10 @@ final class SearchIssuesHandler
                 ->setParameter('reportedFrom', $query->reportedFrom);
         }
 
+        if (null !== $query->closedSince) {
+            $queryBuilder->andWhere('i.closedAt IS NULL OR i.closedAt >= :closedSince')->setParameter('closedSince', $query->closedSince);
+        }
+
         // Besides the title and the key, what named an imported issue in its former tracker, with or without its #.
         $text = trim((string) $query->q);
         if (ctype_digit($text)) {

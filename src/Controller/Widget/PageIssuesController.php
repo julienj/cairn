@@ -14,6 +14,7 @@ use App\Message\Query\Issue\SearchIssues;
 use App\Message\QueryBus;
 use App\Repository\Pagination;
 use App\Widget\TechnicalReport;
+use Psr\Clock\ClockInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -37,15 +38,18 @@ final class PageIssuesController extends AbstractController
 {
     /** How many issues of a page the panel lists: past that, the project is where to read them. */
     private const int LISTED = 50;
+    /** How long a closed issue stays in the list: past that, it says nothing of the page as it is. */
+    private const string CLOSED_FOR = '-6 months';
 
     public function __construct(
         private readonly QueryBus $queries,
         private readonly TranslatorInterface $translator,
+        private readonly ClockInterface $clock,
     ) {
     }
 
     /**
-     * The issues of the page, in the `widget-report` Turbo frame of the panel: those still open, then the closed ones, folded.
+     * The issues of the page, in the `widget-report` Turbo frame of the panel: those still open, then, folded, those closed in the last six months.
      */
     #[Route('', name: 'app_widget_issues', methods: ['GET'])]
     public function list(#[CurrentProject] Project $project, #[CurrentUser] User $viewer, Request $request): Response
@@ -80,6 +84,6 @@ final class PageIssuesController extends AbstractController
             return new Pagination([], 0, 1, $perPage);
         }
 
-        return $this->queries->ask(new SearchIssues($viewer, projectId: (int) $project->getId(), status: $status, perPage: $perPage, reportedFrom: $page));
+        return $this->queries->ask(new SearchIssues($viewer, projectId: (int) $project->getId(), status: $status, perPage: $perPage, reportedFrom: $page, closedSince: $this->clock->now()->modify(self::CLOSED_FOR)));
     }
 }

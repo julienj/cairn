@@ -627,7 +627,9 @@ src/
   place that says when two addresses are one page: no parameters, no
   fragment, no slash at the end. The list is `SearchIssues` with
   `reportedFrom`, so it shows each viewer what they may see, everybody's
-  issues and not only their own; an issue opens in Cairn, in another
+  issues and not only their own: the open ones, then, folded, those
+  closed in the last six months, an older one saying nothing of the
+  page as it is; an issue opens in Cairn, in another
   tab, and nothing is changed from the widget. It is "reported from this
   page", never "about this page": an issue written in Cairn is not
   there, and nothing lists a whole site. The button carries how many

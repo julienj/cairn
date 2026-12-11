@@ -11,6 +11,7 @@ use App\Entity\Project;
 use App\Entity\Tracker;
 use App\Entity\User;
 use App\Entity\WidgetToken;
+use App\Message\Command\Issue\MoveIssue;
 use App\Message\Command\Project\UpdateProject;
 use App\Message\Command\User\ChangePassword;
 use App\Message\Command\Widget\AddWidgetSite;
@@ -529,7 +530,7 @@ final class WidgetTest extends WebTestCase
         $this->widget('GET', '/widget/MD/SPT/issues/count'.$lamps, $claire);
         self::assertSame(['count' => 0, 'label' => 'No open issue on this page'], json_decode((string) $this->client->getResponse()->getContent(), true));
         $this->widget('GET', '/widget/MD/SPT/issues'.$lamps, $claire);
-        self::assertSelectorTextContains('turbo-frame#widget-report', 'Nothing reported from this page yet');
+        self::assertSelectorTextContains('turbo-frame#widget-report', 'No open issue reported from this page');
 
         // the same page, with its parameters or a slash more; another page; and what only internal users see
         $this->report($claire, 'The price of the Halo lamp is missing', self::SITE.'/lamps');
@@ -551,6 +552,21 @@ final class WidgetTest extends WebTestCase
         self::assertSame(3, json_decode((string) $this->client->getResponse()->getContent(), true)['count'], 'an internal user counts what is private too');
         $this->widget('GET', '/widget/MD/SPT/issues'.$lamps, $thomas);
         self::assertSelectorTextContains('turbo-frame#widget-report', 'The lamps page logs the stock');
+
+        // a closed issue leaves the count and is folded under the others, for six months
+        $this->commands()->dispatch(new MoveIssue((int) $this->scene->user('nadia.benali@cairn.test')->getId(), $this->lastIssueTitled('The filters overlap the list')->getKey(), 'declined'));
+        $this->widget('GET', '/widget/MD/SPT/issues/count'.$lamps, $claire);
+        self::assertSame(1, json_decode((string) $this->client->getResponse()->getContent(), true)['count']);
+        $crawler = $this->widget('GET', '/widget/MD/SPT/issues'.$lamps, $claire);
+        self::assertSame('1 issue closed in the last 6 months', $crawler->filter('turbo-frame#widget-report details summary')->text());
+        self::assertSelectorTextContains('turbo-frame#widget-report details ul', 'The filters overlap the list');
+        self::assertSelectorTextNotContains('turbo-frame#widget-report > div > ul', 'The filters overlap the list');
+
+        static::mockTime('+7 months');
+        $claire = $this->link(self::CLAIRE);
+        $this->widget('GET', '/widget/MD/SPT/issues'.$lamps, $claire);
+        self::assertSelectorNotExists('turbo-frame#widget-report details');
+        self::assertSelectorTextContains('turbo-frame#widget-report', 'The price of the Halo lamp is missing');
 
         // nothing without a token, and nothing for what names no page
         $this->widget('GET', '/widget/MD/SPT/issues/count'.$lamps, null);
