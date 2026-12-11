@@ -4,7 +4,7 @@
    Without the suggestion URLs, `#` and `@` are plain text; without `uploadUrl`, pasted images are refused. #}
 {% props placeholder = '', issuesUrl = '', usersUrl = '', uploadUrl = '', rows = 4, invalid = false, autofocus = false, disabled = false, model = null %}
 {% set editorClasses = html_cva(
-    base: 'mt-1 w-full rounded-md border border-line-strong bg-surface focus-within:border-focus focus-within:ring-2 focus-within:ring-brand-line',
+    base: 'relative mt-1 w-full rounded-md border border-line-strong bg-surface focus-within:border-focus focus-within:ring-2 focus-within:ring-brand-line',
     variants: {
         invalid: { true: 'border-red-solid focus-within:border-red-solid focus-within:ring-red-line' },
         disabled: { true: 'cursor-not-allowed bg-subtle text-muted' },
@@ -17,7 +17,9 @@
     { command: 'code', icon: 'code' },
     { command: 'bulletList', icon: 'list' },
     { command: 'orderedList', icon: 'list-ordered' },
+    { command: 'taskList', icon: 'list-todo' },
     { command: 'blockquote', icon: 'quote' },
+    { command: 'codeBlock', icon: 'square-code' },
     { command: 'link', icon: 'link' },
 ] %}
 <div class="{{ editorClasses.apply({ invalid: invalid, disabled: disabled }, attributes.render('class'))|tailwind_merge }}"
@@ -26,7 +28,8 @@
      data-editor-users-url-value="{{ usersUrl }}"
      data-editor-upload-url-value="{{ uploadUrl }}"
      data-editor-placeholder-value="{{ placeholder }}"
-     data-editor-link-prompt-value="{{ 'editor.link_prompt'|trans }}"
+     data-editor-language-label-value="{{ 'editor.language'|trans }}"
+     data-editor-plain-text-value="{{ 'editor.plain_text'|trans }}"
      data-editor-upload-failed-value="{{ 'editor.upload_failed'|trans }}"
      data-editor-images-only-value="{{ 'editor.images_only'|trans }}"
      data-editor-autofocus-value="{{ autofocus ? 'true' : 'false' }}"
@@ -43,5 +46,17 @@
     </div>
     {# Grows with the text up to half the screen, then scrolls inside: what follows the editor stays in view. #}
     <div data-editor-target="content" data-live-ignore class="max-h-[50vh] cursor-text overflow-y-auto px-3 py-2" style="min-height: {{ rows * 1.5 + 1 }}rem"></div>
+    {# The address of a link, asked under the text it is put on: Enter puts it, Escape gives up, and a link that exists is taken off. Its field has no name: it is never sent. #}
+    <div data-editor-target="linkPanel" data-live-ignore hidden data-action="keydown->editor#linkKey mousedown->editor#linkPress focusout->editor#linkLeft"
+         class="absolute z-20 flex w-80 max-w-[calc(100%-0.5rem)] items-center gap-0.5 rounded-md border border-line bg-overlay p-1 shadow-lg">
+        <input type="text" inputmode="url" autocomplete="off" spellcheck="false" data-editor-target="linkInput" placeholder="https://" aria-label="{{ 'editor.link_address'|trans }}"
+               class="min-w-0 flex-1 rounded border-0 bg-transparent px-2 py-1 text-sm text-strong placeholder:text-faint focus:ring-0 aria-invalid:text-red">
+        <button type="button" title="{{ 'editor.link_apply'|trans }}" aria-label="{{ 'editor.link_apply'|trans }}" data-action="editor#applyLink" class="rounded p-1.5 text-muted hover:bg-sunken hover:text-strong">
+            {{ ux_icon('lucide:check', { class: 'h-4 w-4' }) }}
+        </button>
+        <button type="button" title="{{ 'editor.link_remove'|trans }}" aria-label="{{ 'editor.link_remove'|trans }}" data-editor-target="linkRemove" data-action="editor#removeLink" class="rounded p-1.5 text-muted hover:bg-sunken hover:text-red">
+            {{ ux_icon('lucide:unlink', { class: 'h-4 w-4' }) }}
+        </button>
+    </div>
     <textarea data-editor-target="input" hidden {{ attributes.only('name') }} {% if model %}data-model="{{ model }}"{% endif %}>{% block content %}{% endblock %}</textarea>
 </div>
