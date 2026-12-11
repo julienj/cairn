@@ -6,6 +6,7 @@ namespace App\Entity;
 
 use App\Config\Definition\FieldDefinition;
 use App\Config\Definition\PlaceDefinition;
+use App\Entity\Enum\Forge;
 use App\Entity\Enum\JournalEntryType;
 use App\Repository\JournalEntryRepository;
 use Doctrine\DBAL\Types\Types;
@@ -265,6 +266,22 @@ class JournalEntry
             'branch' => $mergeRequest->getBranch(),
             'author' => $mergeRequest->getAuthorName(),
             'state' => $mergeRequest->getState()?->value,
+        ], true);
+    }
+
+    /**
+     * A deployment shipped commits mentioning the issue: to which
+     * environment, from which repository, with which commit (short). No
+     * author, private, as for commits.
+     */
+    public static function deployed(Issue $issue, Forge $forge, string $repository, string $environment, string $url, string $sha): self
+    {
+        return new self($issue, null, JournalEntryType::Deployed, [
+            'forge' => $forge->value,
+            'repository' => $repository,
+            'environment' => $environment,
+            'url' => $url,
+            'sha' => substr($sha, 0, 8),
         ], true);
     }
 

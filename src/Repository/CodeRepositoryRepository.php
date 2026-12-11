@@ -39,6 +39,17 @@ class CodeRepositoryRepository extends ServiceEntityRepository
         return $this->findBy(['forge' => $forge, 'path' => CodeRepository::normalizePath($path)]);
     }
 
+    /**
+     * The links of a path whatever the forge: a delivery of the CI says the
+     * path, and the secret of a link tells which one is meant.
+     *
+     * @return list<CodeRepository>
+     */
+    public function findAllByPath(string $path): array
+    {
+        return $this->findBy(['path' => CodeRepository::normalizePath($path)]);
+    }
+
     public function findOne(Project $project, Forge $forge, string $path): ?CodeRepository
     {
         return $this->findOneBy(['project' => $project, 'forge' => $forge, 'path' => CodeRepository::normalizePath($path)]);

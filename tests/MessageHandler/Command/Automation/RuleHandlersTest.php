@@ -121,6 +121,27 @@ final class RuleHandlersTest extends KernelTestCase
         ]);
     }
 
+    #[\PHPUnit\Framework\Attributes\DataProvider('triggersOfTheCode')]
+    public function testNobodyActsWhenAForgeReports(string $trigger): void
+    {
+        $this->expectExceptionObject(AutomationException::nobodyActs());
+        $this->create([
+            'trigger' => ['type' => $trigger],
+            'conditions' => [['type' => 'actor', 'params' => ['is' => 'external']]],
+            'actions' => [self::COMMENT],
+        ]);
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function triggersOfTheCode(): iterable
+    {
+        foreach (['commits_pushed', 'merge_request_opened', 'merge_request_merged', 'merge_request_closed', 'deployed'] as $trigger) {
+            yield $trigger => [$trigger];
+        }
+    }
+
     public function testARuleIsRenamedSwitchedOffAndRewritten(): void
     {
         $rule = $this->create(['trigger' => ['type' => 'issue_created'], 'actions' => [self::COMMENT]]);

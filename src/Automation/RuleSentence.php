@@ -61,6 +61,12 @@ final class RuleSentence
                 ? $this->translator->trans($key.'_any')
                 : $this->translator->trans($key, ['%place%' => $places[$trigger->text('place')] ?? self::BLANK]),
             TriggerType::InactiveFor => $this->translator->trans($key, ['%count%' => max(1, (int) $trigger->text('days'))]),
+            TriggerType::CommitsPushed => '' === $trigger->text('branch')
+                ? $this->translator->trans($key.'_any')
+                : $this->translator->trans($key, ['%branch%' => $trigger->text('branch')]),
+            TriggerType::Deployed => '' === $trigger->text('environment')
+                ? $this->translator->trans($key.'_any')
+                : $this->translator->trans($key, ['%environment%' => $trigger->text('environment')]),
             default => $this->translator->trans($key),
         };
     }
