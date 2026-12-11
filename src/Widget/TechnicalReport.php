@@ -157,6 +157,30 @@ final readonly class TechnicalReport
     }
 
     /**
+     * The page the report was made on, as two reports of one page name it
+     * alike (address()), null when what was noted is no address of the web.
+     */
+    public function pageAddress(): ?string
+    {
+        return self::address($this->data['page']['url']);
+    }
+
+    /**
+     * What names a page of a site: its address without parameters,
+     * fragment nor the slash it may end with, null when it is not one of
+     * the web. The one place that says when two addresses are one page;
+     * the migration that filled IssueReport::$page says the same in SQL.
+     */
+    public static function address(string $url): ?string
+    {
+        if (1 !== preg_match('~^https?://[^/?#]+[^?#]*~i', trim($url), $match)) {
+            return null;
+        }
+
+        return mb_substr(rtrim($match[0], '/'), 0, self::MAX_ADDRESS);
+    }
+
+    /**
      * @return array{userAgent: ?string, language: ?string, viewport: ?array{width: int, height: int}, screen: ?array{width: int, height: int}, pixelRatio: ?float, zoom: ?float, preferences: ?array{colorScheme: ?string, reducedMotion: ?bool, contrast: ?string, forcedColors: ?bool, pointer: ?string}}
      */
     public function environment(): array

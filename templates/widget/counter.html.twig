@@ -1,0 +1,10 @@
+{# The counter of the widget, which a site frames out of sight where an account was linked: a page with nothing to see and one small script (assets/widget_counter.js), which counts the issues already reported from the page of the site for the button to carry. It is not a page of the layout of the widget on purpose: neither the styles nor the scripts of the application are loaded for a number. Drawn for one `site` of the project, the only one that may frame it, and holds nothing of the project. #}
+<!DOCTYPE html>
+<html lang="{{ app.locale }}">
+    <head>
+        <meta charset="UTF-8">
+        <title>Cairn</title>
+        {{ reprise_entry_script_tags('counter') }}
+    </head>
+    <body data-project="{{ project.issuePrefix }}" data-site="{{ site.origin }}" data-url="{{ path('app_widget_issues_count', { workspaceKey: project.workspace.key, projectKey: project.key }) }}"></body>
+</html>

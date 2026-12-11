@@ -11,6 +11,7 @@ use App\Entity\Project;
 use App\Entity\Tracker;
 use App\Entity\User;
 use App\Entity\WidgetToken;
+use App\Message\Command\Issue\MoveIssue;
 use App\Message\Command\Project\UpdateProject;
 use App\Message\Command\User\ChangePassword;
 use App\Message\Command\Widget\AddWidgetSite;
@@ -110,6 +111,22 @@ final class WidgetTest extends WebTestCase
         self::assertResponseHeaderSame('Content-Security-Policy', "frame-ancestors 'none'");
         $this->client->request('GET', '/login');
         self::assertResponseHeaderSame('X-Frame-Options', 'DENY');
+    }
+
+    public function testTheCounterIsAPageOfItsOwnForTheSiteItWasAskedForWithoutTheApplication(): void
+    {
+        $this->client->request('GET', '/widget/MD/SPT/counter?site='.urlencode(self::SITE));
+        self::assertResponseIsSuccessful();
+        self::assertResponseHeaderSame('Content-Security-Policy', 'frame-ancestors '.self::SITE);
+        self::assertSelectorExists(\sprintf('body[data-project="MD-SPT"][data-site="%s"][data-url="/widget/MD/SPT/issues/count"]', self::SITE));
+        self::assertSelectorNotExists('[data-controller]', 'nothing of the application is drawn for a number');
+        self::assertSame('', trim($this->client->getCrawler()->filter('body')->text()));
+        self::assertSame([], $this->client->getResponse()->headers->getCookies());
+
+        foreach (['/widget/MD/SPT/counter', '/widget/MD/SPT/counter?site=https%3A%2F%2Fwww.maison-dupont.test', '/widget/MD/INT/counter?site='.urlencode(self::SITE)] as $address) {
+            $this->client->request('GET', $address);
+            self::assertResponseStatusCodeSame(404, $address);
+        }
     }
 
     // --- linking an account
@@ -501,6 +518,74 @@ final class WidgetTest extends WebTestCase
     }
 
     // --- helpers
+
+    // --- what was already reported from a page
+
+    public function testThePanelListsWhatWasReportedFromThePageAsFarAsTheViewerMaySee(): void
+    {
+        $claire = $this->link(self::CLAIRE);
+        $thomas = $this->link(self::THOMAS);
+        $lamps = '?page='.urlencode(self::SITE.'/lamps');
+
+        $this->widget('GET', '/widget/MD/SPT/issues/count'.$lamps, $claire);
+        self::assertSame(['count' => 0, 'label' => 'No open issue on this page'], json_decode((string) $this->client->getResponse()->getContent(), true));
+        $this->widget('GET', '/widget/MD/SPT/issues'.$lamps, $claire);
+        self::assertSelectorTextContains('turbo-frame#widget-report', 'No open issue reported from this page');
+
+        // the same page, with its parameters or a slash more; another page; and what only internal users see
+        $this->report($claire, 'The price of the Halo lamp is missing', self::SITE.'/lamps');
+        $this->report($claire, 'The filters overlap the list', self::SITE.'/lamps/?colour=brass#filters');
+        $this->report($claire, 'The chairs are sorted backwards', self::SITE.'/chairs');
+        $this->report($thomas, 'The lamps page logs the stock', self::SITE.'/lamps', private: true);
+
+        $this->widget('GET', '/widget/MD/SPT/issues/count'.$lamps, $claire);
+        self::assertSame(['count' => 2, 'label' => '2 open issues on this page'], json_decode((string) $this->client->getResponse()->getContent(), true));
+        $crawler = $this->widget('GET', '/widget/MD/SPT/issues?page='.urlencode(self::SITE.'/lamps/?page=2'), $claire);
+        self::assertResponseIsSuccessful();
+        $titles = $crawler->filter('turbo-frame#widget-report li a')->each(static fn (Crawler $link): string => $link->children('span')->eq(1)->text());
+        sort($titles);
+        self::assertSame(['The filters overlap the list', 'The price of the Halo lamp is missing'], $titles);
+        self::assertSame('_blank', $crawler->filter('turbo-frame#widget-report li a')->attr('target'), 'an issue is opened in Cairn, the site stays where it is');
+        self::assertStringEndsWith('/MD/SPT/issues/'.$this->lastIssueTitled('The price of the Halo lamp is missing')->getNumber(), (string) $crawler->filter('turbo-frame#widget-report li a:contains("Halo")')->attr('href'));
+
+        $this->widget('GET', '/widget/MD/SPT/issues/count'.$lamps, $thomas);
+        self::assertSame(3, json_decode((string) $this->client->getResponse()->getContent(), true)['count'], 'an internal user counts what is private too');
+        $this->widget('GET', '/widget/MD/SPT/issues'.$lamps, $thomas);
+        self::assertSelectorTextContains('turbo-frame#widget-report', 'The lamps page logs the stock');
+
+        // a closed issue leaves the count and is folded under the others, for six months
+        $this->commands()->dispatch(new MoveIssue((int) $this->scene->user('nadia.benali@cairn.test')->getId(), $this->lastIssueTitled('The filters overlap the list')->getKey(), 'declined'));
+        $this->widget('GET', '/widget/MD/SPT/issues/count'.$lamps, $claire);
+        self::assertSame(1, json_decode((string) $this->client->getResponse()->getContent(), true)['count']);
+        $crawler = $this->widget('GET', '/widget/MD/SPT/issues'.$lamps, $claire);
+        self::assertSame('1 issue closed in the last 6 months', $crawler->filter('turbo-frame#widget-report details summary')->text());
+        self::assertSelectorTextContains('turbo-frame#widget-report details ul', 'The filters overlap the list');
+        self::assertSelectorTextNotContains('turbo-frame#widget-report > div > ul', 'The filters overlap the list');
+
+        static::mockTime('+7 months');
+        $claire = $this->link(self::CLAIRE);
+        $this->widget('GET', '/widget/MD/SPT/issues'.$lamps, $claire);
+        self::assertSelectorNotExists('turbo-frame#widget-report details');
+        self::assertSelectorTextContains('turbo-frame#widget-report', 'The price of the Halo lamp is missing');
+
+        // nothing without a token, and nothing for what names no page
+        $this->widget('GET', '/widget/MD/SPT/issues/count'.$lamps, null);
+        self::assertResponseStatusCodeSame(401);
+        $this->widget('GET', '/widget/MD/SPT/issues/count?page=lamps', $claire);
+        self::assertSame(0, json_decode((string) $this->client->getResponse()->getContent(), true)['count']);
+    }
+
+    private function report(string $secret, string $title, string $page, bool $private = false): void
+    {
+        $form = ['tracker' => (string) $this->tracker('Bug')->getId(), 'title' => $title, 'description' => 'As seen on the page.', 'fields' => ['environment' => 'preprod'], 'technical' => json_encode(['page' => ['url' => $page]]), 'includeReport' => '1'];
+        $this->widget('POST', '/widget/MD/SPT/report', $secret, ['report' => $form + ($private ? ['private' => '1'] : [])]);
+        self::assertResponseStatusCodeSame(303, $title);
+    }
+
+    private function lastIssueTitled(string $title): Issue
+    {
+        return self::getContainer()->get(EntityManagerInterface::class)->getRepository(Issue::class)->findOneBy(['title' => $title]) ?? self::fail('No issue '.$title);
+    }
 
     /**
      * Links the account to the widget of the shop on its site, the way

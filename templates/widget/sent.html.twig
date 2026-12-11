@@ -1,7 +1,8 @@
 {# What the `widget-report` frame shows once the issue was created: its key, a word when the report of the site could not be kept with it (`reportLost`), the way back to an empty form, which is what a review goes on with, and the way to the issue in Cairn (another tab: the site stays where it is). #}
 {% set sentRoute = { workspaceKey: project.workspace.key, projectKey: project.key } %}
 <turbo-frame id="widget-report">
-    <div class="flex flex-1 flex-col items-center justify-center gap-4 px-8 py-10 text-center">
+    {# `data-widget-recount`: the page has one more issue, the frame counts them again. #}
+    <div class="flex flex-1 flex-col items-center justify-center gap-4 px-8 py-10 text-center" data-widget-recount>
         <span class="grid h-14 w-14 place-items-center rounded-full bg-emerald-soft text-emerald">
             <twig:ux:icon name="lucide:check" class="h-6 w-6" />
         </span>

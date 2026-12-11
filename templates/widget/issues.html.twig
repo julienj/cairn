@@ -1,0 +1,42 @@
+{# What the `widget-report` frame shows of the page the widget is on: the issues reported from it that the viewer may see, those still open (`open`) then, folded, those closed in the last six months (`closed`): an older one says nothing of the page as it is. Each opens in Cairn, in another tab: the site stays where it is, and nothing is changed from here. Past what is listed, the rest is said and read in the project. #}
+{% set issuesRoute = { workspaceKey: project.workspace.key, projectKey: project.key } %}
+<turbo-frame id="widget-report">
+    {% if open.total == 0 and closed.total == 0 %}
+        <div class="flex flex-1 flex-col items-center justify-center">
+            <twig:Ui:EmptyState :title="'widget.issues.empty'|trans">
+                {{ 'widget.issues.empty_hint'|trans }}
+                <twig:block name="actions">
+                    <twig:Ui:Button variant="primary" href="{{ path('app_widget_report', issuesRoute) }}">{{ 'widget.tabs.report'|trans }}</twig:Ui:Button>
+                </twig:block>
+            </twig:Ui:EmptyState>
+        </div>
+    {% else %}
+        <div class="flex-1">
+            {% if open.total == 0 %}
+                <p class="px-4 py-6 text-center text-sm text-muted">{{ 'widget.issues.none_open'|trans }}</p>
+            {% else %}
+                <ul class="divide-y divide-line">
+                    {% for issue in open.items %}
+                        {{ include('widget/_issue.html.twig', { issue: issue }) }}
+                    {% endfor %}
+                </ul>
+                {% if open.total > open.items|length %}
+                    <p class="border-t border-line px-4 py-3 text-xs text-muted">{{ 'widget.issues.more'|trans({ '%count%': open.total - open.items|length }) }}</p>
+                {% endif %}
+            {% endif %}
+            {% if closed.total > 0 %}
+                <details class="border-t border-line">
+                    <summary class="cursor-pointer px-4 py-3 text-sm font-medium text-body hover:text-strong">{{ 'widget.issues.closed'|trans({ '%count%': closed.total }) }}</summary>
+                    <ul class="divide-y divide-line border-t border-line">
+                        {% for issue in closed.items %}
+                            {{ include('widget/_issue.html.twig', { issue: issue }) }}
+                        {% endfor %}
+                    </ul>
+                    {% if closed.total > closed.items|length %}
+                        <p class="border-t border-line px-4 py-3 text-xs text-muted">{{ 'widget.issues.more'|trans({ '%count%': closed.total - closed.items|length }) }}</p>
+                    {% endif %}
+                </details>
+            {% endif %}
+        </div>
+    {% endif %}
+</turbo-frame>

@@ -1420,6 +1420,17 @@ widget:
     open_project: Ouvrir le projet dans Cairn
     title: Signaler un problème
     close: Fermer le panneau
+    tabs:
+        label: Ce que montre le widget
+        report: Signaler
+        issues: Sur cette page
+    issues:
+        empty: Aucune demande ouverte signalée depuis cette page
+        empty_hint: "Les demandes signalées depuis cette page avec le widget sont listées ici."
+        none_open: Aucune demande signalée depuis cette page n'est ouverte.
+        count: '{0}Aucune demande ouverte sur cette page|{1}1 demande ouverte sur cette page|]1,Inf[ %count% demandes ouvertes sur cette page'
+        closed: '{1}1 demande fermée ces 6 derniers mois|]1,Inf[ %count% demandes fermées ces 6 derniers mois'
+        more: '{1}Et 1 autre, dans le projet.|]1,Inf[ Et %count% autres, dans le projet.'
     intro: "Un bouton sur le site en recette pour signaler un problème sans le quitter. Il ne s'affiche que sur les sites déclarés ici, et chacun s'y connecte avec son compte Cairn."
     alone: Cette page est affichée par le widget, sur un site du projet.
     site:

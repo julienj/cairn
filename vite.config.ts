@@ -11,6 +11,8 @@ const app: UserConfig = {
     input: {
         app: './assets/app.js',
         styles: './assets/styles/app.css',
+        // All the hidden frame that counts for the button of the widget loads (templates/widget/counter.html.twig).
+        counter: './assets/widget_counter.js',
     },
     server: {
         host: true,

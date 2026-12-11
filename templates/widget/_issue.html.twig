@@ -1,0 +1,14 @@
+{# One issue of the page, in the list of the widget: its key, how critical it is, its step, its title, then its category, who reported it and when. The whole line opens it in Cairn, in another tab. #}
+{% set issueClosed = issue_status(issue) == 'closed' %}
+<li>
+    <a href="{{ url('app_issue_show', { workspaceKey: issue.project.workspace.key, projectKey: issue.project.key, number: issue.number }) }}" target="_blank" rel="noopener" class="group block px-4 py-3 hover:bg-subtle">
+        <span class="flex items-center gap-2">
+            <twig:Ui:IssueKey :key="issue.key" />
+            <twig:Ui:Criticality:Badge :criticality="issue.criticality.value" quiet />
+            {% if issue.private %}<span class="grid h-[18px] w-[18px] shrink-0 place-items-center rounded-[5px] bg-amber-soft text-amber ring-1 ring-inset ring-amber-line" title="{{ 'issue.private'|trans }}"><twig:ux:icon name="lucide:lock" class="h-2.5 w-2.5" /></span>{% endif %}
+            <twig:Ui:Status:Step :status="issue_status(issue)" :label="issue_place(issue)" class="ml-auto text-xs" />
+        </span>
+        <span class="mt-1 block text-sm {{ issueClosed ? 'text-muted' : 'text-strong' }} group-hover:text-brand">{{ issue.title }}</span>
+        <span class="mt-1 block text-xs text-muted">{{ issue.tracker.name }} · {{ issue.author.fullName }} · <time datetime="{{ issue.createdAt|date('c') }}">{{ issue.createdAt|format_date('medium') }}</time></span>
+    </a>
+</li>

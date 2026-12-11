@@ -13,6 +13,17 @@ const POLL_FOR = 5 * 60 * 1000;
  * it), signs with it every request made under /widget/, and shows the
  * invitation to link an account while it has none.
  *
+ * With an account, it shows one of two things in its `widget-report`
+ * frame: the form, or the issues already reported from the page of the
+ * site. It counts those still open for the page the site names
+ * (`cairn:context`, or `cairn:page` while the panel is closed) and tells
+ * the script, whose button carries the number (`cairn:count`): a number
+ * and its sentence, nothing of the issues. It also tells whether an
+ * account is linked here (`cairn:account`), so that the site asks for the
+ * counter (widget_counter.js) as soon as its page loads only where there
+ * is something to count. That counter does this part alone until this
+ * frame is asked for, and is gone from then on.
+ *
  * Linking opens a window of Cairn with the challenge of a secret only
  * this frame holds, then asks for the token until the account is linked:
  * nothing depends on the two windows staying tied, which some identity
@@ -27,7 +38,7 @@ const POLL_FOR = 5 * 60 * 1000;
  * begun).
  */
 export default class extends Controller {
-    static targets = ['connect', 'alone', 'refused', 'frame', 'link', 'close', 'kept', 'waiting', 'loading'];
+    static targets = ['connect', 'alone', 'refused', 'frame', 'link', 'close', 'kept', 'waiting', 'loading', 'tabs', 'reportTab', 'issuesTab', 'count'];
 
     static values = {
         project: String,
@@ -35,6 +46,7 @@ export default class extends Controller {
         tokenUrl: String,
         unlinkUrl: String,
         reportUrl: String,
+        issuesUrl: String,
         connectUrl: String,
     };
 
@@ -43,6 +55,7 @@ export default class extends Controller {
         this.report = null;
         this.pair = null;
         this.memory = null;
+        this.page = null;
         if (window.parent === window) {
             this.loadingTarget.hidden = true;
             this.aloneTarget.hidden = false;
@@ -77,7 +90,10 @@ export default class extends Controller {
                 this.aloneTarget.hidden = true;
                 this.show();
             }
+            this.paged(this.report?.page?.url);
             window.dispatchEvent(new CustomEvent('widget:context-changed', { detail: { report: this.report } }));
+        } else if ('cairn:page' === event.data?.type) {
+            this.paged(event.data.url);
         } else if ('cairn:focus' === event.data?.type) {
             this.focus();
         } else if ('cairn:layout' === event.data?.type) {
@@ -164,6 +180,8 @@ export default class extends Controller {
         this.refusedTarget.hidden = true;
         this.connectTarget.hidden = linked;
         this.frameTarget.hidden = !linked;
+        this.tabsTarget.hidden = !linked;
+        this.tell('cairn:account', { linked });
         if (linked) {
             clearTimeout(this.polling);
             if (0 === this.frameTarget.childElementCount) {
@@ -171,12 +189,60 @@ export default class extends Controller {
                 this.frameTarget.innerHTML = this.loadingTarget.innerHTML;
             }
             this.frameTarget.src = this.reportUrlValue;
+            this.count();
         } else {
             this.frameTarget.removeAttribute('src');
             this.frameTarget.innerHTML = '';
+            this.counted(0, '');
             this.wait(false);
             this.prepare();
         }
+    }
+
+    // --- the issues of the page
+
+    get listing() {
+        return this.frameTarget.hasAttribute('src') && new URL(this.frameTarget.src, window.location.href).pathname === new URL(this.issuesUrlValue, window.location.href).pathname;
+    }
+
+    /* The site is on another page: its issues are others, counted again, and listed again when the list is what shows. */
+    paged(url) {
+        if ('string' !== typeof url || url === this.page) {
+            return;
+        }
+        this.page = url;
+        this.issuesTabTarget.href = `${this.issuesUrlValue}?page=${encodeURIComponent(url)}`;
+        if (this.listing) {
+            this.frameTarget.src = this.issuesTabTarget.href;
+        }
+        this.count();
+    }
+
+    async count() {
+        const token = this.token;
+        const page = this.page;
+        if (null === token || null === page) {
+            return;
+        }
+        try {
+            const response = await fetch(`${this.issuesUrlValue}/count?page=${encodeURIComponent(page)}`, { headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' } });
+            if (401 === response.status) {
+                this.forget();
+
+                return;
+            }
+            const answer = response.ok ? await response.json() : null;
+            // the site moved on meanwhile: the count of that page is being asked
+            if (page === this.page && token === this.token) {
+                this.counted(Number.isInteger(answer?.count) ? answer.count : 0, 'string' === typeof answer?.label ? answer.label : '');
+            }
+        } catch { /* Cairn cannot be reached: the last count holds */ }
+    }
+
+    counted(count, label) {
+        this.countTarget.textContent = String(count);
+        this.countTarget.hidden = 0 === count;
+        this.tell('cairn:count', { count, label });
     }
 
     // --- linking an account
@@ -315,6 +381,20 @@ export default class extends Controller {
 
     /* What the frame just drew takes the keyboard when it was awaited, or when what held it was replaced. */
     loaded() {
+        // what was refused to this account was the form: the list it may read takes its place
+        this.refusedTarget.hidden = true;
+        this.frameTarget.hidden = null === this.token;
+        const listing = this.listing;
+        this.issuesTabTarget.toggleAttribute('aria-current', listing);
+        this.reportTabTarget.toggleAttribute('aria-current', !listing);
+        for (const tab of [this.issuesTabTarget, this.reportTabTarget]) {
+            if (tab.hasAttribute('aria-current')) {
+                tab.setAttribute('aria-current', 'page');
+            }
+        }
+        if (null !== this.frameTarget.querySelector('[data-widget-recount]')) {
+            this.count();
+        }
         if (this.awaited || (document.hasFocus() && document.activeElement === document.body)) {
             this.focus();
         }

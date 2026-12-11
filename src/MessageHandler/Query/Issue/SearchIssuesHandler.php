@@ -7,6 +7,7 @@ namespace App\MessageHandler\Query\Issue;
 use App\Config\ConfigRegistry;
 use App\Entity\Enum\PlaceStatus;
 use App\Entity\Issue;
+use App\Entity\IssueReport;
 use App\Entity\IssueTag;
 use App\Entity\TeamMember;
 use App\Entity\User;
@@ -194,6 +195,16 @@ final class SearchIssuesHandler
                 $conditions[] = \sprintf('NOT EXISTS (%s)', str_replace(' it', ' untagged', $carried));
             }
             $queryBuilder->andWhere($queryBuilder->expr()->orX(...$conditions));
+        }
+
+        if (null !== $query->reportedFrom) {
+            $queryBuilder
+                ->andWhere(\sprintf('EXISTS (SELECT 1 FROM %s report WHERE report.issue = i AND report.page = :reportedFrom)', IssueReport::class))
+                ->setParameter('reportedFrom', $query->reportedFrom);
+        }
+
+        if (null !== $query->closedSince) {
+            $queryBuilder->andWhere('i.closedAt IS NULL OR i.closedAt >= :closedSince')->setParameter('closedSince', $query->closedSince);
         }
 
         // Besides the title and the key, what named an imported issue in its former tracker, with or without its #.

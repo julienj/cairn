@@ -28,6 +28,9 @@ export const STONES = '<rect x="6" y="43" width="44" height="9" rx="4.5"/><rect 
 const LOGO = `<svg class="logo" width="22" height="22" viewBox="0 0 64 64" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">${STONES}</svg>`;
 const CLOSE = '<svg class="close" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
 
+/* What the disc shows instead of the mark while an issue is begun: a pen. */
+const PEN = '<svg class="pen" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg>';
+
 /*
  * The button of the widget: the mark of Cairn in a small dark disc, which
  * says what it is for when pointed at, and which whoever reviews the site
@@ -49,15 +52,17 @@ export function createButton(label, { onClick, onMove, onAim, onEscape }) {
     const button = document.createElement('button');
     button.type = 'button';
     button.setAttribute('aria-expanded', 'false');
-    button.innerHTML = `<span class="mark">${LOGO}${CLOSE}</span><span class="label"><span></span></span>`;
+    button.innerHTML = `<span class="mark">${LOGO}${PEN}${CLOSE}</span><span class="label"><span></span></span>`;
     button.querySelector('.label span').textContent = label;
-    // Around the button, which cuts what goes past it: what the badge holds on to, at the top right corner of the
-    // button whether it is a disc or open on its label.
+    // Around the button, which cuts what goes past it: what its badge holds on to, at the top right corner of the
+    // button whether it is a disc or open on its label. The badge is the count of the page and nothing else: an
+    // issue begun is said by the disc itself, whose mark becomes a pen.
     const pill = dock.appendChild(document.createElement('span'));
     pill.className = 'pill';
-    const badge = document.createElement('i');
-    badge.className = 'begun';
-    pill.append(button, badge);
+    const counter = document.createElement('i');
+    counter.className = 'count';
+    counter.setAttribute('aria-hidden', 'true');
+    pill.append(button, counter);
 
     const hints = document.createElement('div');
     hints.className = 'anchors';
@@ -202,8 +207,20 @@ export function createButton(label, { onClick, onMove, onAim, onEscape }) {
         focus: () => button.focus({ preventScroll: true }),
         /* Out of sight while something of the panel stands over the whole page. */
         hide: (hidden) => { dock.style.visibility = hidden ? 'hidden' : ''; },
-        /* An issue is begun in the panel: a dot on the disc says so. */
+        /* An issue is begun in the panel: the disc shows a pen instead of the mark. */
         begun: (begun) => button.toggleAttribute('data-begun', begun),
+        /* Issues were already reported from this page: their number on the disc, and the sentence that says it for who cannot see it. */
+        count: (count, sentence) => {
+            button.toggleAttribute('data-count', count > 0);
+            if (count > 0) {
+                counter.textContent = count > 99 ? '99+' : String(count);
+            }
+            if (count > 0 && sentence) {
+                button.setAttribute('aria-description', sentence);
+            } else {
+                button.removeAttribute('aria-description');
+            }
+        },
     };
 }
 
@@ -298,7 +315,8 @@ button:focus-visible { outline: 2px solid #a5b4fc; outline-offset: 2px; }
 .dock[data-dragging] button { scale: 1.08; cursor: grabbing; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .18), 0 2px 4px rgba(0, 0, 0, .3), 0 18px 36px -8px rgba(0, 0, 0, .6); }
 .mark { flex: none; display: grid; place-items: center; width: ${SIZE}px; height: ${SIZE}px; }
 .mark svg { grid-area: 1 / 1; transition: opacity .2s, rotate .3s cubic-bezier(.2, 1.2, .3, 1), scale .3s cubic-bezier(.2, 1.2, .3, 1); }
-.close, button[aria-expanded="true"] .logo { opacity: 0; scale: .5; }
+.close, .pen, button[aria-expanded="true"] .logo, button[data-begun] .logo { opacity: 0; scale: .5; }
+button[data-begun][aria-expanded="false"] .pen { opacity: 1; scale: 1; }
 .close { rotate: -90deg; }
 button[aria-expanded="true"] .logo { rotate: 90deg; }
 button[aria-expanded="true"] .close { opacity: 1; scale: 1; rotate: 0deg; }
@@ -316,8 +334,8 @@ button[aria-expanded="false"]:focus-visible .label span { opacity: 1; }
 .anchors[data-shown] { opacity: 1; }
 .anchors i { position: absolute; left: ${-SIZE / 2}px; top: ${-SIZE / 2}px; width: ${SIZE}px; height: ${SIZE}px; border-radius: 50%; background: rgba(22, 22, 26, .45); box-shadow: 0 0 0 5px rgba(255, 255, 255, .6); scale: .2; transition: scale .25s cubic-bezier(.2, 1.2, .3, 1), background-color .2s, box-shadow .2s; }
 .anchors i[data-near] { scale: 1.15; background: rgba(99, 102, 241, .16); box-shadow: 0 0 0 1.5px rgba(99, 102, 241, .85); }
-.begun { position: absolute; right: 1px; top: 1px; width: 10px; height: 10px; border-radius: 50%; background: #a5b4fc; box-shadow: 0 0 0 2px ${FILL}; pointer-events: none; scale: 0; transition: scale .25s cubic-bezier(.2, 1.2, .3, 1), box-shadow .2s; }
-button:hover + .begun { box-shadow: 0 0 0 2px ${FILL_OVER}; }
-button[data-begun][aria-expanded="false"] + .begun { scale: 1; }
+.count { position: absolute; right: -4px; top: -4px; box-sizing: border-box; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: #a5b4fc; color: ${FILL}; font: 700 11px/18px system-ui, -apple-system, "Segoe UI", sans-serif; text-align: center; font-variant-numeric: tabular-nums; box-shadow: 0 0 0 2px ${FILL}; pointer-events: none; scale: 0; transition: scale .25s cubic-bezier(.2, 1.2, .3, 1), box-shadow .2s; }
+button:hover ~ .count { box-shadow: 0 0 0 2px ${FILL_OVER}; }
+button[data-count][aria-expanded="false"] ~ .count { scale: 1; }
 @keyframes cairn-arrive { from { opacity: 0; scale: .6; } }
 `;
