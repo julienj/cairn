@@ -67,7 +67,7 @@ const COMMANDS = {
 
 /*
  * A code block with the menu of its language in its corner, shown when
- * the block is hovered (always on a touch screen): the language
+ * the block is hovered or holds the caret (always on a touch screen): the language
  * is what the markdown writes after the fence (```php), and a name the
  * highlighter does not know is kept as it was typed.
  */
@@ -80,19 +80,31 @@ const codeBlock = (labels) =>
                 const select = document.createElement('select');
                 select.contentEditable = 'false';
                 select.setAttribute('aria-label', labels.language);
-                select.className = 'absolute right-1.5 top-1.5 rounded border-0 bg-transparent py-0.5 pl-2 pr-7 font-sans text-xs text-code-comment opacity-0 transition-opacity hover:text-code-text focus:text-code-text focus:opacity-100 focus:ring-1 focus:ring-focus group-hover/code:opacity-100 [@media(hover:none)]:opacity-100';
+                select.className = 'absolute right-1.5 top-1.5 z-10 rounded border-0 bg-transparent py-0.5 pl-2 pr-7 font-sans text-xs text-code-comment opacity-0 transition-opacity hover:text-code-text focus:text-code-text focus:opacity-100 focus:ring-1 focus:ring-focus group-hover/code:opacity-100 group-data-caret/code:opacity-100 [@media(hover:none)]:opacity-100';
                 const pre = document.createElement('pre');
                 const code = document.createElement('code');
                 pre.append(code);
                 dom.append(select, pre);
 
+                // The options are built again when the language changes, not at each key typed in the block.
+                let shown;
                 const show = (language) => {
+                    select.disabled = !editor.isEditable;
+                    if (language === shown) {
+                        return;
+                    }
+                    shown = language;
                     const names = !language || LANGUAGES.includes(language) ? LANGUAGES : [language, ...LANGUAGES];
                     select.replaceChildren(new Option(labels.plain, ''), ...names.map((name) => new Option(name, name)));
                     select.value = language ?? '';
-                    select.disabled = !editor.isEditable;
                 };
                 show(node.attrs.language);
+                // The menu stays while the caret is in the block: nobody finds it by hovering what they are typing in.
+                const caret = () => {
+                    const { $from } = editor.state.selection;
+                    dom.toggleAttribute('data-caret', editor.isFocused && $from.parent.type === node.type && $from.before() === getPos());
+                };
+                editor.on('transaction', caret);
                 select.addEventListener('change', () => {
                     editor.commands.command(({ tr }) => {
                         tr.setNodeMarkup(getPos(), undefined, { language: select.value || null });
@@ -113,6 +125,7 @@ const codeBlock = (labels) =>
                     // The menu is ours: the editor neither takes its keys nor reads its changes.
                     stopEvent: (event) => event.target === select,
                     ignoreMutation: (mutation) => !code.contains(mutation.target),
+                    destroy: () => editor.off('transaction', caret),
                 };
             };
         },
@@ -260,7 +273,8 @@ export default class extends Controller {
         if (!this.editor.isEditable) {
             return;
         }
-        this.editor.chain().focus().extendMarkRange('link').run();
+        // The focus goes to the field, at once: asked for the editor from a button, it would come a frame later and close the panel.
+        this.editor.chain().extendMarkRange('link').run();
         const { from, to } = this.editor.state.selection;
         const start = this.editor.view.coordsAtPos(from);
         const end = this.editor.view.coordsAtPos(to);
@@ -380,12 +394,12 @@ export default class extends Controller {
      * read as the markdown it is, blocks included; the editor alone only
      * reads what stands in a line. What was copied from a page comes with
      * its HTML and is left to the editor, as is anything pasted in a code
-     * block. A code editor sends HTML too, of its colours: its text is
-     * what counts.
+     * block, and what a code editor copied, which sends HTML too: code is
+     * not markdown.
      */
     pasteMarkdown(data) {
         const text = data?.getData('text/plain') ?? '';
-        const formatted = data?.types.includes('text/html') && !data.types.includes('vscode-editor-data');
+        const formatted = data?.types.includes('text/html');
         if (formatted || this.editor.isActive('codeBlock') || !MARKDOWN_BLOCK.test(text)) {
             return false;
         }
