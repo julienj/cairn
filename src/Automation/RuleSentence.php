@@ -64,6 +64,9 @@ final class RuleSentence
             TriggerType::CommitsPushed => '' === $trigger->text('branch')
                 ? $this->translator->trans($key.'_any')
                 : $this->translator->trans($key, ['%branch%' => $trigger->text('branch')]),
+            TriggerType::Deployed => '' === $trigger->text('environment')
+                ? $this->translator->trans($key.'_any')
+                : $this->translator->trans($key, ['%environment%' => $trigger->text('environment')]),
             default => $this->translator->trans($key),
         };
     }

@@ -156,7 +156,7 @@ final class RuleType extends AbstractType
                 'attr' => ['min' => 1, 'max' => RuleChecker::MAX_DAYS, 'aria-label' => $this->translator->trans('automation.form.days')],
                 'constraints' => [new NotBlank(), new Range(min: 1, max: RuleChecker::MAX_DAYS)],
             ]],
-            // A name to match (a branch), not a text to write.
+            // A name to match (a branch, an environment), not a text to write.
             ParameterKind::Text === $parameter->kind && !$parameter->required => [TextType::class, [
                 'label' => false,
                 'required' => false,

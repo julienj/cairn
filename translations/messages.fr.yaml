@@ -2082,6 +2082,9 @@ automation:
         branch: Branche (toutes si vide)
         branch_placeholder: main
         branch_help: "Nom de la branche, tel qu'il est dans le dépôt. Laissez vide pour toutes les branches."
+        environment: Environnement (tous si vide)
+        environment_placeholder: production
+        environment_help: "Nom de l'environnement, tel que votre CI le signale, majuscules comprises. Laissez vide pour tous les environnements."
         referent_today: "Aujourd'hui : %name%."
         referent_missing: "Personne aujourd'hui : l'action est sautée tant qu'un référent n'est pas désigné."
         referent_unavailable: "%name% est désigné mais ne répond pas aujourd'hui (compte désactivé, ou autre rôle depuis) : l'action est sautée."
@@ -2103,6 +2106,7 @@ automation:
         merge_request_opened: Une merge request / pull request est ouverte
         merge_request_merged: Une merge request / pull request est fusionnée
         merge_request_closed: Une merge request / pull request est fermée sans être fusionnée
+        deployed: La demande est déployée
     condition:
         actor: La personne qui a agi
         assignee: La demande est assignée
@@ -2159,6 +2163,8 @@ automation:
             merge_request_opened: Quand une merge request / pull request est ouverte
             merge_request_merged: Quand une merge request / pull request est fusionnée
             merge_request_closed: Quand une merge request / pull request est fermée sans être fusionnée
+            deployed: "Quand la demande est déployée sur « %environment% »"
+            deployed_any: Quand la demande est déployée
         if:
             actor:
                 internal: la personne qui a agi est un utilisateur interne
@@ -2219,6 +2225,7 @@ automation:
             merge_request_opened: une merge request / pull request ouverte
             merge_request_merged: une merge request / pull request fusionnée
             merge_request_closed: une merge request / pull request fermée
+            deployed: un déploiement
             rule: une autre règle
         outcome:
             applied: Appliquée

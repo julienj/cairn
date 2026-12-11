@@ -31,6 +31,7 @@ use App\Message\Command\Budget\AddBudgetLine;
 use App\Message\Command\Budget\CreateBudget;
 use App\Message\Command\Budget\UpdateBudget;
 use App\Message\Command\Forge\RecordCommits;
+use App\Message\Command\Forge\RecordDeployment;
 use App\Message\Command\Forge\RecordMergeRequest;
 use App\Message\Command\Issue\AddComment;
 use App\Message\Command\Issue\ApplyTransition;
@@ -244,6 +245,25 @@ final class RuleEngineTest extends KernelTestCase
         self::assertCount(1, $this->runs($closed));
         self::assertCount(1, $this->runs($merged), 'a merged request is final, delivered twice it counts once');
         self::assertNull($this->runs($merged)[0]->getActor());
+    }
+
+    public function testADeploymentRunsTheRulesOfItsEnvironment(): void
+    {
+        $repository = (int) (new ForgeTestSupport($this->entityManager))->link($this->fixtures->access->shop)->getId();
+        $production = $this->rule('On production', [TriggerType::Deployed, ['environment' => 'production']], [], [[ActionType::Comment, ['body' => 'Live.']]]);
+        $any = $this->rule('On any', [TriggerType::Deployed, []], [], [[ActionType::SetCriticality, ['criticality' => 'high']]]);
+        $issue = $this->fixtures->createIssue($this->fixtures->client);
+
+        $this->commands->dispatch(new RecordDeployment($repository, $issue->getKey(), 'staging', 'da1560886d4f094c3e6c9ef40349f7d38b5d27d7'));
+        self::assertSame([], $this->runs($production), 'another environment');
+        self::assertCount(1, $this->runs($any));
+        self::assertSame(Criticality::High, $issue->getCriticality());
+
+        $this->commands->dispatch(new RecordDeployment($repository, $issue->getKey(), 'production', 'da1560886d4f094c3e6c9ef40349f7d38b5d27d7'));
+        $runs = $this->runs($production);
+        self::assertCount(1, $runs);
+        self::assertSame(TriggerType::Deployed->value, $runs[0]->getTrigger());
+        self::assertNull($runs[0]->getActor(), 'the CI acted');
     }
 
     public function testTheTriggersDoNotDependOnTheForge(): void

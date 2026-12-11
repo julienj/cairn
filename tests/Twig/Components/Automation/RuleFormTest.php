@@ -104,6 +104,20 @@ final class RuleFormTest extends KernelTestCase
         self::assertStringNotContainsString('automation_rule[trigger][params][branch]', $render, 'the value of the type the row had is gone');
     }
 
+    public function testADeploymentIsLimitedToAnEnvironmentTheCiNames(): void
+    {
+        $component = $this->component();
+
+        $render = (string) $component->set('automation_rule.trigger.type', 'deployed')->render();
+        self::assertStringContainsString('name="automation_rule[trigger][params][environment]"', $render);
+        self::assertStringContainsString('placeholder="production"', $render);
+        self::assertStringContainsString('as your CI reports it', $render);
+        self::assertStringContainsString('When the issue is deployed: assign it to', $render, 'any environment when none is named');
+
+        $render = (string) $component->set('automation_rule.trigger.params.environment', 'production')->render();
+        self::assertStringContainsString('When the issue is deployed to “production”', $render);
+    }
+
     public function testAStepIsChosenAmongSeveralWhateverTheWorkflow(): void
     {
         $component = $this->component();
