@@ -36,6 +36,7 @@
                 <twig:block name="head">
                     <th class="px-4 py-2 text-left font-medium">{{ 'admin.user.column.user'|trans }}</th>
                     <th class="px-3 py-2 text-left font-medium w-28">{{ 'admin.user.column.type'|trans }}</th>
+                    <th class="px-3 py-2 text-left font-medium w-44">{{ 'admin.user.column.sign_in'|trans }}</th>
                     <th class="px-4 py-2 text-left font-medium w-28">{{ 'admin.user.column.state'|trans }}</th>
                 </twig:block>
                 {% for user in users.items %}
@@ -45,16 +46,16 @@
                                 <twig:User:Identity :user="user" :type="false">
                                     <twig:block name="badges">
                                         {% if user.admin %}<twig:Ui:Badge tone="indigo" size="sm">{{ 'admin.user.admin_badge'|trans }}</twig:Ui:Badge>{% endif %}
-                                        {% if user.hasTotp %}<twig:Ui:Badge tone="emerald" size="sm" icon="shield-check" data-test="two-factor-badge">{{ 'admin.user.two_factor.badge'|trans }}</twig:Ui:Badge>{% endif %}
                                     </twig:block>
                                 </twig:User:Identity>
                             </a>
                         </td>
                         <td class="sm:px-3 sm:py-2.5 order-2 text-xs {{ user.internal ? 'text-body' : 'text-muted' }}">{{ (user.internal ? 'admin.user.type.internal' : 'admin.user.type.external')|trans }}</td>
-                        <td class="sm:px-4 sm:py-2.5 order-3 ml-auto sm:ml-0">
+                        <td class="sm:px-3 sm:py-2.5 order-3"><twig:User:SignIn :user="user" :provider="ssoName" /></td>
+                        <td class="sm:px-4 sm:py-2.5 order-4 ml-auto sm:ml-0">
                             {% if not user.active %}
                                 <twig:Ui:Badge>{{ 'admin.user.state.deactivated'|trans }}</twig:Ui:Badge>
-                            {% elseif user.awaitsPassword %}
+                            {% elseif user.awaitsFirstSignIn %}
                                 <twig:Ui:Badge tone="amber">{{ 'admin.user.state.invited'|trans }}</twig:Ui:Badge>
                             {% else %}
                                 <twig:Ui:Badge tone="emerald">{{ 'admin.user.state.active'|trans }}</twig:Ui:Badge>

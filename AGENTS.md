@@ -52,7 +52,12 @@ without its Doctrine bridge), `symfony/mcp-bundle`, Mercure
   `/login/sso` does not exist. How an account signs in is the
   administration's choice (`User::$authMethod`: password or SSO), one or
   the other: an account of the provider holds no password and gets no
-  password link, and the provider opens no account that has one. Nobody
+  password link, and the provider opens no account that has one. Its
+  mails are the same (`AccountMailer`), their link going to the provider
+  instead: the invitation, sent until it first signs in
+  (`User::awaitsFirstSignIn()`) and again when its method changes, and
+  the answer to "Forgot password?", held to the pace of a reset link
+  (`sso_reminder` limiter). Nobody
   is created at sign-in and no claim grants a role:
   `Security/OidcUserProvider` finds the account by the subject of the
   provider, the first time by the address it vouches for (`email_verified`
@@ -723,6 +728,19 @@ src/
   adds the keys of a shortcut; a hint names the key with `<twig:Ui:ModKey
   />` (⌘ on a Mac, Ctrl elsewhere, `platform` controller), never with a
   `⌘` in a translation.
+- **Everything is done from the keyboard, and the focus is always seen.**
+  What the keyboard reaches is outlined by one rule of `@layer base`, in
+  the `focus` colour: a component writes a focus style only when that
+  outline cannot be drawn on it (a field has its ring; a hidden radio or
+  checkbox outlines its label with `has-[:focus-visible]`), never
+  `focus:outline-none` alone. The form theme ties a field to its label,
+  its help and its errors (`aria-describedby`, `aria-invalid`), and the
+  first field refused gets the focus (`first-error`). A dialog keeps the
+  Tab key and gives the focus back to what opened it. A group of tools
+  is one stop of the Tab key, its tools reached with the arrows (the
+  toolbar of the editor); what is dragged also moves with the arrows
+  (`sortable#nudge`). The first stop of a page skips to its content
+  (`Ui:Layout:Shell`).
 - **A person is drawn by one of three components, never by hand.**
   `User:Avatar` is the face alone; `User:Line` is who one chooses in a
   list (a menu, a picker, the options of a filter), with or without the

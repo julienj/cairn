@@ -35,7 +35,7 @@ final class SignInMethodTest extends WebTestCase
         $this->client->loginUser($this->scene->user('julie.admin@cairn.test'));
     }
 
-    public function testAnAccountCreatedForTheProviderIsNotInvited(): void
+    public function testAnAccountCreatedForTheProviderIsInvitedThere(): void
     {
         $this->client->request('GET', '/admin/users/new');
         self::assertSelectorTextContains('form', 'Acme ID');
@@ -50,11 +50,13 @@ final class SignInMethodTest extends WebTestCase
         $ines = $this->account('ines@cairn.test');
         self::assertResponseRedirects('/admin/users/'.$ines->getId());
         self::assertTrue($ines->usesSso());
-        self::assertEmailCount(0);
+        self::assertEmailCount(1);
+        self::assertEmailHtmlBodyContains(self::getMailerMessage() ?? self::fail('no mail'), 'Sign in with Acme ID');
 
         $this->client->followRedirect();
         self::assertSelectorTextContains('main', 'has not signed in with Acme ID yet');
-        self::assertSelectorNotExists('form[action$="/invite"]', 'no invitation to send again');
+        $this->client->submitForm('Resend the invitation');
+        self::assertEmailCount(2, message: 'sent again');
     }
 
     public function testAnAccountCreatedWithAPasswordIsInvitedAsBefore(): void
@@ -86,9 +88,26 @@ final class SignInMethodTest extends WebTestCase
         $this->client->request('GET', $url);
         $this->client->submitForm('Save', ['user[authMethod]' => 'password']);
         $claire = $this->account('claire.martin@maison-dupont.test');
-        self::assertTrue($claire->awaitsPassword());
+        self::assertTrue($claire->awaitsFirstSignIn());
         $this->client->followRedirect();
         self::assertSelectorExists('form[action$="/invite"]', 'to be invited, since it has no password any more');
+    }
+
+    public function testTheListSaysWhichAccountsSignInWithTheProvider(): void
+    {
+        $this->client->request('GET', '/admin/users');
+        self::assertSelectorNotExists('tbody [data-sign-in="sso"]', 'every account of the scene has a password');
+
+        $claire = $this->scene->user('claire.martin@maison-dupont.test');
+        $this->client->request('GET', '/admin/users/'.$claire->getId());
+        $this->client->submitForm('Save', ['user[authMethod]' => 'sso']);
+
+        $this->client->request('GET', '/admin/users');
+        self::assertSelectorCount(1, 'tbody [data-sign-in="sso"]');
+        self::assertSelectorTextContains('tbody tr:has([data-sign-in="sso"])', 'Claire');
+        self::assertSelectorTextContains('tbody [data-sign-in="sso"]', 'Acme ID');
+        $this->client->request('GET', '/admin/users/'.$claire->getId());
+        self::assertSelectorTextContains('main [data-sign-in="sso"]', 'Acme ID');
     }
 
     private function account(string $email): User

@@ -317,6 +317,7 @@ filter:
     clear_one: Retirer ce filtre
 
 nav:
+    skip: Aller au contenu
     home: Accueil
     my_issues: Mes demandes
     projects: Projets
@@ -443,6 +444,7 @@ projects:
     no_match: Aucun projet ne correspond.
 
 editor:
+    toolbar: Mise en forme
     bold: Gras
     italic: Italique
     strike: Barré
@@ -701,21 +703,25 @@ admin:
         new_help: La personne reçoit une invitation par e-mail et y choisit son mot de passe.
         create_and_invite: Créer et inviter
         create: Créer le compte
-        created_sso: "Compte de %name% créé. Aucun mail n'est parti : la connexion se fait avec %provider%."
         sso_pending: "Ce compte ne s'est pas encore connecté avec %provider% : il y sera retrouvé par son adresse, %email%."
         two_factor:
-            badge: 2FA
             title: Double authentification
             help: "Ce compte utilise une application d'authentification. Si la personne a perdu son téléphone, réinitialisez-la : elle se connecte avec son mot de passe et la configure de nouveau."
             reset: Réinitialiser
             reset_confirm: "Réinitialiser le second facteur de %name% ?"
             reset_done: "Le second facteur de %name% a été réinitialisé."
+        sign_in:
+            password: Mot de passe
+            with_two_factor: avec 2FA
+            without_two_factor: sans 2FA
+            to_choose: à choisir
+            sso: SSO
         auth_method:
             label: Méthode de connexion
             password: Mot de passe
             sso: '%name%'
-            help_new: "Avec un mot de passe, la personne reçoit une invitation par mail et le choisit. Avec %name%, aucun mail ne part : elle s'y connecte, avec cette adresse e-mail."
-            help: "Passer à %name% supprime le mot de passe du compte et le déconnecte partout. Revenir au mot de passe laisse le compte sans mot de passe : envoyez une invitation."
+            help_new: "Dans les deux cas, la personne reçoit une invitation par mail : pour choisir son mot de passe, ou pour se connecter avec %name%, avec cette adresse e-mail."
+            help: "Passer à %name% supprime le mot de passe du compte et le déconnecte partout. Revenir au mot de passe laisse le compte sans mot de passe. Dans les deux cas, la personne reçoit une invitation par mail."
         created: 'Compte de %name% créé, une invitation a été envoyée à %email%.'
         invitation_pending: "L'invitation envoyée à %email% n'a pas encore été acceptée : le compte n'a pas de mot de passe et ne peut pas se connecter."
         invitation_resend: Renvoyer l'invitation
@@ -738,6 +744,7 @@ admin:
         column:
             user: Utilisateur
             type: Type
+            sign_in: Connexion
             state: État
         type:
             label: Type
@@ -763,7 +770,7 @@ admin:
             fields: 'Champs et liens'
             history: 'Historique'
         moved: 'Ordre enregistré.'
-        drag: 'Glisser pour réordonner'
+        drag: 'Glisser pour réordonner, ou flèches haut et bas'
         edit: 'Modifier'
         save: 'Enregistrer'
         create: 'Créer'
@@ -1200,7 +1207,7 @@ admin:
         team_holds_issues: '{1}Une demande est affectée à l''équipe %name% : affectez-la d''abord à quelqu''un d''autre.|]1,Inf[ %count% demandes sont affectées à l''équipe %name% : affectez-les d''abord à quelqu''un d''autre.'
         team_not_wider: 'Le rôle « %role% » n''élargit pas le rôle « %inherited% » que l''équipe tient sur l''espace.'
         deactivated: "%name% est désactivé : réactivez d'abord le compte."
-        already_activated: '%name% a déjà choisi un mot de passe : « Mot de passe oublié ? » sur la page de connexion lui en donne un nouveau.'
+        already_activated: "%name% s'est déjà connecté : « Mot de passe oublié ? » sur la page de connexion lui indique comment revenir."
         not_member: "%name% n'a aucun rôle sur %project%."
         signs_in_with_sso: "%name% se connecte par le fournisseur d'identité : il n'y a pas de mot de passe à choisir."
         sso_not_configured: "Cette instance n'a pas de fournisseur d'identité par lequel se connecter."
@@ -1259,7 +1266,7 @@ project:
             create: Créer la catégorie
             created: 'Catégorie « %name% » créée.'
             empty: Aucune catégorie. Créez-en une pour que des demandes puissent être déposées.
-            drag: Glisser pour réordonner
+            drag: 'Glisser pour réordonner, ou flèches haut et bas'
             issue_count: '{0}aucune demande|{1}1 demande|]1,Inf[ %count% demandes'
             archived_badge: Archivée
             private_badge: Réservée aux internes
@@ -2243,10 +2250,11 @@ email:
     invitation:
         subject: Votre compte Cairn
         greeting: 'Bonjour %name%,'
-        text: Un compte a été créé pour vous sur Cairn, où vous suivrez les demandes de vos projets. Choisissez votre mot de passe pour vous connecter.
+        text: Vous avez un compte sur Cairn, où vous suivez les demandes de vos projets. Choisissez votre mot de passe pour vous connecter.
         button: Choisir mon mot de passe
         validity: 'Ce lien est valable %days% jours. Passé ce délai, demandez-en un nouveau avec « Mot de passe oublié ? » sur la page de connexion.'
-        footer: "Ce message a été envoyé à %email% parce qu'un compte a été créé pour cette adresse. Si vous ne l'attendiez pas, vous pouvez l'ignorer."
+        footer: "Ce message a été envoyé à %email% parce qu'un compte existe sur Cairn pour cette adresse. Si vous ne l'attendiez pas, vous pouvez l'ignorer."
+        text_sso: 'Vous avez un compte sur Cairn, où vous suivez les demandes de vos projets. Vous vous connectez avec %provider%, avec cette adresse : %email%.'
     password_reset:
         subject: Votre mot de passe Cairn
         greeting: 'Bonjour %name%,'
@@ -2254,6 +2262,8 @@ email:
         button: Choisir un nouveau mot de passe
         validity: Ce lien est valable une heure et une seule fois.
         footer: Si vous n'êtes pas à l'origine de cette demande, ignorez ce message ; votre mot de passe reste inchangé.
+        text_sso: "Vous avez demandé un nouveau mot de passe, mais votre compte n'en a pas sur Cairn : vous vous connectez avec %provider%, avec cette adresse : %email%."
+        footer_sso: Si vous n'êtes pas à l'origine de cette demande, ignorez ce message.
 
 error:
     code: 'Erreur %code%'

@@ -15,7 +15,7 @@
             {{ reprise_entry_script_tags('app', attributes={'data-turbo-track': 'reload'}) }}
         {% endblock %}
     </head>
-    <body class="min-h-screen bg-canvas text-body text-sm antialiased" data-controller="platform">
+    <body class="min-h-screen bg-canvas text-body text-sm antialiased" data-controller="platform first-error">
         {% block body %}{% endblock %}
         {# Drawn once for every page: the tooltip, the figure a picture opens in, and the button that copies a code block. #}
         <twig:Ui:Tooltip />

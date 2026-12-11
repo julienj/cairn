@@ -63,7 +63,7 @@
                                 <div class="flex items-center gap-2.5" role="group" aria-label="{{ 'widget.capture.colours'|trans }}">
                                     {# The colours of the drawing, which are those of the image and not of the theme. #}
                                     {% for colour, value in { red: '#e11d48', orange: '#f97316', green: '#16a34a', blue: '#2563eb', black: '#111827', white: '#ffffff' } %}
-                                        <button type="button" title="{{ ('widget.capture.colour.' ~ colour)|trans }}" aria-label="{{ ('widget.capture.colour.' ~ colour)|trans }}" aria-pressed="false" class="h-5 w-5 rounded-full ring-1 ring-line-strong ring-offset-2 ring-offset-surface aria-pressed:ring-2 aria-pressed:ring-brand focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-line" data-colour="{{ value }}" data-widget-capture-target="colour" data-widget-capture-colour-param="{{ value }}" data-action="widget-capture#pick"></button>
+                                        <button type="button" title="{{ ('widget.capture.colour.' ~ colour)|trans }}" aria-label="{{ ('widget.capture.colour.' ~ colour)|trans }}" aria-pressed="false" class="h-5 w-5 rounded-full ring-1 ring-line-strong ring-offset-2 ring-offset-surface aria-pressed:ring-2 aria-pressed:ring-brand" data-colour="{{ value }}" data-widget-capture-target="colour" data-widget-capture-colour-param="{{ value }}" data-action="widget-capture#pick"></button>
                                     {% endfor %}
                                 </div>
                                 <twig:Ui:IconButton icon="undo-2" :label="'widget.capture.undo'|trans" data-widget-capture-target="undo" data-action="widget-capture#undo" />

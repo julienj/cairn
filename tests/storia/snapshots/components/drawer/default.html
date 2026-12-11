@@ -1,7 +1,7 @@
 <div data-controller="drawer" >
             <button type="button" data-action="drawer#open" class="inline-flex h-8 items-center rounded-md bg-brand-solid px-3 text-sm font-medium text-white">Invite</button>
         <div data-drawer-target="backdrop" data-action="click->drawer#close" class="hidden fixed inset-0 z-40 bg-black/10"></div>
-    <div data-drawer-target="panel" class="fixed inset-y-0 right-0 z-50 w-full sm:w-[30rem] translate-x-full bg-overlay shadow-2xl border-l border-line transition-transform duration-200 flex flex-col" role="dialog" aria-label="Invite users">
+    <div data-drawer-target="panel" class="fixed inset-y-0 right-0 z-50 w-full sm:w-[30rem] translate-x-full bg-overlay shadow-2xl border-l border-line transition-transform duration-200 flex flex-col" role="dialog" aria-label="Invite users" inert>
         <div class="flex items-center gap-2 border-b border-line px-4 h-12">
             <h2 class="font-semibold text-strong">Invite users</h2>
             <button type="button" data-action="drawer#close" class="ml-auto rounded p-1 text-muted hover:bg-sunken" aria-label="Close"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" height="1em" width="1em" class="h-4 w-4" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 6L6 18M6 6l12 12"></path></svg></button>

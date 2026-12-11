@@ -15,11 +15,12 @@ use App\Security\Permission;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 
 /**
- * Only an active account without a password is invited: whoever has one
- * uses "Forgot password?", and an account the identity provider signs in
- * has none to choose. A manager invites from their project a direct
- * member of it. Issuing the token flushes (the bundle's doing, inside
- * the transaction of the bus) and the mail is queued on the same
+ * Only an active account that never signed in is invited: whoever did
+ * uses "Forgot password?", or their provider. The invitation sets a
+ * password, or, for an account the identity provider signs in, which has
+ * none to choose, sends it there. A manager invites from their project a
+ * direct member of it. Issuing the token flushes (the bundle's doing,
+ * inside the transaction of the bus) and the mail is queued on the same
  * connection: it leaves only if the command commits.
  */
 #[AsMessageHandler(bus: 'command.bus')]
@@ -50,13 +51,10 @@ final class InviteUserHandler
         if (!$user->isActive()) {
             throw UserException::deactivated($user->getFullName());
         }
-        if ($user->usesSso()) {
-            throw UserException::signsInWithSso($user->getFullName());
-        }
-        if ($user->hasPassword()) {
+        if (!$user->awaitsFirstSignIn()) {
             throw UserException::alreadyActivated($user->getFullName());
         }
 
-        $this->mailer->sendInvitation($user, $this->tokens->issueInvitation($user));
+        $this->mailer->sendInvitation($user, $user->usesSso() ? null : $this->tokens->issueInvitation($user));
     }
 }

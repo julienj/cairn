@@ -1,6 +1,6 @@
 {# Free text with suggestions: the list under the field narrows as the user types, a click or Enter fills the field, anything else typed stays. `suggestions` is the list of strings offered. `model` becomes the input's `data-model` in a live component; `invalid` turns the border red. The control's attributes (`name`, `value`, `id`…) go to the input. #}
 {% props suggestions = [], invalid = false, model = null %}
-{% set comboboxControlAttributes = ['name', 'value', 'id', 'placeholder', 'required', 'disabled', 'maxlength', 'aria-describedby'] %}
+{% set comboboxControlAttributes = ['name', 'value', 'id', 'placeholder', 'required', 'disabled', 'maxlength', 'aria-describedby', 'aria-invalid'] %}
 {% set comboboxClasses = html_cva(base: 'relative') %}
 {% set comboboxInputClasses = html_cva(
     base: 'mt-1 w-full h-9 rounded-md border border-line-strong bg-surface px-3 text-sm focus:border-focus focus:outline-none focus:ring-2 focus:ring-brand-line disabled:cursor-not-allowed disabled:bg-subtle disabled:text-muted',

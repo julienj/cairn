@@ -57,7 +57,7 @@
                 {% set accessRolesLabel = (row.source == 'project' ? 'project.access.role_menu' : 'project.access.widen_menu')|trans %}
                 {% if row.kind == 'person' %}
                     {% set accessUser = row.user %}
-                    {% set accessPending = accessUser.awaitsPassword %}
+                    {% set accessPending = accessUser.awaitsFirstSignIn %}
                     {# The access the project gave, which is taken back; with no effect when a broader role came from elsewhere. #}
                     {% set accessOwn = row.source == 'project' ? row.membership : row.idle %}
                     {% set accessNotes = [] %}

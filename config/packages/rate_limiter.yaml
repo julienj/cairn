@@ -18,6 +18,13 @@ framework:
             policy: sliding_window
             limit: 120
             interval: '1 minute'
+        # What "Forgot password?" mails an account the identity provider signs in, which has no
+        # link to hold it back (RequestPasswordResetHandler): as often as a reset link,
+        # the `throttle_limit` of reset_password.yaml.
+        sso_reminder:
+            policy: fixed_window
+            limit: 1
+            interval: '5 minutes'
         # The password changes one account may try (Controller/AccountController):
         # whoever sits at an open session cannot guess the current password at will.
         password_change:

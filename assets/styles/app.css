@@ -360,6 +360,13 @@ a.issue-reference:hover {
     code, pre, kbd {
         font-variant-ligatures: none;
     }
+    /* What the keyboard reaches says so the same way everywhere, in the one colour kept legible on
+       every ground (`focus`). A field draws its own ring instead: the `:focus` of @tailwindcss/forms
+       outweighs this, and so does a utility on the element. */
+    :focus-visible {
+        outline: 2px solid var(--color-focus);
+        outline-offset: 2px;
+    }
     /* Clipped while it moves and while it is closed only: a menu opened inside must be free to go past the card. */
     details::details-content {
         block-size: 0;

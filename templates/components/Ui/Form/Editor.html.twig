@@ -1,5 +1,6 @@
 {# Rich text written as markdown (editor controller). The content block is the markdown; `name` goes to the hidden textarea that carries it (never `required`: the browser cannot point at a hidden field, the server validates), everything else to the root, where `editor:submit` and `editor:cancel` arrive.
    `model` becomes the textarea's `data-model` inside a live component: passed as a plain `data-model` attribute, Live would bind the editor itself to the parent.
+   The toolbar is one stop of the Tab key, its tools reached with the arrows, so that the text is two Tabs from the field before it. The text takes its name from the label written for the `id` of the root, or from the `aria-label` or `aria-labelledby` given there.
    Without the suggestion URLs, `#` and `@` are plain text; without `uploadUrl`, pasted images are refused. #}
 {% props placeholder = '', issuesUrl = '', usersUrl = '', uploadUrl = '', rows = 4, invalid = false, autofocus = false, disabled = false, model = null %}
 {% set editorClasses = html_cva(
@@ -34,9 +35,9 @@
      data-editor-autofocus-value="{{ autofocus ? 'true' : 'false' }}"
      data-editor-editable-value="{{ disabled ? 'false' : 'true' }}"
      {{ attributes.without('name', 'required') }}>
-    <div class="flex flex-wrap items-center gap-0.5 border-b border-line px-1.5 py-1" role="toolbar" data-live-ignore>
+    <div class="flex flex-wrap items-center gap-0.5 border-b border-line px-1.5 py-1" role="toolbar" aria-label="{{ 'editor.toolbar'|trans }}" data-action="keydown->editor#roam" data-live-ignore>
         {% for editorTool in editorTools %}
-            <button type="button" {{ disabled ? 'disabled' }} title="{{ ('editor.' ~ editorTool.command)|trans }}" aria-label="{{ ('editor.' ~ editorTool.command)|trans }}" aria-pressed="false"
+            <button type="button" {{ disabled ? 'disabled' }} tabindex="{{ loop.first ? 0 : -1 }}" title="{{ ('editor.' ~ editorTool.command)|trans }}" aria-label="{{ ('editor.' ~ editorTool.command)|trans }}" aria-pressed="false"
                     data-editor-target="button" data-action="editor#run" data-editor-command-param="{{ editorTool.command }}"
                     class="rounded p-1.5 text-muted hover:bg-sunken hover:text-strong disabled:pointer-events-none disabled:opacity-50 aria-pressed:bg-brand-soft aria-pressed:text-brand">
                 {{ ux_icon('lucide:' ~ editorTool.icon, { class: 'h-4 w-4' }) }}

@@ -24,7 +24,10 @@ import { LANGUAGES, declaredOnly } from '../highlighting.js';
  * a link that exists is changed or taken off.
  * Mod+Enter and Escape are dispatched as `editor:submit` and
  * `editor:cancel` for the page to act on; `reset` empties it when the
- * page asks (a comment was posted). Lazy: TipTap and ProseMirror
+ * page asks (a comment was posted). The text is a named field for a
+ * screen reader: it takes the `aria-*` written on the root, and the label
+ * written for the `id` of the root, which a click brings the caret from.
+ * The toolbar is one stop of the Tab key (`roam`). Lazy: TipTap and ProseMirror
  * are only fetched on a page that has an editor.
  */
 
@@ -204,6 +207,21 @@ export default class extends Controller {
         // A restored page may still hold the previous editor's DOM.
         this.contentTarget.replaceChildren();
 
+        const label = this.element.id ? document.querySelector(`label[for="${CSS.escape(this.element.id)}"]`) : null;
+        const named = { role: 'textbox', 'aria-multiline': 'true' };
+        for (const name of ['aria-label', 'aria-labelledby', 'aria-describedby', 'aria-invalid']) {
+            if (this.element.hasAttribute(name)) {
+                named[name] = this.element.getAttribute(name);
+            }
+        }
+        if (label && !named['aria-label'] && !named['aria-labelledby']) {
+            label.id ||= `${this.element.id}_label`;
+            named['aria-labelledby'] = label.id;
+        }
+        this.label = label;
+        this.onLabel = () => this.editor?.commands.focus();
+        label?.addEventListener('click', this.onLabel);
+
         this.editor = new Editor({
             element: this.contentTarget,
             content: this.inputTarget.value,
@@ -243,7 +261,7 @@ export default class extends Controller {
                 }),
             ],
             editorProps: {
-                attributes: { class: 'prose prose-sm max-w-none min-h-[inherit] focus:outline-none' },
+                attributes: { class: 'prose prose-sm max-w-none min-h-[inherit] focus:outline-none', ...named },
                 handlePaste: (view, event) => this.uploadAll(event.clipboardData?.files) || this.pasteMarkdown(event.clipboardData),
                 handleDrop: (view, event, slice, moved) => !moved && this.uploadAll(event.dataTransfer?.files),
             },
@@ -253,6 +271,7 @@ export default class extends Controller {
     }
 
     disconnect() {
+        this.label?.removeEventListener('click', this.onLabel);
         this.editor?.destroy();
         this.popup?.remove();
     }
@@ -263,6 +282,27 @@ export default class extends Controller {
             return;
         }
         COMMANDS[command]?.(this.editor.chain().focus()).run();
+    }
+
+    /* The arrows go from a tool to the next, Home and End to either end; the one reached is where Tab comes back to. */
+    roam(event) {
+        const tools = this.buttonTargets.filter((button) => !button.disabled);
+        const index = tools.indexOf(event.target);
+        if (index < 0 || event.altKey || event.ctrlKey || event.metaKey) {
+            return;
+        }
+        const next = {
+            ArrowRight: (index + 1) % tools.length,
+            ArrowLeft: (index - 1 + tools.length) % tools.length,
+            Home: 0,
+            End: tools.length - 1,
+        }[event.key];
+        if (undefined === next) {
+            return;
+        }
+        event.preventDefault();
+        tools.forEach((tool, position) => tool.setAttribute('tabindex', position === next ? '0' : '-1'));
+        tools[next].focus();
     }
 
     /*

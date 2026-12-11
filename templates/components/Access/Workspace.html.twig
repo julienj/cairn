@@ -14,7 +14,7 @@
             {% for row in section.rows %}
                 {% if row.kind == 'person' %}
                     {% set accessUser = row.user %}
-                    {% set accessPending = accessUser.awaitsPassword %}
+                    {% set accessPending = accessUser.awaitsFirstSignIn %}
                     {% set accessNote = row.source == 'team' ? 'project.access.by_teams'|trans({ '%teams%': row.teams }) ~ ' · ' ~ 'admin.access.own_role'|trans({ '%role%': row.ownLabel }) : null %}
                     <li class="group px-4 py-2" data-user="{{ accessUser.id }}">
                         <div class="flex flex-wrap items-center gap-3">

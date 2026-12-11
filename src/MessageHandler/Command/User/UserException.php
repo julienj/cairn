@@ -62,7 +62,7 @@ final class UserException extends \DomainException implements TranslatableInterf
 
     public static function alreadyActivated(string $userName): self
     {
-        return new self(\sprintf('%s already has a password.', $userName), 'admin.refused.already_activated', ['%name%' => $userName]);
+        return new self(\sprintf('%s has signed in already.', $userName), 'admin.refused.already_activated', ['%name%' => $userName]);
     }
 
     public static function signsInWithSso(string $userName): self

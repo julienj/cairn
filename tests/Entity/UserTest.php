@@ -33,20 +33,21 @@ final class UserTest extends TestCase
     {
         $user = new User('claire@example.com', 'Claire', 'Martin');
         self::assertFalse($user->usesSso());
-        self::assertTrue($user->awaitsPassword(), 'invited, until it chooses a password');
+        self::assertTrue($user->awaitsFirstSignIn(), 'invited, until it chooses a password');
 
         $user->setPassword('hashed');
         $user->signInWithSso();
         self::assertTrue($user->usesSso());
         self::assertFalse($user->hasPassword(), 'the password goes');
-        self::assertFalse($user->awaitsPassword(), 'and none is expected');
+        self::assertTrue($user->awaitsFirstSignIn(), 'invited, until the provider knows it');
 
         $user->bindSubject('acme-42');
         self::assertSame('acme-42', $user->getOidcSubject());
+        self::assertFalse($user->awaitsFirstSignIn());
 
         $user->signInWithPassword();
         self::assertNull($user->getOidcSubject(), 'what the provider called it is forgotten');
-        self::assertTrue($user->awaitsPassword());
+        self::assertTrue($user->awaitsFirstSignIn());
 
         $this->expectException(\LogicException::class);
         $user->bindSubject('acme-42');

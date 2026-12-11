@@ -11,6 +11,13 @@ import { getComponent } from '@symfony/ux-live-component';
  *     <li data-sortable-target="item" data-sortable-id="12" draggable="true"
  *         data-action="dragstart->sortable#start dragover->sortable#over drop->sortable#drop dragend->sortable#end">
  *
+ * The keyboard does the same from the handle of a row, which Tab reaches (no <button>: Firefox
+ * starts no drag from one): the up
+ * and down arrows move the row by one place, and the handle keeps the
+ * focus, so that a row goes several places in as many presses.
+ *
+ *         <span role="button" tabindex="0" data-action="keydown->sortable#nudge">
+ *
  * Firefox starts a drag only when dragstart sets data, and follows the
  * link inside a dropped row unless the drop is accepted and handled.
  */
@@ -43,17 +50,38 @@ export default class extends Controller {
         event.preventDefault();
     }
 
-    async end() {
+    nudge(event) {
+        const step = { ArrowUp: -1, ArrowDown: 1 }[event.key];
+        if (!step || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) {
+            return;
+        }
+        event.preventDefault();
+        const handle = event.currentTarget;
+        const item = handle.closest('[data-sortable-target="item"]');
+        const other = this.itemTargets[this.itemTargets.indexOf(item) + step];
+        if (!item || !other) {
+            return;
+        }
+        item.parentNode.insertBefore(item, step < 0 ? other : other.nextSibling);
+        // a node that moves loses the focus
+        handle.focus();
+        this.moved(item);
+    }
+
+    end() {
         const item = this.dragged;
         this.dragged = null;
         if (!item) {
             return;
         }
         item.classList.remove('opacity-40');
-        const position = this.itemTargets.indexOf(item);
-        if (position === this.from) {
-            return;
+        if (this.itemTargets.indexOf(item) !== this.from) {
+            this.moved(item);
         }
+    }
+
+    async moved(item) {
+        const position = this.itemTargets.indexOf(item);
         const component = await getComponent(this.element.closest('[data-controller~="live"]'));
         const id = item.dataset.sortableId;
         component.action(this.actionValue, { [this.paramValue]: /^\d+$/.test(id) ? Number(id) : id, position });
