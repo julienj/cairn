@@ -93,6 +93,8 @@ final class RuleFormTest extends KernelTestCase
         self::assertStringContainsString('On the code', $render);
         self::assertStringContainsString('name="automation_rule[trigger][params][branch]"', $render);
         self::assertStringContainsString('When commits are pushed: assign it to', $render, 'any branch when none is named');
+        self::assertStringContainsString('placeholder="main"', $render);
+        self::assertStringContainsString('Leave empty for any branch.', $render);
 
         $render = (string) $component->set('automation_rule.trigger.params.branch', 'main')->render();
         self::assertStringContainsString('When commits are pushed on the branch “main”', $render);

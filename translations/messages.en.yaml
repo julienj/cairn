@@ -2069,6 +2069,8 @@ automation:
         timed_help: 'Counted from the last time a person acted: what rules do does not reset the count. The rule acts once, then waits for someone to act.'
         days: days
         branch: Branch (any if empty)
+        branch_placeholder: main
+        branch_help: Name of the branch, as in the repository. Leave empty for any branch.
         referent_today: 'Today: %name%.'
         referent_missing: 'Nobody today: the action is skipped until a referent is designated.'
         referent_unavailable: '%name% is designated but does not answer today (account deactivated, or another role since): the action is skipped.'
