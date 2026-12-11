@@ -1,7 +1,10 @@
 import { buttonStyles, clamp, createButton, MARGIN, SIZE, STONES, viewport } from './button.js';
+import { bare } from './text.js';
 
 const KEY = 'cairn-widget-open';
 const BEGUN = 'cairn-widget-begun';
+/* That an account is linked to the widget in this browser, as the frame last said: kept by the site, in its localStorage. */
+const LINKED = 'cairn-widget-linked';
 /* How long what is noted waits before going to the frame, so that a burst goes as one message, in milliseconds. */
 const NOTED_WAIT = 300;
 /* The panel beside its button: how wide and how tall it gets, and what it leaves between them, in pixels. */
@@ -36,7 +39,17 @@ const NARROW = '(max-width: 640px)';
  * the panel covers the button (`cairn:layout`), which otherwise closes it,
  * and to take the keyboard when the panel was opened by hand (`cairn:focus`).
  * Escape closes the panel, from the button as from the frame. The frame
- * says when an issue is begun (`cairn:draft`): the button carries a dot.
+ * says when an issue is begun (`cairn:draft`): the mark of the button becomes a pen.
+ *
+ * The frame also says how many issues were already reported from this
+ * page and are still open (`cairn:count`): the button carries the number,
+ * and nothing else of them reaches the site. Counting takes the frame,
+ * which alone holds the account: where the frame said an account is
+ * linked (`cairn:account`, which the site remembers), it is asked for as
+ * soon as the page is loaded, without waiting for the button to be aimed
+ * at; where none is, nothing more is asked than before. A closed panel is
+ * still told when the page changes its address without loading
+ * (`cairn:page`): its issues are others.
  */
 export function createPanel({ cairn, address, label, report }) {
     const host = document.createElement('div');
@@ -84,15 +97,26 @@ iframe { display: block; width: 100%; height: 100%; border: 0; }
 
     const send = (message) => frame?.contentWindow?.postMessage(message, cairn);
     let pending = null;
+    let page = bare(window.location.href);
     const noted = () => {
-        // a closed panel is told nothing: it gets the whole report when it opens
-        if (null === frame || !shown || null !== pending) {
+        if (null === frame) {
+            return;
+        }
+        // a closed panel is told nothing but the page it is on: it gets the whole report when it opens
+        const url = bare(window.location.href);
+        if (url !== page) {
+            page = url;
+            if (!shown) {
+                send({ type: 'cairn:page', url });
+            }
+        }
+        if (!shown || null !== pending) {
             return;
         }
         pending = window.setTimeout(() => {
             pending = null;
             if (shown) {
-                send({ type: 'cairn:context', report: report() });
+                send({ type: 'cairn:context', report: report(), open: true });
             }
         }, NOTED_WAIT);
     };
@@ -164,7 +188,7 @@ iframe { display: block; width: 100%; height: 100%; border: 0; }
         button.open(open);
         keep(KEY, open);
         if (open) {
-            send({ type: 'cairn:context', report: report() });
+            send({ type: 'cairn:context', report: report(), open: true });
             told();
             hand();
         }
@@ -184,7 +208,8 @@ iframe { display: block; width: 100%; height: 100%; border: 0; }
             case 'cairn:ready':
                 waiting.classList.add('gone');
                 hand();
-                send({ type: 'cairn:context', report: report() });
+                // `open`: a frame asked for its count alone does not ask for the form
+                send({ type: 'cairn:context', report: report(), open: shown });
                 told();
                 break;
             case 'cairn:close':
@@ -197,6 +222,15 @@ iframe { display: block; width: 100%; height: 100%; border: 0; }
                 // the button shows it before the frame is there.
                 button.begun(true === event.data.begun);
                 keep(BEGUN, true === event.data.begun);
+                break;
+            case 'cairn:account':
+                try {
+                    keep(LINKED, true === event.data.linked, window.localStorage);
+                } catch { /* no storage: the frame waits for the button on the next page */ }
+                break;
+            case 'cairn:count':
+                // A number and the sentence that says it, of what the account linked here may see of this page.
+                button.count(Number.isInteger(event.data.count) ? event.data.count : 0, 'string' === typeof event.data.label ? event.data.label : '');
                 break;
             case 'cairn:collapse':
                 // Out of the picture but still drawn: a frame that is not displayed is slowed down by the
@@ -230,17 +264,31 @@ iframe { display: block; width: 100%; height: 100%; border: 0; }
             show(true);
         }
     } catch { /* no storage: the panel starts closed */ }
+    try {
+        if ('1' === window.localStorage.getItem(LINKED)) {
+            // once the page has what it needs of the network: the count is not what it waits for
+            if ('complete' === document.readyState) {
+                ask();
+            } else {
+                window.addEventListener('load', ask, { once: true });
+            }
+        }
+    } catch { /* no storage: the frame waits for the button */ }
 
     return noted;
 }
 
-/* Whether something holds in this tab, kept by the site in its sessionStorage for its next page; without storage it lasts as long as this one. */
-function keep(key, held) {
+/*
+ * Whether something holds, kept by the site for its next page: in this tab (its sessionStorage) unless told
+ * otherwise; without storage it lasts as long as this page.
+ */
+function keep(key, held, storage) {
     try {
+        storage ??= window.sessionStorage;
         if (held) {
-            window.sessionStorage.setItem(key, '1');
+            storage.setItem(key, '1');
         } else {
-            window.sessionStorage.removeItem(key);
+            storage.removeItem(key);
         }
     } catch { /* no storage */ }
 }

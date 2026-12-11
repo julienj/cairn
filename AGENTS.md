@@ -607,8 +607,8 @@ src/
   page nobody here controls, and so does the context its pages push into
   `window.Cairn` (names and texts of their choosing, `context.js`):
   `Widget/TechnicalReport` is the one place that reads it, keeps the shape it knows and bounds everything; it is
-  kept beside the issue (`IssueReport`, read by its page alone, never by
-  a list) as a fact of its creation, shown as text to whoever sees the
+  kept beside the issue (`IssueReport`, read by its page alone; a list
+  asks only the page it names, below) as a fact of its creation, shown as text to whoever sees the
   issue. What is kept is never rewritten: a report gains fields, none is
   renamed, and `TechnicalReport::from()` reads every shape it ever wrote. The API and `get_issue` carry it on the
   issue itself, never in a list (`technicalReport`, a `SiteReport`), and
@@ -621,6 +621,24 @@ src/
   a choice gives no name); each list holds its own
   facts, and what happened in order is read from their moments
   (`TechnicalReport::timeline()`), never kept again.
+- **The panel also says what was already reported from the page, and
+  only reads it.** The page a report was made on is kept beside it
+  (`IssueReport::$page`), named by `TechnicalReport::address()`, the one
+  place that says when two addresses are one page: no parameters, no
+  fragment, no slash at the end. The list is `SearchIssues` with
+  `reportedFrom`, so it shows each viewer what they may see, everybody's
+  issues and not only their own; an issue opens in Cairn, in another
+  tab, and nothing is changed from the widget. It is "reported from this
+  page", never "about this page": an issue written in Cairn is not
+  there, and nothing lists a whole site. The button carries how many
+  are still open: the frame counts, since it alone holds the account,
+  and tells the script a number and its sentence (`cairn:count`),
+  nothing of the issues. The script asks for the frame as soon as the
+  page is loaded only where the frame said an account is linked
+  (`cairn:account`, which the site remembers), and that frame asks for
+  its count alone until the panel is opened. The count is the one badge of
+  the button: an issue begun is said by the disc, whose mark becomes a
+  pen.
 - **The screenshot is the browser's** (`getDisplayMedia`, from the frame):
   offered only where the browser allows it (HTTPS), cropped by the
   reporter when it is more than the tab, and sent as an ordinary pending
