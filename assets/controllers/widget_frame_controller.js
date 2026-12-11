@@ -20,9 +20,9 @@ const POLL_FOR = 5 * 60 * 1000;
  * the script, whose button carries the number (`cairn:count`): a number
  * and its sentence, nothing of the issues. It also tells whether an
  * account is linked here (`cairn:account`), so that the site asks for the
- * frame as soon as its page loads only where there is something to count.
- * As long as the panel was never opened on this page the form is not
- * asked for: a frame loaded for its count costs that one request.
+ * counter (widget_counter.js) as soon as its page loads only where there
+ * is something to count. That counter does this part alone until this
+ * frame is asked for, and is gone from then on.
  *
  * Linking opens a window of Cairn with the challenge of a secret only
  * this frame holds, then asks for the token until the account is linked:
@@ -56,7 +56,6 @@ export default class extends Controller {
         this.pair = null;
         this.memory = null;
         this.page = null;
-        this.opened = false;
         if (window.parent === window) {
             this.loadingTarget.hidden = true;
             this.aloneTarget.hidden = false;
@@ -86,14 +85,10 @@ export default class extends Controller {
             const first = !this.linked;
             this.linked = true;
             this.report = event.data.report ?? null;
-            // a script that does not say is one from before the count: its frame is only asked for an open panel
-            this.opened ||= false !== event.data.open;
             if (first) {
                 clearTimeout(this.waiting);
                 this.aloneTarget.hidden = true;
                 this.show();
-            } else {
-                this.fill();
             }
             this.paged(this.report?.page?.url);
             window.dispatchEvent(new CustomEvent('widget:context-changed', { detail: { report: this.report } }));
@@ -193,8 +188,7 @@ export default class extends Controller {
                 // the shape of the form while it is on its way, which the form replaces
                 this.frameTarget.innerHTML = this.loadingTarget.innerHTML;
             }
-            this.frameTarget.removeAttribute('src');
-            this.fill();
+            this.frameTarget.src = this.reportUrlValue;
             this.count();
         } else {
             this.frameTarget.removeAttribute('src');
@@ -202,13 +196,6 @@ export default class extends Controller {
             this.counted(0, '');
             this.wait(false);
             this.prepare();
-        }
-    }
-
-    /* The form is asked for once the panel was opened: until then the frame is there for its count. */
-    fill() {
-        if (this.opened && null !== this.token && !this.frameTarget.hasAttribute('src')) {
-            this.frameTarget.src = this.reportUrlValue;
         }
     }
 

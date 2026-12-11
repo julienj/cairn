@@ -27,7 +27,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 /**
  * What the widget of a project answers before anybody is known: whether
  * a site is one of its own (what the script of the site asks before it
- * shows its button), the frame the site puts in its panel, and the
+ * shows its button), the frame the site puts in its panel, the page
+ * that counts for its button, and the
  * exchange that gives that frame its token; and, with that token, the
  * way to give it up. Each is asked in the name of
  * a site and answers that site only: for any other, as for a project
@@ -55,6 +56,19 @@ final class FrameController extends AbstractController
         $request->attributes->set(FrameHeaders::ANCESTOR, $site->getOrigin());
 
         return $this->render('widget/frame.html.twig', ['project' => $project, 'site' => $site]);
+    }
+
+    /**
+     * The page that counts for the button of that site, framed out of
+     * sight: as the frame, it is for the site named and holds nothing.
+     */
+    #[Route('/counter', name: 'app_widget_counter', methods: ['GET'])]
+    public function counter(#[CurrentProject] Project $project, Request $request): Response
+    {
+        $site = $this->site($project, $request->query->getString('site'));
+        $request->attributes->set(FrameHeaders::ANCESTOR, $site->getOrigin());
+
+        return $this->render('widget/counter.html.twig', ['project' => $project, 'site' => $site]);
     }
 
     /**

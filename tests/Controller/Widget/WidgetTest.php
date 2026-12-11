@@ -112,6 +112,22 @@ final class WidgetTest extends WebTestCase
         self::assertResponseHeaderSame('X-Frame-Options', 'DENY');
     }
 
+    public function testTheCounterIsAPageOfItsOwnForTheSiteItWasAskedForWithoutTheApplication(): void
+    {
+        $this->client->request('GET', '/widget/MD/SPT/counter?site='.urlencode(self::SITE));
+        self::assertResponseIsSuccessful();
+        self::assertResponseHeaderSame('Content-Security-Policy', 'frame-ancestors '.self::SITE);
+        self::assertSelectorExists(\sprintf('body[data-project="MD-SPT"][data-site="%s"][data-url="/widget/MD/SPT/issues/count"]', self::SITE));
+        self::assertSelectorNotExists('[data-controller]', 'nothing of the application is drawn for a number');
+        self::assertSame('', trim($this->client->getCrawler()->filter('body')->text()));
+        self::assertSame([], $this->client->getResponse()->headers->getCookies());
+
+        foreach (['/widget/MD/SPT/counter', '/widget/MD/SPT/counter?site=https%3A%2F%2Fwww.maison-dupont.test', '/widget/MD/INT/counter?site='.urlencode(self::SITE)] as $address) {
+            $this->client->request('GET', $address);
+            self::assertResponseStatusCodeSame(404, $address);
+        }
+    }
+
     // --- linking an account
 
     public function testLinkingStartsFromThePagesOfCairnOnly(): void

@@ -633,10 +633,14 @@ src/
   there, and nothing lists a whole site. The button carries how many
   are still open: the frame counts, since it alone holds the account,
   and tells the script a number and its sentence (`cairn:count`),
-  nothing of the issues. The script asks for the frame as soon as the
-  page is loaded only where the frame said an account is linked
-  (`cairn:account`, which the site remembers), and that frame asks for
-  its count alone until the panel is opened. The count is the one badge of
+  nothing of the issues. Where an account was said to be linked
+  (`cairn:account`, which the site remembers), the script asks, once
+  the page is loaded, for a page that only counts
+  (`widget/counter.html.twig`, `assets/widget_counter.js`): out of
+  sight, outside the layout of the widget on purpose, with neither the
+  styles nor the scripts of the application. It goes as soon as the
+  frame of the panel is asked for, which counts by itself; where no
+  account is linked nothing is asked. The count is the one badge of
   the button: an issue begun is said by the disc, whose mark becomes a
   pen.
 - **The screenshot is the browser's** (`getDisplayMedia`, from the frame):
