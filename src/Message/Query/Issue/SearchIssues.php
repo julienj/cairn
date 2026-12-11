@@ -39,6 +39,7 @@ final readonly class SearchIssues implements Query
      * @param IssueSort|null     $sort         the column to sort by, before the default order
      * @param IssueGrouping|null $group        groups the issues, and counts each group (Pagination::$groupTotals)
      * @param int                $perPage      issues per page; a kanban column grows its single page by batches
+     * @param ?string            $reportedFrom the issues the widget reported from that page of a site (TechnicalReport::address())
      */
     public function __construct(
         public User $viewer,
@@ -65,6 +66,7 @@ final readonly class SearchIssues implements Query
         public int $perPage = 50,
         public array $team = [],
         public ?int $teamMemberId = null,
+        public ?string $reportedFrom = null,
     ) {
     }
 }
