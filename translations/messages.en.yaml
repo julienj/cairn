@@ -144,12 +144,16 @@ issue:
         merge_request_merged: 'noted that the merge request !%number% “%title%” in %repository% was merged'
         merge_request_closed: 'noted that the merge request !%number% “%title%” in %repository% was closed'
         merge_request_reopened: 'noted that the merge request !%number% “%title%” in %repository% was reopened'
+        deployed: 'noted that it was deployed to %environment% (%repository%)'
         imported: 'imported the issue from %source% (%ref%)'
     code:
         title: Code
         commits_count: '{1} 1 commit|]1,Inf[ %count% commits'
         branch: Branch
         repository: Repository
+        environment: Environment
+        commit: Commit
+        deployed: Deployed
         author: Author
         open: 'Open in %forge%'
         heading:
@@ -1314,7 +1318,7 @@ project:
             done:
                 install: 'Webhook installed on %path%.'
                 uninstall: 'Webhook removed from %path%.'
-                secret: 'New secret for %path%. If the webhook was installed by hand, update it on the forge.'
+                secret: 'New secret for %path%. If the webhook was installed by hand, update it on the forge, and in the CI that reports its deployments.'
                 unlink: 'Repository %path% unlinked.'
             manual:
                 title: Install the webhook by hand
@@ -1324,6 +1328,13 @@ project:
                 events: Events
                 events_value: Push events and Merge request events, SSL verification on.
                 warning: "A wrong secret makes Cairn answer 403; GitLab disables a webhook after several refusals. Regenerate the secret and set it again on the forge to resume."
+            deployments:
+                show: Report deployments from a CI
+                hide: Hide
+                intro: At the end of a deployment, have your CI send a POST request to this address, as a form or as JSON.
+                token: Header
+                fields: Fields
+                help: "“commits” is the text of the messages of the commits shipped (git log --format=%B before..after): the issues they mention are noted as deployed. The same commit deployed again to the same environment is noted once."
         refused:
             not_found: Not found.
             unknown_workflow: 'The workflow "%workflow%" does not exist in the configuration.'

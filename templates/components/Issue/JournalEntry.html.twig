@@ -11,7 +11,8 @@
     {% if entry.type.isCode %}
         {% set journalData = entry.data %}
         {% set journalPush = entry.type.value == 'commits_pushed' %}
-        {% set journalState = journalPush ? null : (entry.type.value == 'merge_request_reopened' ? 'reopened' : entry.text('state')) %}
+        {% set journalDeploy = entry.type.value == 'deployed' %}
+        {% set journalState = (journalPush or journalDeploy) ? null : (entry.type.value == 'merge_request_reopened' ? 'reopened' : entry.text('state')) %}
         {% set journalStateTones = { opened: 'blue', reopened: 'blue', merged: 'violet', closed: 'gray' } %}
         <span class="absolute left-0 top-1 grid h-5 w-8 place-items-center"><span class="grid h-5 w-5 place-items-center rounded-full bg-slate-700 text-white ring-2 ring-canvas" title="{{ ('forge.' ~ entry.text('forge'))|trans }}"><twig:ux:icon name="lucide:git-branch" class="h-3 w-3" /></span></span>
         <details class="group/git">
@@ -20,6 +21,10 @@
                 {% if journalPush %}
                     <twig:Ui:Badge tone="gray" size="sm" icon="git-commit-horizontal" class="shrink-0">{{ 'issue.code.commits_count'|trans({ '%count%': journalData.commits|length }) }}</twig:Ui:Badge>
                     <span class="shrink-0 font-mono text-[11.5px] font-medium text-body">{{ entry.text('branch') }}</span>
+                    <span class="min-w-0 flex-1 truncate font-mono text-[11px] text-faint">{{ entry.text('repository') }}</span>
+                {% elseif journalDeploy %}
+                    <twig:Ui:Badge tone="emerald" size="sm" icon="rocket" class="shrink-0">{{ 'issue.code.deployed'|trans }}</twig:Ui:Badge>
+                    <span class="shrink-0 font-mono text-[11.5px] font-medium text-body">{{ entry.text('environment') }}</span>
                     <span class="min-w-0 flex-1 truncate font-mono text-[11px] text-faint">{{ entry.text('repository') }}</span>
                 {% else %}
                     {% if journalState %}<twig:Ui:Badge :tone="journalStateTones[journalState]|default('gray')" size="sm" :icon="journalState == 'merged' ? 'git-merge' : 'git-pull-request'" class="shrink-0">{{ ('issue.code.state.' ~ journalState)|trans }}</twig:Ui:Badge>{% endif %}
@@ -40,6 +45,12 @@
                             </li>
                         {% endfor %}
                     </ul>
+                {% elseif journalDeploy %}
+                    <dl class="flex flex-wrap items-center gap-x-6 gap-y-1.5">
+                        <div class="flex items-center gap-2"><dt class="text-faint">{{ 'issue.code.environment'|trans }}</dt><dd class="font-mono text-[11px] text-body">{{ entry.text('environment') }}</dd></div>
+                        <div class="flex items-center gap-2"><dt class="text-faint">{{ 'issue.code.repository'|trans }}</dt><dd class="font-mono text-[11px] text-body">{{ entry.text('repository') }}</dd></div>
+                        {% if entry.text('sha') %}<div class="flex items-center gap-2"><dt class="text-faint">{{ 'issue.code.commit'|trans }}</dt><dd class="rounded bg-sunken px-1.5 py-0.5 font-mono text-[11px] text-body">{{ entry.text('sha') }}</dd></div>{% endif %}
+                    </dl>
                 {% else %}
                     <dl class="flex flex-wrap items-center gap-x-6 gap-y-1.5">
                         {% if entry.text('branch') %}<div class="flex items-center gap-2"><dt class="text-faint">{{ 'issue.code.branch'|trans }}</dt><dd class="inline-flex items-center gap-1.5 rounded bg-sunken px-1.5 py-0.5 font-mono text-[11px] text-body"><twig:ux:icon name="lucide:git-branch" class="h-3 w-3" />{{ entry.text('branch') }}</dd></div>{% endif %}
