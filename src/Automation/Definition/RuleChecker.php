@@ -41,7 +41,7 @@ final class RuleChecker
         }
 
         foreach ([$definition->trigger, ...$definition->conditions, ...$definition->actions] as $step) {
-            if ($definition->trigger->type->isTimed() && ConditionType::Actor === $step->type) {
+            if (!$definition->trigger->type->hasActor() && ConditionType::Actor === $step->type) {
                 throw AutomationException::nobodyActs();
             }
             foreach ($step->type->parameters() as $parameter) {

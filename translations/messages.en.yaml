@@ -2068,6 +2068,9 @@ automation:
         event_help: The rule acts at once, in the same move as what triggered it.
         timed_help: 'Counted from the last time a person acted: what rules do does not reset the count. The rule acts once, then waits for someone to act.'
         days: days
+        branch: Branch (any if empty)
+        branch_placeholder: main
+        branch_help: Name of the branch, as in the repository. Leave empty for any branch.
         referent_today: 'Today: %name%.'
         referent_missing: 'Nobody today: the action is skipped until a referent is designated.'
         referent_unavailable: '%name% is designated but does not answer today (account deactivated, or another role since): the action is skipped.'
@@ -2076,6 +2079,7 @@ automation:
         body_help: Signed with the name of the rule, sent to the followers like any comment.
     trigger_group:
         event: On an event
+        code: On the code
         timed: On time
     trigger:
         issue_created: An issue is created
@@ -2084,6 +2088,10 @@ automation:
         place_changed: The issue changes step
         criticality_changed: The criticality of the issue changes
         inactive_for: No activity for
+        commits_pushed: Commits are pushed
+        merge_request_opened: A merge request / pull request is opened
+        merge_request_merged: A merge request / pull request is merged
+        merge_request_closed: A merge request / pull request is closed without being merged
     condition:
         actor: The person who acted
         assignee: The issue is assigned
@@ -2135,6 +2143,11 @@ automation:
             place_changed_any: When the issue changes step
             criticality_changed: When the criticality of the issue changes
             inactive_for: '{1}After a day without activity|]1,Inf[After %count% days without activity'
+            commits_pushed: 'When commits are pushed on the branch “%branch%”'
+            commits_pushed_any: When commits are pushed
+            merge_request_opened: When a merge request / pull request is opened
+            merge_request_merged: When a merge request / pull request is merged
+            merge_request_closed: When a merge request / pull request is closed without being merged
         if:
             actor:
                 internal: the person who acted is an internal user
@@ -2191,6 +2204,10 @@ automation:
             place_changed: '%name% moved it'
             criticality_changed: '%name% changed the criticality'
             inactive_for: no activity
+            commits_pushed: commits pushed
+            merge_request_opened: a merge request / pull request opened
+            merge_request_merged: a merge request / pull request merged
+            merge_request_closed: a merge request / pull request closed
             rule: another rule
         outcome:
             applied: Applied

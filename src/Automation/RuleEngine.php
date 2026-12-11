@@ -9,9 +9,12 @@ use App\Automation\Definition\RuleStep;
 use App\Automation\Definition\TriggerType;
 use App\Entity\AutomationRule;
 use App\Entity\AutomationRun;
+use App\Entity\Enum\JournalEntryType;
 use App\Entity\Enum\RunOutcome;
 use App\Entity\Issue;
+use App\Entity\JournalEntry;
 use App\Entity\User;
+use App\Event\CodeReferenced;
 use App\Event\CommentAdded;
 use App\Event\IssueCreated;
 use App\Event\IssueEvent;
@@ -64,6 +67,7 @@ final class RuleEngine implements ResetInterface
     #[AsEventListener(event: IssueTransitioned::class, priority: -100)]
     #[AsEventListener(event: IssueMoved::class, priority: -100)]
     #[AsEventListener(event: IssueUpdated::class, priority: -100)]
+    #[AsEventListener(event: CodeReferenced::class, priority: -100)]
     public function onEvent(IssueEvent $event): void
     {
         $issue = $event->issue;
@@ -156,8 +160,24 @@ final class RuleEngine implements ResetInterface
                 && \in_array($trigger->text('place'), ['', $event->issue->getPlace()], true),
             TriggerType::CriticalityChanged => $event instanceof IssueUpdated
                 && array_any($event->entries, static fn ($entry): bool => 'criticality' === $entry->text('field')),
+            TriggerType::CommitsPushed => $event instanceof CodeReferenced
+                && array_any($event->entries, static fn (JournalEntry $entry): bool => JournalEntryType::CommitsPushed === $entry->getType() && self::matches($trigger->text('branch'), $entry->text('branch'))),
+            TriggerType::MergeRequestOpened => self::reported($event, JournalEntryType::MergeRequestOpened, JournalEntryType::MergeRequestReopened),
+            TriggerType::MergeRequestMerged => self::reported($event, JournalEntryType::MergeRequestMerged),
+            TriggerType::MergeRequestClosed => self::reported($event, JournalEntryType::MergeRequestClosed),
             TriggerType::InactiveFor => false,
         };
+    }
+
+    private static function reported(IssueEvent $event, JournalEntryType ...$types): bool
+    {
+        return $event instanceof CodeReferenced && array_any($event->entries, static fn (JournalEntry $entry): bool => \in_array($entry->getType(), $types, true));
+    }
+
+    /** A parameter left empty is any value. */
+    private static function matches(string $wanted, string $actual): bool
+    {
+        return '' === $wanted || $wanted === $actual;
     }
 
     /**

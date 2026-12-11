@@ -2068,6 +2068,9 @@ automation:
         event_help: "La règle agit aussitôt, dans le même geste que ce qui l'a déclenchée."
         timed_help: "Compté depuis la dernière action d'une personne : ce que font les règles ne remet pas le compteur à zéro. La règle agit une fois, puis attend que quelqu'un intervienne."
         days: jours
+        branch: Branche (toutes si vide)
+        branch_placeholder: main
+        branch_help: "Nom de la branche, tel qu'il est dans le dépôt. Laissez vide pour toutes les branches."
         referent_today: "Aujourd'hui : %name%."
         referent_missing: "Personne aujourd'hui : l'action est sautée tant qu'un référent n'est pas désigné."
         referent_unavailable: "%name% est désigné mais ne répond pas aujourd'hui (compte désactivé, ou autre rôle depuis) : l'action est sautée."
@@ -2076,6 +2079,7 @@ automation:
         body_help: Signé du nom de la règle, envoyé aux abonnés comme un commentaire.
     trigger_group:
         event: Sur un événement
+        code: Sur le code
         timed: Sur le temps
     trigger:
         issue_created: Une demande est créée
@@ -2084,6 +2088,10 @@ automation:
         place_changed: La demande change d'étape
         criticality_changed: La criticité de la demande change
         inactive_for: Aucune activité depuis
+        commits_pushed: Des commits sont poussés
+        merge_request_opened: Une merge request / pull request est ouverte
+        merge_request_merged: Une merge request / pull request est fusionnée
+        merge_request_closed: Une merge request / pull request est fermée sans être fusionnée
     condition:
         actor: La personne qui a agi
         assignee: La demande est assignée
@@ -2135,6 +2143,11 @@ automation:
             place_changed_any: "Quand la demande change d'étape"
             criticality_changed: Quand la criticité de la demande change
             inactive_for: '{1}Après un jour sans activité|]1,Inf[Après %count% jours sans activité'
+            commits_pushed: "Quand des commits sont poussés sur la branche « %branch% »"
+            commits_pushed_any: Quand des commits sont poussés
+            merge_request_opened: Quand une merge request / pull request est ouverte
+            merge_request_merged: Quand une merge request / pull request est fusionnée
+            merge_request_closed: Quand une merge request / pull request est fermée sans être fusionnée
         if:
             actor:
                 internal: la personne qui a agi est un utilisateur interne
@@ -2191,6 +2204,10 @@ automation:
             place_changed: "%name% l'a déplacée"
             criticality_changed: '%name% a changé la criticité'
             inactive_for: aucune activité
+            commits_pushed: des commits poussés
+            merge_request_opened: une merge request / pull request ouverte
+            merge_request_merged: une merge request / pull request fusionnée
+            merge_request_closed: une merge request / pull request fermée
             rule: une autre règle
         outcome:
             applied: Appliquée

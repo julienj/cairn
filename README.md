@@ -14,7 +14,7 @@ Cairn is an issue tracker built for a web agency and its clients. A single insta
 - **Always informed, never overwhelmed**: everyone receives by email the news of the issues they follow, grouped so as not to clutter their inbox.
 - **Code linked to issues**: GitLab commits and merge requests that mention an issue show up right on it. GitHub is coming soon.
 - **Switch tools without losing anything**: bring over the history of Redmine, Jira or any other tool, with its issues, comments and files, their dates and their authors. A guided screen helps you map the old tool to the new one, without notifying anyone.
-- **Automations without code**: follow up on an issue left unanswered, assign new bugs automatically, subscribe the right person… Each project has its own rules, built in a few clicks.
+- **Automations without code**: follow up on an issue left unanswered, assign new bugs automatically, subscribe the right person, move an issue when its merge request is merged… Each project has its own rules, built in a few clicks.
 - **Transparent budgets**: track the time sold to the client, in days or hours, and how much of it has been used. The client sees the same balance as you, so there are no unpleasant surprises.
 - **A new project ready in no time**: start from a template that already brings its categories and automations.
 - **Sign in with your existing accounts**: optionally, your teams sign in with Authelia, Keycloak or any OpenID Connect provider.
@@ -212,7 +212,7 @@ Someone who must and has not yet is sent to the page that sets it up, in the sig
 
 ### GitLab webhooks (optional)
 
-A project manager links a repository in the settings of a project (Repositories), by its path. From then on, the commits and merge requests of that repository that mention an issue of the project show up on it. A repository nobody linked never leaves anything in Cairn. GitLab can deliver to Cairn in three ways:
+A project manager links a repository in the settings of a project (Repositories), by its path. From then on, the commits and merge requests of that repository that mention an issue of the project show up on it, and the automation rules of the project can react to them. A repository nobody linked never leaves anything in Cairn. GitLab can deliver to Cairn in three ways:
 
 | Way | In GitLab | What Cairn holds |
 |---|---|---|
@@ -231,9 +231,11 @@ The instance hook is for a self-managed GitLab (system hooks exist in every tier
 
 Linking a repository in Cairn is then all there is to do: nothing is installed in GitLab, and the settings of a project show neither an address nor a secret. Repositories that already have a webhook of their own keep working.
 
+**Who can trigger a rule.** A rule that reacts to commits or merge requests is triggered by whoever can make the linked repository say so, without any right in Cairn: anyone who may push to it, or open a merge request on it (from a fork included), and mention an issue of the project. Such a rule acts as any other: it can move an issue, assign it, or write a comment the client is mailed. A merge request counts whatever branch it targets; a rule on commits can name the branch, and reacts to the commits new to the issue only (a commit already seen on another branch is not told again when it is merged). Write these rules for what the people of the repository may be trusted with.
+
 **Security limits of the instance hook.** It replaces the secret of each repository with a single secret shared by the whole GitLab instance:
 
-- **One secret protects every linked repository.** Whoever knows it can send Cairn forged commits and merge requests in the name of any linked repository. These references stay private, notify nobody and move no issue, but they show on the issues they mention. If the secret leaks, change it in GitLab and in Cairn.
+- **One secret protects every linked repository.** Whoever knows it can send Cairn forged commits and merge requests in the name of any linked repository. These references stay private and notify nobody, but they show on the issues they mention, and they trigger the automation rules that react to commits or merge requests: a forged delivery can make such a rule assign, comment or move an issue. If the secret leaks, change it in GitLab and in Cairn.
 - **Linking a repository no longer proves control over it.** With a secret per repository, only a Maintainer of the repository can add the webhook in GitLab. With the instance hook, anyone who may configure a project in Cairn can link any repository of the GitLab instance to it, and see the commits and merge requests of that repository that mention an issue of their project.
 
 In return, Cairn holds no access token to GitLab. Prefer a secret per repository when people outside your team may configure projects, or when GitLab hosts repositories whose activity must not leave it.
