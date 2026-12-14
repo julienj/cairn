@@ -24,7 +24,7 @@ const POLL_FOR = 5 * 60 * 1000;
  * `widget:expand` (the panel out of the way while a screenshot is taken),
  * `widget:widen` and `widget:narrow` (the panel a dialog over the page
  * while the screenshot is edited), `widget:draft` (whether an issue is
- * begun).
+ * begun), `widget:close` (the panel closed, the issue given up).
  *
  * The band moves the panel as the title bar moves a window: held, it
  * tells the site where in the frame it was taken (`cairn:grab`), then how
