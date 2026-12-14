@@ -1420,6 +1420,7 @@ widget:
     open_project: Ouvrir le projet dans Cairn
     title: Signaler un problème
     close: Fermer le panneau
+    move: Glisser pour déplacer le panneau et son bouton
     intro: "Un bouton sur le site en recette pour signaler un problème sans le quitter. Il ne s'affiche que sur les sites déclarés ici, et chacun s'y connecte avec son compte Cairn."
     alone: Cette page est affichée par le widget, sur un site du projet.
     site:

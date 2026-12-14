@@ -554,7 +554,9 @@ src/
   and what happened before is not in the report. It has no dependency,
   notes what the page did, asks whether the project knows the site before
   it shows anything, and never sees an account nor a token. Its button is
-  moved by whoever reviews the site, and the site remembers where. The
+  moved by whoever reviews the site, or by the band of its
+  panel, which takes it along (the frame says how far the pointer went)
+  and lands beside it, and the site remembers where. The
   tag says who gets it: everybody (`data-display="always"`, a site being
   reviewed), or whoever asked with `?cairn=1`, which the site remembers
   (`activation.js`). That is decided by the page alone, before anything

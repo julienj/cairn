@@ -25,9 +25,14 @@ const POLL_FOR = 5 * 60 * 1000;
  * `widget:widen` and `widget:narrow` (the panel a dialog over the page
  * while the screenshot is edited), `widget:draft` (whether an issue is
  * begun).
+ *
+ * The band moves the panel as the title bar moves a window: held, it
+ * tells the site where in the frame it was taken (`cairn:grab`), then how
+ * far the pointer went since (`cairn:drag`, `cairn:drop`), on the screen,
+ * since the frame moves under the pointer. What the band holds to click is left to its click.
  */
 export default class extends Controller {
-    static targets = ['connect', 'alone', 'refused', 'frame', 'link', 'close', 'kept', 'waiting', 'loading'];
+    static targets = ['connect', 'alone', 'refused', 'frame', 'link', 'kept', 'waiting', 'loading'];
 
     static values = {
         project: String,
@@ -80,9 +85,6 @@ export default class extends Controller {
             window.dispatchEvent(new CustomEvent('widget:context-changed', { detail: { report: this.report } }));
         } else if ('cairn:focus' === event.data?.type) {
             this.focus();
-        } else if ('cairn:layout' === event.data?.type) {
-            // the button of the site closes the panel, unless the panel covers it
-            this.closeTarget.hidden = true !== event.data.covered;
         } else if ('cairn:collapsed' === event.data?.type) {
             this.collapsed?.();
             this.collapsed = null;
@@ -280,6 +282,30 @@ export default class extends Controller {
     /* That an issue is begun, and nothing of it: the button of the site shows it. */
     drafted(event) {
         this.tell('cairn:draft', { begun: true === event.detail.begun });
+    }
+
+    // --- the band, a title bar
+
+    grab(event) {
+        if (0 !== event.button || !event.isPrimary || null !== event.target.closest('a, button')) {
+            return;
+        }
+        event.currentTarget.setPointerCapture(event.pointerId);
+        this.held = { x: event.screenX, y: event.screenY };
+        this.tell('cairn:grab', { x: event.clientX, y: event.clientY });
+    }
+
+    drag(event) {
+        if (this.held) {
+            this.tell('cairn:drag', { x: event.screenX - this.held.x, y: event.screenY - this.held.y });
+        }
+    }
+
+    drop() {
+        if (this.held) {
+            this.held = null;
+            this.tell('cairn:drop');
+        }
     }
 
     /* A message to the script of the site, once the site said which it is: to that site and no other. */
