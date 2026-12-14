@@ -6,14 +6,22 @@ import { Markdown } from '@tiptap/markdown';
 import Mention from '@tiptap/extension-mention';
 import Image from '@tiptap/extension-image';
 import { Placeholder } from '@tiptap/extensions';
+import CodeBlockLowlight from '@tiptap/extension-code-block-lowlight';
+import { TaskItem, TaskList } from '@tiptap/extension-list';
+import { LANGUAGES, declaredOnly } from '../highlighting.js';
 
 /*
  * Rich editor over a markdown textarea (Ui:Form:Editor). The textarea,
  * hidden, stays the value: forms submit it and live components bind it
  * with data-model; every change writes the markdown back and fires
  * `input`. `#` suggests issues (`#MD-SPT-12`), `@` people
- * (`@[Claire Martin](user:12)`), pasted or dropped images are uploaded,
- * other files offered to the page as `editor:files`.
+ * (`@[Claire Martin](user:12)`), pasted markdown is read as such, pasted
+ * or dropped images are uploaded,
+ * other files offered to the page as `editor:files`. A code block
+ * names its language in a menu of its corner and is coloured as it will
+ * be once saved (highlighting.js). The address of a link is asked in a
+ * small panel under the text it is put on (the button, or Mod+K), where
+ * a link that exists is changed or taken off.
  * Mod+Enter and Escape are dispatched as `editor:submit` and
  * `editor:cancel` for the page to act on; `reset` empties it when the
  * page asks (a comment was posted). The text is a named field for a
@@ -41,6 +49,13 @@ const AttachmentImage = Image.extend({
     },
 });
 
+/*
+ * What tells a pasted text is markdown with blocks in it: a list, a
+ * title, a quote, a fence. A text without any is left to the editor, which
+ * keeps its lines as they are (a log, an address).
+ */
+const MARKDOWN_BLOCK = /^ {0,3}(?:[-*+] +\S|\d{1,9}[.)] +\S|#{1,6} +\S|> ?\S|```|~~~)/m;
+
 const COMMANDS = {
     bold: (chain) => chain.toggleBold(),
     italic: (chain) => chain.toggleItalic(),
@@ -48,8 +63,76 @@ const COMMANDS = {
     code: (chain) => chain.toggleCode(),
     bulletList: (chain) => chain.toggleBulletList(),
     orderedList: (chain) => chain.toggleOrderedList(),
+    taskList: (chain) => chain.toggleTaskList(),
     blockquote: (chain) => chain.toggleBlockquote(),
+    codeBlock: (chain) => chain.toggleCodeBlock(),
 };
+
+/*
+ * A code block with the menu of its language in its corner, shown when
+ * the block is hovered or holds the caret (always on a touch screen): the language
+ * is what the markdown writes after the fence (```php), and a name the
+ * highlighter does not know is kept as it was typed.
+ */
+const codeBlock = (labels) =>
+    CodeBlockLowlight.extend({
+        addNodeView() {
+            return ({ node, editor, getPos }) => {
+                const dom = document.createElement('div');
+                dom.className = 'group/code relative';
+                const select = document.createElement('select');
+                select.contentEditable = 'false';
+                select.setAttribute('aria-label', labels.language);
+                select.className = 'absolute right-1.5 top-1.5 z-10 rounded border-0 bg-transparent py-0.5 pl-2 pr-7 font-sans text-xs text-code-comment opacity-0 transition-opacity hover:text-code-text focus:text-code-text focus:opacity-100 focus:ring-1 focus:ring-focus group-hover/code:opacity-100 group-data-caret/code:opacity-100 [@media(hover:none)]:opacity-100';
+                const pre = document.createElement('pre');
+                const code = document.createElement('code');
+                pre.append(code);
+                dom.append(select, pre);
+
+                // The options are built again when the language changes, not at each key typed in the block.
+                let shown;
+                const show = (language) => {
+                    select.disabled = !editor.isEditable;
+                    if (language === shown) {
+                        return;
+                    }
+                    shown = language;
+                    const names = !language || LANGUAGES.includes(language) ? LANGUAGES : [language, ...LANGUAGES];
+                    select.replaceChildren(new Option(labels.plain, ''), ...names.map((name) => new Option(name, name)));
+                    select.value = language ?? '';
+                };
+                show(node.attrs.language);
+                // The menu stays while the caret is in the block: nobody finds it by hovering what they are typing in.
+                const caret = () => {
+                    const { $from } = editor.state.selection;
+                    dom.toggleAttribute('data-caret', editor.isFocused && $from.parent.type === node.type && $from.before() === getPos());
+                };
+                editor.on('transaction', caret);
+                select.addEventListener('change', () => {
+                    editor.commands.command(({ tr }) => {
+                        tr.setNodeMarkup(getPos(), undefined, { language: select.value || null });
+                        return true;
+                    });
+                });
+
+                return {
+                    dom,
+                    contentDOM: code,
+                    update: (updated) => {
+                        if (updated.type !== node.type) {
+                            return false;
+                        }
+                        show(updated.attrs.language);
+                        return true;
+                    },
+                    // The menu is ours: the editor neither takes its keys nor reads its changes.
+                    stopEvent: (event) => event.target === select,
+                    ignoreMutation: (mutation) => !code.contains(mutation.target),
+                    destroy: () => editor.off('transaction', caret),
+                };
+            };
+        },
+    }).configure({ lowlight: declaredOnly });
 
 /*
  * A reference written in the text: an atomic node with `id` and `label`,
@@ -105,13 +188,14 @@ const UserMention = reference({
 });
 
 export default class extends Controller {
-    static targets = ['input', 'content', 'button'];
+    static targets = ['input', 'content', 'button', 'linkPanel', 'linkInput', 'linkRemove'];
     static values = {
         issuesUrl: String,
         usersUrl: String,
         uploadUrl: String,
         placeholder: String,
-        linkPrompt: String,
+        languageLabel: String,
+        plainText: String,
         uploadFailed: String,
         imagesOnly: String,
         autofocus: Boolean,
@@ -145,7 +229,10 @@ export default class extends Controller {
             autofocus: this.autofocusValue ? 'end' : false,
             editable: this.editableValue,
             extensions: [
-                StarterKit.configure({ underline: false, heading: { levels: [2, 3] }, link: { openOnClick: false } }),
+                StarterKit.configure({ underline: false, codeBlock: false, heading: { levels: [2, 3] }, link: { openOnClick: false } }),
+                codeBlock({ language: this.languageLabelValue, plain: this.plainTextValue }),
+                TaskList,
+                TaskItem.configure({ nested: true }),
                 Markdown,
                 AttachmentImage,
                 Placeholder.configure({ placeholder: this.placeholderValue }),
@@ -154,6 +241,10 @@ export default class extends Controller {
                 Extension.create({
                     name: 'pageKeys',
                     addKeyboardShortcuts: () => ({
+                        'Mod-k': () => {
+                            this.openLink();
+                            return true;
+                        },
                         'Mod-Enter': () => {
                             this.dispatch('submit');
                             return true;
@@ -171,7 +262,7 @@ export default class extends Controller {
             ],
             editorProps: {
                 attributes: { class: 'prose prose-sm max-w-none min-h-[inherit] focus:outline-none', ...named },
-                handlePaste: (view, event) => this.uploadAll(event.clipboardData?.files),
+                handlePaste: (view, event) => this.uploadAll(event.clipboardData?.files) || this.pasteMarkdown(event.clipboardData),
                 handleDrop: (view, event, slice, moved) => !moved && this.uploadAll(event.dataTransfer?.files),
             },
             onUpdate: () => this.write(),
@@ -187,7 +278,7 @@ export default class extends Controller {
 
     run({ params: { command } }) {
         if ('link' === command) {
-            this.toggleLink();
+            this.openLink();
             return;
         }
         COMMANDS[command]?.(this.editor.chain().focus()).run();
@@ -214,15 +305,86 @@ export default class extends Controller {
         tools[next].focus();
     }
 
-    toggleLink() {
-        const chain = this.editor.chain().focus().extendMarkRange('link');
-        if (this.editor.isActive('link')) {
-            chain.unsetLink().run();
+    /*
+     * The panel of a link, under the text selected: the whole link when the
+     * caret is in one, whose address it shows.
+     */
+    openLink() {
+        if (!this.editor.isEditable) {
             return;
         }
-        const href = window.prompt(this.linkPromptValue, 'https://');
-        if (href && 'https://' !== href) {
+        // The focus goes to the field, at once: asked for the editor from a button, it would come a frame later and close the panel.
+        this.editor.chain().extendMarkRange('link').run();
+        const { from, to } = this.editor.state.selection;
+        const start = this.editor.view.coordsAtPos(from);
+        const end = this.editor.view.coordsAtPos(to);
+        const root = this.element.getBoundingClientRect();
+        const panel = this.linkPanelTarget;
+        panel.hidden = false;
+        panel.style.top = `${end.bottom - root.top + 6}px`;
+        panel.style.left = `${Math.max(4, Math.min(start.left - root.left, root.width - panel.offsetWidth - 4))}px`;
+        this.linkRemoveTarget.hidden = !this.editor.isActive('link');
+        this.linkInputTarget.value = this.editor.getAttributes('link').href ?? '';
+        this.linkInputTarget.removeAttribute('aria-invalid');
+        this.linkInputTarget.focus();
+        this.linkInputTarget.select();
+    }
+
+    /* An address of the web and nothing else: one typed without its scheme gets https. Left empty, the link goes. */
+    applyLink() {
+        const typed = this.linkInputTarget.value.trim();
+        if ('' === typed) {
+            this.removeLink();
+            return;
+        }
+        const href = /^[a-z][a-z0-9+.-]*:/i.test(typed) ? typed : `https://${typed}`;
+        if (!/^https?:\/\/[^\s/]+\S*$/i.test(href)) {
+            this.linkInputTarget.setAttribute('aria-invalid', 'true');
+            return;
+        }
+        const chain = this.editor.chain().focus();
+        if (this.editor.state.selection.empty) {
+            // Nothing to put it on: the address is written, as a link.
+            chain.insertContent({ type: 'text', text: typed, marks: [{ type: 'link', attrs: { href } }] }).run();
+        } else {
             chain.setLink({ href }).run();
+        }
+        this.closeLink();
+    }
+
+    removeLink() {
+        this.editor.chain().focus().unsetLink().run();
+        this.closeLink();
+    }
+
+    closeLink() {
+        this.linkPanelTarget.hidden = true;
+    }
+
+    linkKey(event) {
+        if ('Enter' === event.key) {
+            // Never the form the editor is in.
+            event.preventDefault();
+            this.applyLink();
+        } else if ('Escape' === event.key) {
+            // Closes the panel and nothing behind it: neither the edit nor a dialog.
+            event.preventDefault();
+            event.stopPropagation();
+            this.closeLink();
+            this.editor.commands.focus();
+        }
+    }
+
+    /* A button of the panel leaves the focus in the field, so that using it is not leaving. */
+    linkPress(event) {
+        if (event.target !== this.linkInputTarget) {
+            event.preventDefault();
+        }
+    }
+
+    linkLeft(event) {
+        if (!this.linkPanelTarget.contains(event.relatedTarget)) {
+            this.closeLink();
         }
     }
 
@@ -265,6 +427,24 @@ export default class extends Controller {
         }
 
         return true;
+    }
+
+    /*
+     * A text pasted as text (from a terminal, a file, another tracker) is
+     * read as the markdown it is, blocks included; the editor alone only
+     * reads what stands in a line. What was copied from a page comes with
+     * its HTML and is left to the editor, as is anything pasted in a code
+     * block, and what a code editor copied, which sends HTML too: code is
+     * not markdown.
+     */
+    pasteMarkdown(data) {
+        const text = data?.getData('text/plain') ?? '';
+        const formatted = data?.types.includes('text/html');
+        if (formatted || this.editor.isActive('codeBlock') || !MARKDOWN_BLOCK.test(text)) {
+            return false;
+        }
+
+        return this.editor.commands.insertContent(text, { contentType: 'markdown' });
     }
 
     toast(message) {

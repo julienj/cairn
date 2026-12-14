@@ -448,15 +448,26 @@ editor:
     bold: Bold
     italic: Italic
     strike: Strikethrough
-    code: Code
+    code: Inline code
+    codeBlock: Code block
+    language: Language
+    plain_text: Plain text
     bulletList: Bulleted list
     orderedList: Numbered list
+    taskList: Checklist
     blockquote: Quote
     link: Link
-    link_prompt: 'Link address:'
+    link_address: Link address
+    link_apply: Put the link
+    link_remove: Remove the link
     upload_failed: The image could not be sent.
     upload_refused: You cannot send an image here.
     images_only: Only images can be pasted here.
+
+markdown:
+    code:
+        copy: Copy the code
+        copied: Code copied
 
 draft:
     leave:

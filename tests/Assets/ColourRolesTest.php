@@ -48,6 +48,10 @@ final class ColourRolesTest extends TestCase
                 yield "tag-{$colour->value} on $ground" => ['tag-'.$colour->value, $ground, 3.0];
             }
         }
+        // A code block keeps one ground in both themes, and its syntax reads on it.
+        foreach (['text', 'comment', 'keyword', 'string', 'title', 'value', 'type', 'tag'] as $token) {
+            yield "code-$token on code-ground" => ["code-$token", 'code-ground', 4.5];
+        }
         yield 'brand on brand-soft' => ['brand', 'brand-soft', 4.5];
         yield 'on-inverse on inverse' => ['on-inverse', 'inverse', 4.5];
         yield 'focus on surface' => ['focus', 'surface', 3.0];
