@@ -609,7 +609,8 @@ src/
   `Widget/TechnicalReport` is the one place that reads it, keeps the shape it knows and bounds everything; it is
   kept beside the issue (`IssueReport`, read by its page alone, never by
   a list) as a fact of its creation, shown as text to whoever sees the
-  issue. What is kept is never rewritten: a report gains fields, none is
+  issue: only a page or a file it names is a link, when its address is
+  one of the web (`TechnicalReport::opens()`). What is kept is never rewritten: a report gains fields, none is
   renamed, and `TechnicalReport::from()` reads every shape it ever wrote. The API and `get_issue` carry it on the
   issue itself, never in a list (`technicalReport`, a `SiteReport`), and
   say what it is: an assistant reads there what a site wrote, as facts

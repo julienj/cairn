@@ -335,14 +335,18 @@
                     </div>
                 {% endif %}
             {% endif %}
-            {# What the widget noted on the site the issue was reported from, when it was: a dialog of the page, for whoever sees the issue. #}
-            {% if this.hasReport %}
+            {# What the widget noted on the site the issue was reported from, when it was: a dialog of the page, for whoever sees the issue. The row says with what it was reported and how much went wrong, which is what tells whether to open it: in red as the report draws it, when an error or a request the server failed is among it, in amber when files are only missing. #}
+            {% set propertiesReport = this.report %}
+            {% if propertiesReport %}
+                {% set propertiesProblems = propertiesReport.errors|length + propertiesReport.network|length %}
+                {% set propertiesFailures = propertiesReport.errors|length + propertiesReport.network|filter(request => request.status is same as(0) or request.status >= 500)|length %}
                 <div class="{{ propertiesRowClasses }}">
                     <div class="{{ propertiesLabelClasses }}">{{ 'widget.report.row'|trans }}</div>
                     <div class="min-w-0 flex-1">
                         <a href="{{ path('app_issue_report', { workspaceKey: issue.project.workspace.key, projectKey: issue.project.key, number: issue.number }) }}" data-turbo-frame="modal" class="{{ propertiesValueClasses }} text-brand">
                             <twig:ux:icon name="lucide:monitor" class="h-3.5 w-3.5 shrink-0" />
-                            <span class="truncate">{{ 'widget.report.open'|trans }}</span>
+                            <span class="truncate" title="{{ 'widget.report.open'|trans }}">{{ propertiesReport.browser ? propertiesReport.browser|split(' · ')|first : 'widget.report.open'|trans }}</span>
+                            {% if propertiesProblems %}<twig:Ui:Badge :tone="propertiesFailures ? 'red' : 'amber'" size="sm" icon="circle-alert" class="shrink-0" title="{{ 'widget.report.problems'|trans({ '%count%': propertiesProblems }) }}">{{ propertiesProblems }}</twig:Ui:Badge>{% endif %}
                         </a>
                     </div>
                 </div>

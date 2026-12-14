@@ -1,0 +1,49 @@
+{# The report of a site (`report`, a Widget/TechnicalReport) as markdown, for whoever copies it from the page of the issue into a ticket of a forge or a conversation: the same facts in the same order, the hours as they were, the addresses whole. A list of lines, so that no space of this template ends in what is copied; `preferences` is what the system prefers, as the report words it. What a site wrote stays on its line (`flat`), and what is shown as code is fenced by more backticks than it holds (`code`): a message of several lines, or one that quotes code, breaks neither the list nor what follows. Both give their text as it is: the list is escaped once, where it is written. #}
+{% macro flat(text) -%}
+    {{- text|replace({ "\r\n": ' ', "\n": ' ', "\r": ' ', "\t": ' ' })|raw -}}
+{%- endmacro %}
+{% macro code(text) -%}
+    {%- set codeText = text|replace({ "\r\n": ' ', "\n": ' ', "\r": ' ', "\t": ' ' }) -%}
+    {%- set codeFence = '`' -%}
+    {%- for codeStep in 1..8 -%}
+        {%- if codeFence in codeText %}{% set codeFence = codeFence ~ '`' %}{% endif -%}
+    {%- endfor -%}
+    {{- (codeFence|length > 1 ? codeFence ~ ' ' ~ codeText ~ ' ' ~ codeFence : codeFence ~ codeText ~ codeFence)|raw -}}
+{%- endmacro %}
+{% set markdownEnvironment = report.environment %}
+{% set markdownLines = [
+    '## ' ~ 'widget.report.title'|trans,
+    '',
+    '- **' ~ 'widget.report.page'|trans ~ '**: ' ~ (report.page.title ? _self.flat(report.page.title) ~ ' — ') ~ _self.flat(report.page.url),
+    report.browser ? '- **' ~ 'widget.report.browser'|trans ~ '**: ' ~ _self.flat(report.browser) : null,
+    markdownEnvironment.viewport ? '- **' ~ 'widget.report.viewport'|trans ~ '**: ' ~ markdownEnvironment.viewport.width ~ ' × ' ~ markdownEnvironment.viewport.height : null,
+    markdownEnvironment.screen ? '- **' ~ 'widget.report.screen'|trans ~ '**: ' ~ markdownEnvironment.screen.width ~ ' × ' ~ markdownEnvironment.screen.height ~ (markdownEnvironment.pixelRatio ? ' · ×' ~ markdownEnvironment.pixelRatio) : null,
+    markdownEnvironment.zoom ? '- **' ~ 'widget.report.zoom'|trans ~ '**: ' ~ (markdownEnvironment.zoom * 100)|round ~ ' %' : null,
+    markdownEnvironment.language ? '- **' ~ 'widget.report.language'|trans ~ '**: ' ~ _self.flat(markdownEnvironment.language) : null,
+    preferences|default([]) is not empty ? '- **' ~ 'widget.report.preferences'|trans ~ '**: ' ~ preferences|join(' · ') : null,
+    markdownEnvironment.userAgent ? '- **' ~ 'widget.report.user_agent'|trans ~ '**: ' ~ _self.code(markdownEnvironment.userAgent) : null,
+]|filter(line => line is not null) %}
+{% if report.context is not empty %}
+    {% set markdownLines = markdownLines|merge(['', '### ' ~ 'widget.report.context'|trans, '']) %}
+    {% for markdownName, markdownValue in report.context %}
+        {% set markdownLines = markdownLines|merge(['- **' ~ _self.flat(markdownName) ~ '**: ' ~ _self.flat(markdownValue)]) %}
+    {% endfor %}
+{% endif %}
+{% if report.timeline is not empty %}
+    {% set markdownLines = markdownLines|merge(['', '### ' ~ 'widget.report.activity'|trans, '']) %}
+    {% for markdownEvent in report.timeline %}
+        {% set markdownEntry = markdownEvent.entry %}
+        {% set markdownStart = (markdownEvent.follows ? '  ') ~ '- ' ~ (markdownEvent.at ? markdownEvent.at|date('H:i:s') ~ ' ') %}
+        {% if markdownEvent.type == 'page' %}
+            {% set markdownLine = '**' ~ 'widget.report.event.page'|trans ~ '** ' ~ (markdownEntry.title ? _self.flat(markdownEntry.title) ~ ' — ') ~ _self.flat(markdownEntry.url) %}
+        {% elseif markdownEvent.type == 'action' %}
+            {% set markdownLine = ('widget.report.action.' ~ markdownEntry.kind)|trans ~ ' « ' ~ _self.flat(markdownEntry.name ?? markdownEntry.role ?? 'widget.report.action.unnamed'|trans) ~ ' »' ~ (markdownEntry.name and markdownEntry.role ? ' (' ~ _self.flat(markdownEntry.role) ~ ')') ~ (markdownEntry.count > 1 ? ' ×' ~ markdownEntry.count) ~ (markdownEntry.selector ? ' ' ~ _self.code(markdownEntry.selector)) %}
+        {% elseif markdownEvent.type == 'request' %}
+            {% set markdownLine = (markdownEntry.method ?? ('widget.report.kind.' ~ markdownEntry.kind)|trans) ~ ' ' ~ _self.flat(markdownEntry.url) ~ (markdownEntry.status is not null ? ' → ' ~ (markdownEntry.status ?: 'widget.report.no_answer'|trans)) %}
+        {% else %}
+            {% set markdownLine = '**' ~ 'widget.report.event.error'|trans ~ '** ' ~ _self.code(markdownEntry.message) ~ (markdownEntry.source ? ' (' ~ _self.flat(markdownEntry.source) ~ ')') %}
+        {% endif %}
+        {% set markdownLines = markdownLines|merge([markdownStart ~ markdownLine]) %}
+    {% endfor %}
+{% endif %}
+{{- markdownLines|join("\n") -}}
