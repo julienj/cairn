@@ -45,6 +45,7 @@
                         {% endfor %}
                     </div>
                     <p class="text-xs text-muted">{{ (ruleFormTimed ? 'automation.form.timed_help' : 'automation.form.event_help')|trans }}</p>
+                    {% if form.trigger.type.vars.value == 'commits_pushed' %}<p class="text-xs text-muted">{{ 'automation.form.branch_help'|trans }}</p>{% endif %}
                 </div>
             </div>
 

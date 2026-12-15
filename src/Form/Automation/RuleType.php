@@ -59,7 +59,7 @@ final class RuleType extends AbstractType
 
         $triggers = [];
         foreach (TriggerType::cases() as $type) {
-            $triggers[$this->translator->trans('automation.trigger_group.'.($type->isTimed() ? 'timed' : 'event'))][$type->value] = $this->translator->trans('automation.trigger.'.$type->value);
+            $triggers[$this->translator->trans('automation.trigger_group.'.($type->isTimed() ? 'timed' : ($type->isCode() ? 'code' : 'event')))][$type->value] = $this->translator->trans('automation.trigger.'.$type->value);
         }
         $conditions = $actions = [];
         foreach (ConditionType::cases() as $type) {
@@ -155,6 +155,17 @@ final class RuleType extends AbstractType
                 'label' => false,
                 'attr' => ['min' => 1, 'max' => RuleChecker::MAX_DAYS, 'aria-label' => $this->translator->trans('automation.form.days')],
                 'constraints' => [new NotBlank(), new Range(min: 1, max: RuleChecker::MAX_DAYS)],
+            ]],
+            // A name to match (a branch), not a text to write.
+            ParameterKind::Text === $parameter->kind && !$parameter->required => [TextType::class, [
+                'label' => false,
+                'required' => false,
+                'attr' => [
+                    'maxlength' => 255,
+                    'aria-label' => $this->translator->trans('automation.form.'.$parameter->name),
+                    'placeholder' => $this->translator->trans('automation.form.'.$parameter->name.'_placeholder'),
+                ],
+                'constraints' => [new Length(max: 255)],
             ]],
             ParameterKind::Text === $parameter->kind => [TextareaType::class, [
                 'label' => false,

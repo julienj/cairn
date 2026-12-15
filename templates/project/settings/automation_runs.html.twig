@@ -61,8 +61,8 @@
                                 <span class="text-body">{{ run.issue.title }}</span>
                             </td>
                             <td class="px-4 py-2.5 text-body">
-                                {% if rule_trigger_is_timed(run.trigger) %}
-                                    {{ 'automation.run.cause_of.inactive_for'|trans }}
+                                {% if not rule_trigger_has_actor(run.trigger) %}
+                                    {{ ('automation.run.cause_of.' ~ run.trigger)|trans }}
                                 {% elseif run.actor %}
                                     {{ ('automation.run.cause_of.' ~ run.trigger)|trans({ '%name%': run.actor.fullName }) }}
                                 {% else %}

@@ -515,6 +515,13 @@ src/
   an `actorId: null` to those. A rule must not fail the command that
   triggered it: what cannot be done is skipped and reported in its
   `AutomationRun`.
+- **Nobody acts for a forge or for time**: what a forge reports
+  (`CodeReferenced`: commits pushed, a merge request opened, merged or
+  closed) and the passing of time start a rule with no actor, so such a
+  rule is refused a condition on who acted (`TriggerType::hasActor()`).
+  The trigger reads the journal entries of the event, never a second copy
+  of what the forge said, nor anything of a forge: another forge gets the
+  same triggers by emitting the same neutral events.
 - Rules follow one another three deep (`RuleEngine::MAX_CHAIN`), once per
   issue in a chain. Time is counted from the last person or forge
   (`Issue::$lastActivityAt`), never from a rule; "due" is written once, in
@@ -535,7 +542,8 @@ src/
   instance hook costs; the two change together.
   `Forge/GitLab/GitLabRequestParser` authenticates and tames everything it
   reads, then emits neutral events (`Forge/Event/`). Code references are
-  private, without author, notify nobody and never apply a transition.
+  private, without author, notify nobody and never apply a transition by
+  themselves; only an automation rule may react to them.
   Another forge is another folder behind the same `ForgeApi` and events.
 - An import brings an archive in Cairn's own format, once and silently.
   The format (`Import/ImportManifest`), the example of
