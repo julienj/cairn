@@ -193,6 +193,17 @@ final class AccessControl implements ResetInterface
     }
 
     /**
+     * What a text said before it was rewritten, or before its comment was
+     * deleted, is for internal users only: an external user reads what a
+     * description or a comment says now, and that it changed, never what
+     * it said. The thread asks it for each line that keeps such a text.
+     */
+    public function canSeeFormerTexts(User $user): bool
+    {
+        return $user->isInternal();
+    }
+
+    /**
      * The body and files of a comment are its author's, as long as their
      * role still lets them comment; `comment.edit` grants it on the
      * comments of others. Editing and deleting are the same right.
@@ -206,6 +217,21 @@ final class AccessControl implements ResetInterface
         $own = $comment->getAuthor()?->getId() === $user->getId() && $this->isGranted($user, Permission::CommentCreate, $project);
 
         return $own || $this->isGranted($user, Permission::CommentEdit, $project);
+    }
+
+    /**
+     * Showing a private comment to external users, or hiding one from
+     * them, is for whoever may edit it and holds `comment.set_private`.
+     * A comment written by an external user is never hidden: its author
+     * would not read their own words.
+     */
+    public function canChangeCommentVisibility(User $user, Comment $comment): bool
+    {
+        if (!$comment->isPrivate() && false === $comment->getAuthor()?->isInternal()) {
+            return false;
+        }
+
+        return $this->canEditComment($user, $comment) && $this->isGranted($user, Permission::CommentSetPrivate, $comment->getIssue()->getProject());
     }
 
     /**

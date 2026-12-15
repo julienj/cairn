@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Tests\Realtime;
 
+use App\Entity\Comment;
 use App\Entity\Issue;
 use App\Message\Command\Issue\AddComment;
 use App\Message\Command\Issue\ApplyTransition;
+use App\Message\Command\Issue\EditComment;
 use App\Message\Command\Issue\UpdateIssue;
 use App\Message\CommandBus;
 use App\Tests\KernelHelpers;
@@ -79,6 +81,24 @@ final class IssueBroadcasterTest extends KernelTestCase
         $this->commands->dispatch(new AddComment((int) $this->fixtures->developer->getId(), $issue->getKey(), 'Between us.', private: true));
 
         self::assertSame([$this->internal($issue)], array_keys($this->published()));
+    }
+
+    public function testACommentShownOrHiddenIsToldToEveryoneSoThatItComesAndLeaves(): void
+    {
+        $issue = $this->fixtures->createIssue($this->fixtures->client);
+        $developer = $this->fixtures->developer;
+        $comment = $this->commands->dispatch(new AddComment((int) $developer->getId(), $issue->getKey(), 'Between us.', private: true));
+        self::assertInstanceOf(Comment::class, $comment);
+        $this->async->reset();
+
+        $this->commands->dispatch(new EditComment((int) $developer->getId(), (int) $comment->getId(), 'Between us.', private: false));
+
+        self::assertSame([$this->internal($issue), $this->everyone($issue)], array_keys($this->published()));
+        $this->async->reset();
+
+        $this->commands->dispatch(new EditComment((int) $developer->getId(), (int) $comment->getId(), 'Between us.', private: true));
+
+        self::assertSame([$this->internal($issue), $this->everyone($issue)], array_keys($this->published()), 'hidden again: the pages of external users read the thread again, without it');
     }
 
     public function testATransitionWithAPrivateCommentStillMovesTheIssueForEveryone(): void

@@ -13,6 +13,8 @@ use App\Entity\Issue;
 use App\Entity\JournalEntry as Entry;
 use App\Entity\Tracker;
 use App\Entity\User;
+use App\Security\AccessControl;
+use App\Security\Viewer;
 use App\Tests\Config\Fixture\DefinitionFactory;
 use App\Tests\Security\AccessFixtures;
 use App\Twig\Components\Issue\JournalEntry;
@@ -20,6 +22,8 @@ use App\Twig\JournalLabelExtension;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
+use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
+use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
@@ -39,11 +43,18 @@ final class JournalEntryTest extends KernelTestCase
     {
         self::bootKernel();
         $this->labels = new JournalLabelExtension(self::getContainer()->get(TranslatorInterface::class));
-        $this->component = new JournalEntry($this->labels);
+        $this->component = new JournalEntry($this->labels, self::getContainer()->get(AccessControl::class), self::getContainer()->get(Viewer::class));
         $fixtures = new AccessFixtures(self::getContainer()->get(EntityManagerInterface::class));
         $this->claire = $fixtures->user('claire@client.test');
         $this->nadia = $fixtures->user('nadia@agency.test', internal: true);
         $this->issue = new Issue($fixtures->shop, new Tracker($fixtures->shop, 'Bug', DefinitionFactory::workflowRow('bug')), DefinitionFactory::placeRow('new'), 4, $this->claire, 'Empty export', '');
+        $this->readAs($this->nadia);
+    }
+
+    /** Who reads the thread: what a line shows of a former text depends on it. */
+    private function readAs(User $reader): void
+    {
+        self::getContainer()->get(TokenStorageInterface::class)->setToken(new UsernamePasswordToken($reader, 'main', $reader->getRoles()));
     }
 
     #[DataProvider('changes')]
@@ -74,6 +85,10 @@ final class JournalEntryTest extends KernelTestCase
 
         self::assertSame('rewrote the description', $this->labels->label($this->component->entry));
         self::assertSame(['from' => 'Before', 'to' => 'After'], $this->component->getVersions());
+
+        $this->readAs($this->claire);
+        self::assertFalse($this->component->entry->isPrivate(), 'an external user still reads that it was rewritten');
+        self::assertNull($this->component->getVersions(), 'never what it said before, their own text included');
     }
 
     public function testCommentEventsNameTheAuthorWhenItIsSomeoneElse(): void
@@ -83,11 +98,16 @@ final class JournalEntryTest extends KernelTestCase
         $this->component->entry = Entry::commentEdited($this->issue, $this->claire, $comment, 'Thanks.', 'Thanks!');
         self::assertSame('edited their comment', $this->labels->label($this->component->entry));
         self::assertSame(['from' => 'Thanks.', 'to' => 'Thanks!'], $this->component->getVersions());
+        self::assertTrue($this->component->entry->isPrivate(), 'a rewriting is for internal users, whatever the comment is');
 
         $this->component->entry = Entry::commentDeleted($this->issue, $this->nadia, $comment);
         self::assertSame('deleted the comment of Claire Test', $this->labels->label($this->component->entry));
         self::assertNull($this->component->getVersions());
         self::assertSame('Thanks.', $this->component->getDeletedBody());
+
+        $this->readAs($this->claire);
+        self::assertFalse($this->component->entry->isPrivate(), 'an external user reads that a comment they could see is gone');
+        self::assertNull($this->component->getDeletedBody(), 'not what it said');
     }
 
     public function testTheOtherEventsReadTheirLabelsOfTheTime(): void

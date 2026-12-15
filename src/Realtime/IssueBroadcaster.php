@@ -131,11 +131,12 @@ final class IssueBroadcaster implements ResetInterface
      * Whether external users see nothing of the change: all it carries,
      * journal lines and comment, is private. A transition is never so: its
      * private comment hides the comment and the line, not the place the
-     * issue went to.
+     * issue went to. Nor is a comment that was just hidden from them: it
+     * has to leave their screen.
      */
     private static function confidential(IssueEvent $event): bool
     {
-        if ($event instanceof IssueTransitioned) {
+        if ($event instanceof IssueTransitioned || array_any($event->entries, static fn (JournalEntry $entry): bool => JournalEntryType::CommentVisibility === $entry->getType())) {
             return false;
         }
         $comment = $event->comment();

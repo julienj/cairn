@@ -264,8 +264,11 @@ final class ActivityTest extends KernelTestCase
         self::assertNull($activity->error);
 
         self::assertSame('Thanks, **really** blocking.', $this->reloadedComment($id)?->getBody());
-        self::assertStringContainsString('edited on', $render);
-        self::assertStringContainsString('edited their comment', $render);
+        self::assertStringContainsString('edited on', $render, 'the comment says by itself that it was rewritten');
+        self::assertStringNotContainsString('edited their comment', $render, 'what it said before is for internal users, its author included');
+        $internal = (string) $this->activity('thomas.girard@cairn.test')->render();
+        self::assertStringContainsString('edited their comment', $internal);
+        self::assertStringContainsString('Thanks, it is blocking.', $internal, 'who read both versions');
         self::assertStringContainsString('details.pdf', $render, 'a file sent while rewriting goes with the comment');
         self::assertStringContainsString('Draft in progress', $render, 'the composer keeps its draft');
         $activity = $component->component();
@@ -288,35 +291,71 @@ final class ActivityTest extends KernelTestCase
 
         self::assertNull($this->reloadedComment($id));
         self::assertStringContainsString('deleted their comment', (string) $render);
-        self::assertStringContainsString($body, (string) $render, 'the deleted text is still readable');
+        self::assertStringNotContainsString($body, (string) $render, 'an external user reads that it is gone, not what it said');
+        self::assertStringContainsString($body, (string) $this->activity('thomas.girard@cairn.test')->render(), 'the deleted text is still readable by internal users');
         self::assertNotNull($component->getEmittedEvent($render, 'issue:changed'));
     }
 
-    public function testAPrivateCommentIsShownToExternalUsersAfterConfirmation(): void
+    public function testAPrivateCommentIsShownToExternalUsersThenHiddenAgainFromADialog(): void
     {
         $body = 'To estimate before committing to a date.';
         $comment = self::getContainer()->get(EntityManagerInterface::class)->getRepository(Comment::class)->findOneBy(['issue' => $this->issue, 'body' => $body]) ?? self::fail('no private comment');
         $id = (int) $comment->getId();
-        $publish = \sprintf('data-live-action-param="confirmPublish" data-live-id-param="%d"', $id);
+        $button = \sprintf('data-live-action-param="confirmVisibility" data-live-id-param="%d"', $id);
         self::assertStringNotContainsString($body, (string) $this->activity('claire.martin@maison-dupont.test')->render());
-        self::assertStringNotContainsString($publish, (string) $this->activity('nadia.benali@cairn.test')->render(), 'Nadia did not write it');
+        self::assertStringNotContainsString($button, (string) $this->activity('nadia.benali@cairn.test')->render(), 'Nadia did not write it');
 
         $component = $this->activity('thomas.girard@cairn.test');
-        self::assertStringContainsString($publish, (string) $component->render());
-        $component->call('confirmPublish', ['id' => $id]);
-        self::assertStringContainsString('Show this comment to external users?', (string) $component->render());
+        self::assertStringContainsString($button, (string) $component->render());
+        self::assertStringNotContainsString('role="dialog"', (string) $component->render());
+        $component->call('confirmVisibility', ['id' => $id]);
+        $dialog = (string) $component->render();
+        self::assertStringContainsString('role="dialog" aria-modal="true" aria-label="Show to external users"', $dialog, 'asked in a dialog');
+        self::assertStringContainsString('data-live-action-param="changeVisibility" data-live-private-param="false"', $dialog, 'its button carries the way it says');
+        self::assertStringContainsString('Show this comment to external users?', $dialog);
 
-        $component->call('publishComment');
+        $component->call('changeVisibility', ['private' => false]);
         $render = $component->render();
 
         self::assertFalse($this->reloadedComment($id)?->isPrivate());
+        self::assertStringNotContainsString('role="dialog"', (string) $render);
         self::assertStringContainsString('showed their comment to external users', (string) $render);
-        self::assertStringNotContainsString('data-live-action-param="confirmPublish"', (string) $render, 'nothing private left to show');
         self::assertNotNull($component->getEmittedEvent($render, 'issue:changed'));
 
         $claire = (string) $this->activity('claire.martin@maison-dupont.test')->render();
         self::assertStringContainsString($body, $claire);
         self::assertStringNotContainsString('showed their comment', $claire, 'that it was private is for internal users');
+        self::assertStringNotContainsString('confirmVisibility', $claire);
+
+        // and back: the same button, the same dialog, the other way
+        $component->call('confirmVisibility', ['id' => $id]);
+        $dialog = (string) $component->render();
+        self::assertStringContainsString('aria-label="Hide from external users"', $dialog);
+        self::assertStringContainsString('keep the email they received', $dialog, 'what hiding does not take back is said first');
+        $component->call('cancelVisibility');
+        self::assertStringNotContainsString('role="dialog"', (string) $component->render());
+        self::assertFalse($this->reloadedComment($id)?->isPrivate(), 'giving up changes nothing');
+
+        // asked twice, as from a dialog left open in another tab: the way it said, never back
+        $component->call('confirmVisibility', ['id' => $id]);
+        $component->call('changeVisibility', ['private' => true]);
+        $component->call('confirmVisibility', ['id' => $id]);
+        $component->call('changeVisibility', ['private' => true]);
+
+        self::assertTrue($this->reloadedComment($id)->isPrivate());
+        self::assertStringContainsString('hid their comment from external users', (string) $component->render());
+        self::assertStringNotContainsString($body, (string) $this->activity('claire.martin@maison-dupont.test')->render());
+    }
+
+    public function testTheCommentOfAnExternalUserOffersNoVisibilityToChange(): void
+    {
+        $comment = self::getContainer()->get(EntityManagerInterface::class)->getRepository(Comment::class)->findOneBy(['issue' => $this->issue, 'body' => 'Thanks, it is blocking our teams.']) ?? self::fail('no comment of the client');
+        $id = (int) $comment->getId();
+
+        $component = $this->activity('julie.admin@cairn.test');
+        self::assertStringNotContainsString(\sprintf('data-live-action-param="confirmVisibility" data-live-id-param="%d"', $id), (string) $component->render(), 'its author would not read their own words');
+        $component->call('confirmVisibility', ['id' => $id]);
+        self::assertStringNotContainsString('role="dialog"', (string) $component->render());
     }
 
     public function testEditingControlsFollowTheRightOnTheComment(): void

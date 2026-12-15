@@ -10,6 +10,7 @@
 {% set activityCanComment = this.canComment %}
 {% set activityEditable = this.editableComments %}
 {% set activityCanMakePrivate = this.canMakePrivate %}
+{% set activityVisibility = this.visibilityComments %}
 {% set activityPendingFiles = this.pendingFiles %}
 {% set activityEditorUrls = editor_urls(issue.project) %}
 <div data-draft {{ attributes }}>
@@ -63,11 +64,11 @@
                                 {% if entryComment.private %}<twig:Ui:Badge tone="amber" size="sm" icon="lock" class="shrink-0" title="{{ 'issue.comment.private_help'|trans }}">{{ 'issue.comment.private'|trans }}</twig:Ui:Badge>{% endif %}
                                 {% if entryComment.editedAt %}<span class="truncate italic text-faint">{{ 'issue.comment.edited'|trans({ '%date%': entryComment.editedAt|format_datetime('short', 'short') }) }}</span>{% endif %}
                                 <span class="flex-1"></span>
-                                {% if editingCommentId != entryComment.id and deletingCommentId != entryComment.id and publishingCommentId != entryComment.id %}
+                                {% if editingCommentId != entryComment.id and deletingCommentId != entryComment.id %}
                                     <span class="hover-actions -my-1.5 flex shrink-0 items-center" data-controller="clipboard" data-clipboard-text-value="#{{ commentAnchor }}">
                                         <twig:Ui:CopyButton icon="link" size="sm" :label="'issue.comment.copy_link'|trans" :copiedLabel="'issue.comment.link_copied'|trans" />
-                                        {% if commentEditable and entryComment.private and activityCanMakePrivate %}
-                                            <twig:Ui:IconButton icon="lock-open" size="sm" :label="'issue.comment.make_public'|trans" data-action="live#action" data-live-action-param="confirmPublish" data-live-id-param="{{ entryComment.id }}" />
+                                        {% if entryComment.id in activityVisibility %}
+                                            <twig:Ui:IconButton :icon="entryComment.private ? 'lock-open' : 'lock'" size="sm" :label="(entryComment.private ? 'issue.comment.make_public' : 'issue.comment.make_private')|trans" data-action="live#action" data-live-action-param="confirmVisibility" data-live-id-param="{{ entryComment.id }}" />
                                         {% endif %}
                                         {% if commentEditable %}
                                             <twig:Ui:IconButton icon="pencil" size="sm" :label="'issue.comment.edit'|trans" data-action="live#action" data-live-action-param="editComment" data-live-id-param="{{ entryComment.id }}" />
@@ -108,15 +109,6 @@
                                     </div>
                                 </form>
                             {% else %}
-                            {% if publishingCommentId == entryComment.id %}
-                                <div class="mt-2 flex flex-wrap items-center gap-2 rounded-md border border-line bg-surface px-3 py-2 text-sm text-body" role="alertdialog">
-                                    <span>{{ 'issue.comment.make_public_confirm'|trans }}</span>
-                                    <span class="ml-auto flex items-center gap-2">
-                                        <twig:Ui:Button variant="primary" size="sm" data-action="live#action" data-live-action-param="publishComment" data-loading="addAttribute(disabled)">{{ 'issue.comment.make_public_yes'|trans }}</twig:Ui:Button>
-                                        <twig:Ui:Button variant="ghost" size="sm" data-action="live#action" data-live-action-param="cancelPublish">{{ 'issue.edit.cancel'|trans }}</twig:Ui:Button>
-                                    </span>
-                                </div>
-                            {% endif %}
                             {% if deletingCommentId == entryComment.id %}
                                 <div class="mt-2 flex flex-wrap items-center gap-2 rounded-md border border-red-line bg-red-soft px-3 py-2 text-sm text-red" role="alertdialog">
                                     <span>{{ 'issue.comment.delete_confirm'|trans }}</span>
@@ -237,4 +229,23 @@
             {% endif %}
         </div>
     </section>
+    {# Showing a comment to external users, or hiding it from them, is said before it is done: a dialog, since what it changes for them is not seen from here. Its button carries the way the dialog says, so that a comment changed meanwhile is never turned the other way. #}
+    {% set activityVisibilityComment = this.visibilityComment %}
+    {% if activityVisibilityComment %}
+        {% set activityHides = not activityVisibilityComment.private %}
+        <twig:Ui:Dialog :title="(activityHides ? 'issue.comment.make_private' : 'issue.comment.make_public')|trans" closeAction="cancelVisibility">
+            <twig:block name="description">
+                <p class="truncate">{{ activityVisibilityComment.authorName }} · {{ activityVisibilityComment.createdAt|format_datetime('medium', 'short') }}</p>
+            </twig:block>
+            <p class="text-sm text-body">{{ (activityHides ? 'issue.comment.make_private_confirm' : 'issue.comment.make_public_confirm')|trans }}</p>
+            {# The comment of an external user is never hidden: once shown, this one stays so. #}
+            {% if not activityHides and activityVisibilityComment.author and not activityVisibilityComment.author.internal %}
+                <p class="text-sm text-muted">{{ 'issue.comment.make_public_for_good'|trans }}</p>
+            {% endif %}
+            <twig:block name="footer">
+                <twig:Ui:Button variant="primary" :icon="activityHides ? 'lock' : 'lock-open'" data-action="live#action" data-live-action-param="changeVisibility" data-live-private-param="{{ activityHides ? 'true' : 'false' }}" data-loading="addAttribute(disabled)">{{ (activityHides ? 'issue.comment.make_private_yes' : 'issue.comment.make_public_yes')|trans }}</twig:Ui:Button>
+                <twig:Ui:Button variant="ghost" data-action="live#action" data-live-action-param="cancelVisibility">{{ 'issue.edit.cancel'|trans }}</twig:Ui:Button>
+            </twig:block>
+        </twig:Ui:Dialog>
+    {% endif %}
 </div>

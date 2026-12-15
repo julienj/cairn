@@ -7,11 +7,13 @@ namespace App\Tests\Notification;
 use App\Entity\Comment;
 use App\Entity\Enum\Criticality;
 use App\Entity\Enum\MailGrouping;
+use App\Entity\PendingNotification;
 use App\Entity\Team;
 use App\Entity\Tracker;
 use App\Message\Command\Automation\CreateRule;
 use App\Message\Command\Issue\AddComment;
 use App\Message\Command\Issue\ApplyTransition;
+use App\Message\Command\Issue\EditComment;
 use App\Message\Command\Issue\UnfollowIssue;
 use App\Message\Command\Issue\UpdateIssue;
 use App\Message\Command\Team\AddTeamMember;
@@ -339,6 +341,93 @@ final class ProjectMailSenderTest extends KernelTestCase
         self::assertEmailHtmlBodyContains($toClaire, 'automation');
         self::assertEmailHtmlBodyNotContains($toClaire, 'created the issue', 'not what they did themselves');
         self::assertEmailHtmlBodyContains($this->emailTo('thomas@agency.test'), 'Welcome');
+    }
+
+    public function testACommentShownToExternalUsersReachesThemUnderItsAuthorAndOneHiddenInTimeDoesNot(): void
+    {
+        $issue = $this->fixtures->createIssue($this->fixtures->client);
+        $developer = $this->fixtures->developer;
+        $manager = $this->fixtures->manager;
+        $shown = $this->commands->dispatch(new AddComment((int) $developer->getId(), $issue->getKey(), 'Fixed in the next release.', private: true));
+        $hidden = $this->commands->dispatch(new AddComment((int) $developer->getId(), $issue->getKey(), 'Said too much.'));
+        self::assertInstanceOf(Comment::class, $shown);
+        self::assertInstanceOf(Comment::class, $hidden);
+        $this->queue();
+
+        // The manager shows the first to external users, and hides the second before its mail left.
+        $this->commands->dispatch(new EditComment((int) $manager->getId(), (int) $shown->getId(), 'Fixed in the next release.', private: false));
+        $this->commands->dispatch(new EditComment((int) $manager->getId(), (int) $hidden->getId(), 'Said too much.', private: true));
+        $this->queue();
+        $this->clock->sleep(ProjectMailSender::CALM);
+        $this->sender->sendDue();
+
+        $toClaire = $this->emailTo('claire@client.test');
+        self::assertEmailHtmlBodyContains($toClaire, 'Fixed in the next release.');
+        self::assertEmailHtmlBodyContains($toClaire, $developer->getFullName(), 'the comment reads as written by its author');
+        self::assertEmailHtmlBodyNotContains($toClaire, $manager->getFullName(), 'not by whoever showed it');
+        self::assertEmailHtmlBodyNotContains($toClaire, 'external users', 'that it was private is for internal users');
+        self::assertEmailHtmlBodyNotContains($toClaire, 'Said too much.', 'what was hidden before the mail left is not in it');
+    }
+
+    public function testACommentOnlyRewrittenIsNoNewsToWhoReadsNoLineOfIt(): void
+    {
+        $issue = $this->fixtures->createIssue($this->fixtures->client);
+        $developer = $this->fixtures->developer;
+        $comment = $this->commands->dispatch(new AddComment((int) $developer->getId(), $issue->getKey(), 'Fixed on staging.'));
+        self::assertInstanceOf(Comment::class, $comment);
+        $this->queue();
+        $this->clock->sleep(ProjectMailSender::CALM);
+        $this->sender->sendDue();
+        $toClaire = static fn (Email $email): bool => 'claire@client.test' === $email->getTo()[0]->getAddress();
+        self::assertCount(1, array_filter($this->emails(), $toClaire), 'the comment itself reached her');
+
+        $this->commands->dispatch(new EditComment((int) $this->fixtures->manager->getId(), (int) $comment->getId(), 'Fixed on staging, for good.'));
+        $this->queue();
+        self::assertSame(['nadia@agency.test'], array_map(static fn (PendingNotification $row): string => $row->getRecipient()->getEmail(), self::getContainer()->get(PendingNotificationRepository::class)->findWaiting()), 'nothing waits for who may not read what it said before');
+        $this->clock->sleep(ProjectMailSender::CALM);
+        $this->sender->sendDue();
+
+        self::assertCount(1, array_filter($this->emails(), $toClaire), 'an external user is not written to again: the comment says by itself that it changed');
+        $toNadia = array_values(array_filter($this->emails(), static fn (Email $email): bool => 'nadia@agency.test' === $email->getTo()[0]->getAddress()));
+        self::assertEmailHtmlBodyContains($toNadia[\count($toNadia) - 1], 'edited the comment of', 'an internal user reads the line, as before');
+    }
+
+    public function testACommentRewrittenAndShownAtOnceReachesExternalUsersAsItReadsNow(): void
+    {
+        $issue = $this->fixtures->createIssue($this->fixtures->client);
+        $developer = $this->fixtures->developer;
+        $comment = $this->commands->dispatch(new AddComment((int) $developer->getId(), $issue->getKey(), 'The client forgot to pay.', private: true));
+        self::assertInstanceOf(Comment::class, $comment);
+        $this->queue();
+
+        $this->commands->dispatch(new EditComment((int) $developer->getId(), (int) $comment->getId(), 'Fixed in the next release.', private: false));
+        $this->queue();
+        $this->clock->sleep(ProjectMailSender::CALM);
+        $this->sender->sendDue();
+
+        $toClaire = $this->emailTo('claire@client.test');
+        self::assertEmailHtmlBodyContains($toClaire, 'Fixed in the next release.', 'shown, so it is news to her, though it was rewritten in the same move');
+        self::assertEmailHtmlBodyNotContains($toClaire, 'The client forgot to pay.', 'never what it said before');
+    }
+
+    public function testACommentAnImportSignedWithANameIsNotTakenForARule(): void
+    {
+        $issue = $this->fixtures->createIssue($this->fixtures->client);
+        $entityManager = self::getContainer()->get(EntityManagerInterface::class);
+        $comment = Comment::imported($issue, null, 'Seen on the old tracker.', true, $this->clock->now(), 'Jean Dupont');
+        $entityManager->persist($comment);
+        $entityManager->flush();
+        $this->queue();
+
+        $this->commands->dispatch(new EditComment((int) $this->fixtures->manager->getId(), (int) $comment->getId(), 'Seen on the old tracker.', private: false));
+        $this->queue();
+        $this->clock->sleep(ProjectMailSender::CALM);
+        $this->sender->sendDue();
+
+        $toClaire = $this->emailTo('claire@client.test');
+        self::assertEmailHtmlBodyContains($toClaire, 'Seen on the old tracker.');
+        self::assertEmailHtmlBodyContains($toClaire, 'Jean Dupont', 'signed with the name the import kept');
+        self::assertEmailHtmlBodyNotContains($toClaire, 'automation', 'someone, not a rule');
     }
 
     private function queue(): void

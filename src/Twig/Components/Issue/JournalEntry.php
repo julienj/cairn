@@ -7,6 +7,8 @@ namespace App\Twig\Components\Issue;
 use App\Entity\Enum\JournalEntryType;
 use App\Entity\Issue;
 use App\Entity\JournalEntry as Entry;
+use App\Security\AccessControl;
+use App\Security\Viewer;
 use App\Twig\JournalLabelExtension;
 use Symfony\UX\TwigComponent\Attribute\AsTwigComponent;
 
@@ -30,6 +32,8 @@ final class JournalEntry
 
     public function __construct(
         private readonly JournalLabelExtension $labels,
+        private readonly AccessControl $access,
+        private readonly Viewer $viewer,
     ) {
     }
 
@@ -62,6 +66,7 @@ final class JournalEntry
             JournalEntryType::AttachmentAdded, JournalEntryType::AttachmentRemoved => 'paperclip',
             JournalEntryType::CommentEdited => 'pencil',
             JournalEntryType::CommentDeleted => 'trash-2',
+            JournalEntryType::CommentVisibility => 'private' === $this->entry->text('to') ? 'lock' : 'lock-open',
             JournalEntryType::Linked, JournalEntryType::Unlinked => 'link',
             JournalEntryType::Imported => 'archive-restore',
             default => 'history',
@@ -76,6 +81,9 @@ final class JournalEntry
      */
     public function getVersions(): ?array
     {
+        if (!$this->access->canSeeFormerTexts($this->viewer->get())) {
+            return null;
+        }
         $data = $this->entry->getData();
         $rewrote = match ($this->entry->getType()) {
             JournalEntryType::CommentEdited => true,
@@ -89,7 +97,7 @@ final class JournalEntry
     /** The text of a deleted comment, which lives on in its entry. */
     public function getDeletedBody(): ?string
     {
-        return JournalEntryType::CommentDeleted === $this->entry->getType() ? $this->text($this->entry->getData(), 'body') : null;
+        return JournalEntryType::CommentDeleted === $this->entry->getType() && $this->access->canSeeFormerTexts($this->viewer->get()) ? $this->text($this->entry->getData(), 'body') : null;
     }
 
     /**

@@ -43,8 +43,8 @@
                             <td width="38" valign="top">
                                 {% if not sameActor and change.actor %}
                                     <span style="display:inline-block;width:28px;height:28px;line-height:28px;border-radius:50%;text-align:center;font-size:11px;font-weight:700;background:{{ change.actor.internal ? '#eef2ff' : '#d1fae5' }};color:{{ change.actor.internal ? '#4f46e5' : '#047857' }};">{{ (change.actor.firstName|first ~ change.actor.lastName|first)|upper }}</span>
-                                {% elseif not sameActor %}
-                                    {# An automation rule acted: a bolt where the initials would be. #}
+                                {% elseif not sameActor and change.byRule %}
+                                    {# An automation rule acted: a bolt where the initials would be. Someone an import kept the name of has neither. #}
                                     <span style="display:inline-block;width:28px;height:28px;line-height:28px;border-radius:8px;text-align:center;font-size:14px;background:#f3f4f6;color:#667080;">&#9889;&#xFE0E;</span>
                                 {% endif %}
                             </td>
@@ -52,7 +52,7 @@
                                 {# The time of a comment links to it on the page of the issue, as there; it is shown again for a comment of who was already named, so that each keeps its link. #}
                                 {% set changeTime %}{% if row.commentUrl %}<a href="{{ row.commentUrl }}" style="color:#9ca3af;text-decoration:underline;">{{ change.at|format_time('short', locale: app.locale) }}</a>{% else %}{{ change.at|format_time('short', locale: app.locale) }}{% endif %}{% endset %}
                                 {% if not sameActor %}
-                                    <span style="font-weight:600;color:#111827;">{{ change.by }}</span>{% if not change.actor %}<span style="font-size:12px;color:#667080;">&nbsp;· {{ 'automation.signature'|trans }}</span>{% endif %}
+                                    <span style="font-weight:600;color:#111827;">{{ change.by }}</span>{% if change.byRule %}<span style="font-size:12px;color:#667080;">&nbsp;· {{ 'automation.signature'|trans }}</span>{% endif %}
                                     <span style="font-size:12px;color:#9ca3af;">&nbsp;{{ changeTime }}</span>
                                 {% elseif row.commentUrl %}
                                     <span style="font-size:12px;color:#9ca3af;">{{ changeTime }}</span>

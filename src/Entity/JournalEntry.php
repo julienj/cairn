@@ -143,7 +143,9 @@ class JournalEntry
 
     /**
      * A comment was rewritten: both versions are kept, with the name of
-     * the comment's author. Private when the comment is. Not linked to the
+     * the comment's author. Always private: the comment says by itself
+     * that it was rewritten, and a line that outlived a comment hidden
+     * from external users would tell them of it. Not linked to the
      * comment: a linked comment is shown with its entry, at the entry's
      * date.
      */
@@ -154,7 +156,7 @@ class JournalEntry
             'to' => $to,
             'author' => $comment->getAuthorName(),
             'author_id' => $comment->getAuthor()?->getId(),
-        ], $comment->isPrivate());
+        ], true);
     }
 
     /**

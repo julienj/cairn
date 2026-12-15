@@ -293,6 +293,26 @@ src/
 - **Who edits what: the author, or the right on others**
   (`AccessControl::canEditIssue()`, `canEditComment()`). Deleting an issue
   is a right (`issue.delete`), never the author's.
+- **A comment is shown to external users, or hidden from them, after it
+  was written** (`EditComment::$private`, from a dialog of the thread) by
+  whoever may edit it and holds `comment.set_private`
+  (`AccessControl::canChangeCommentVisibility()`, the one place that says
+  so); the comment of an external user is never hidden, its author would
+  not read it. Its files follow it, and so does the line of the action it
+  came with. The change is a private line of the journal, and what was
+  mailed is not taken back, which the dialog says.
+- **An external user never reads a former text**
+  (`AccessControl::canSeeFormerTexts()`): what a description or a comment
+  said before it was rewritten, or a comment before it was deleted, is
+  kept by the journal for internal users. They read that a description
+  was rewritten and that a comment is gone, not what either said; the
+  line of a rewritten comment is private as a whole
+  (`JournalEntry::commentEdited()`), the comment saying by itself that it
+  was, and an external user is not mailed a comment that was only
+  rewritten (`ChangeFilter`). So a comment hidden from them leaves them
+  neither its text nor its files, with nothing to trace back to it; the
+  line of a file that was taken off it while they could read it stays,
+  with the name of the file.
 - **A role moves issues freely or by the actions, never both**
   (`RoleDefinition::$freeWorkflow`, asked of `AccessControl::canMoveFreely()`,
   the one place that says so). Freely: any place of the workflow and

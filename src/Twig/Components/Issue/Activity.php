@@ -101,9 +101,9 @@ final class Activity
     #[LiveProp(writable: true)]
     public ?int $deletingCommentId = null;
 
-    /** The private comment waiting for a confirmation before external users read it. */
+    /** The comment whose dialog is open: shown to external users, or hidden from them, once confirmed. */
     #[LiveProp(writable: true)]
-    public ?int $publishingCommentId = null;
+    public ?int $visibilityCommentId = null;
 
     /** The detail, read once per request; forgotten after an action changed the issue. */
     private ?IssueDetail $detail = null;
@@ -272,6 +272,31 @@ final class Activity
         return $ids;
     }
 
+    /**
+     * The comments of the thread the viewer may show to external users, or
+     * hide from them (AccessControl::canChangeCommentVisibility()).
+     *
+     * @return list<int> comment ids
+     */
+    public function getVisibilityComments(): array
+    {
+        $viewer = $this->viewer->get();
+        $ids = [];
+        foreach ($this->getDetail()->timeline as $entry) {
+            if (null !== $entry->comment && $this->access->canChangeCommentVisibility($viewer, $entry->comment)) {
+                $ids[] = (int) $entry->comment->getId();
+            }
+        }
+
+        return $ids;
+    }
+
+    /** The comment of the open dialog, null when there is none or when its visibility is not the viewer's to change. */
+    public function getVisibilityComment(): ?Comment
+    {
+        return null === $this->visibilityCommentId ? null : $this->visibilityComment($this->visibilityCommentId);
+    }
+
     public function canMakePrivate(): bool
     {
         return $this->access->isGranted($this->viewer->get(), Permission::CommentSetPrivate, $this->issue->getProject());
@@ -396,7 +421,6 @@ final class Activity
         $this->commentBody = $comment->getBody();
         $this->editPending = [];
         $this->deletingCommentId = null;
-        $this->publishingCommentId = null;
     }
 
     #[LiveAction]
@@ -432,41 +456,48 @@ final class Activity
     public function confirmDelete(#[LiveArg] int $id): void
     {
         $this->deletingCommentId = null === $this->editableComment($id) ? null : $id;
-        $this->publishingCommentId = null;
+    }
+
+    /** Opens the dialog that shows a comment to external users, or hides it from them. */
+    #[LiveAction]
+    public function confirmVisibility(#[LiveArg] int $id): void
+    {
+        $this->error = null;
+        $this->visibilityCommentId = null === $this->visibilityComment($id) ? null : $id;
     }
 
     #[LiveAction]
-    public function confirmPublish(#[LiveArg] int $id): void
+    public function cancelVisibility(): void
     {
-        $comment = $this->editableComment($id);
-        $this->publishingCommentId = null !== $comment && $comment->isPrivate() && $this->canMakePrivate() ? $id : null;
-        $this->deletingCommentId = null;
+        $this->visibilityCommentId = null;
     }
 
+    /**
+     * Hides the comment of the dialog from external users (`private`), or
+     * shows it to them: what the dialog said when it was confirmed, not
+     * the other way of what the comment is by now. A comment that is
+     * already so, or whose visibility is no longer the viewer's to change,
+     * is left alone and the thread drawn again.
+     */
     #[LiveAction]
-    public function cancelPublish(): void
+    public function changeVisibility(CommandBus $commands, #[LiveArg] bool $private): void
     {
-        $this->publishingCommentId = null;
-    }
-
-    /** Shows the private comment waiting for its confirmation to external users. */
-    #[LiveAction]
-    public function publishComment(CommandBus $commands): void
-    {
-        $comment = null === $this->publishingCommentId ? null : $this->editableComment($this->publishingCommentId);
+        $comment = $this->getVisibilityComment();
+        $this->visibilityCommentId = null;
         if (null === $comment) {
-            $this->publishingCommentId = null;
+            $this->error = $this->translator->trans('issue.comment.visibility_refused');
 
             return;
         }
-
-        if (!$this->tryCommand($commands, new EditComment((int) $this->viewer->get()->getId(), (int) $comment->getId(), $comment->getBody(), private: false))) {
+        if ($comment->isPrivate() === $private) {
+            return;
+        }
+        if (!$this->tryCommand($commands, new EditComment((int) $this->viewer->get()->getId(), (int) $comment->getId(), $comment->getBody(), private: $private))) {
             return;
         }
 
         $this->detail = null;
-        $this->publishingCommentId = null;
-        $this->announce($this->translator->trans('issue.comment.made_public'));
+        $this->announce($this->translator->trans($private ? 'issue.comment.made_private' : 'issue.comment.made_public'));
     }
 
     #[LiveAction]
@@ -518,6 +549,18 @@ final class Activity
     {
         foreach ($this->getDetail()->timeline as $entry) {
             if ($entry->comment?->getId() === $id && $this->access->canEditComment($this->viewer->get(), $entry->comment)) {
+                return $entry->comment;
+            }
+        }
+
+        return null;
+    }
+
+    /** A comment of the thread whose visibility the viewer may change, null otherwise. */
+    private function visibilityComment(int $id): ?Comment
+    {
+        foreach ($this->getDetail()->timeline as $entry) {
+            if ($entry->comment?->getId() === $id && $this->access->canChangeCommentVisibility($this->viewer->get(), $entry->comment)) {
                 return $entry->comment;
             }
         }
