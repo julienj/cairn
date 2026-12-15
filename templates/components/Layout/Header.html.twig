@@ -129,7 +129,8 @@
                 {% endfor %}
             </twig:Ui:Filter:Segments>
         </div>
-        <twig:Ui:Dropdown:Item href="{{ path('app_logout') }}" icon="log-out" class="mt-1">{{ 'auth.logout'|trans }}</twig:Ui:Dropdown:Item>
+        {# Never fetched on hover: Turbo would sign the person out before any click. #}
+        <twig:Ui:Dropdown:Item href="{{ path('app_logout') }}" icon="log-out" class="mt-1" data-turbo-prefetch="false">{{ 'auth.logout'|trans }}</twig:Ui:Dropdown:Item>
     </twig:Ui:Dropdown>
     </div>
 </header>

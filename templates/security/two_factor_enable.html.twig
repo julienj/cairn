@@ -26,7 +26,8 @@
         <twig:Ui:Button type="submit" variant="primary" size="lg" class="w-full">{{ 'account.two_factor.setup.submit'|trans }}</twig:Ui:Button>
 
         {% if required %}
-            <a href="{{ path('app_logout') }}" class="block text-center text-xs text-brand hover:underline">{{ 'auth.two_factor.cancel'|trans }}</a>
+            {# Never fetched on hover: Turbo would sign the person out before any click. #}
+            <a href="{{ path('app_logout') }}" data-turbo-prefetch="false" class="block text-center text-xs text-brand hover:underline">{{ 'auth.two_factor.cancel'|trans }}</a>
         {% else %}
             <a href="{{ path('app_account_two_factor') }}" class="block text-center text-xs text-brand hover:underline">{{ 'account.two_factor.setup.cancel'|trans }}</a>
         {% endif %}

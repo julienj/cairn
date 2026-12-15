@@ -78,6 +78,7 @@ final class TwoFactorEnrolmentTest extends WebTestCase
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('[role="alert"]', 'requires two-factor authentication');
         self::assertSelectorExists('img[data-test="totp-qr"]');
+        self::assertSelectorExists('a[href="/logout"][data-turbo-prefetch="false"]', 'hovering the link does not sign out');
 
         $this->client->request('GET', '/account/two-factor');
         self::assertResponseRedirects('/security/2fa/enable', null, 'the account page is not where to set it up when it is required');

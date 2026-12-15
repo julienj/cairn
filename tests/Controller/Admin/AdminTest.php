@@ -55,6 +55,7 @@ final class AdminTest extends WebTestCase
         foreach (['/', '/projects', '/account', '/account/notifications', '/account/security', '/account/tokens', '/logout'] as $href) {
             self::assertSelectorExists(\sprintf('header [data-dropdown-target="menu"] a[href="%s"]', $href), 'the menu of the signed-in user leads there');
         }
+        self::assertSelectorExists('header a[href="/logout"][data-turbo-prefetch="false"]', 'hovering the link does not sign out');
 
         $this->client->loginUser($this->scene->user('claire.martin@maison-dupont.test'));
         $this->client->request('GET', '/MD/SPT/issues');
