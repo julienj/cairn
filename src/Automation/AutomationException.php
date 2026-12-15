@@ -66,7 +66,7 @@ final class AutomationException extends \DomainException implements Translatable
 
     public static function nobodyActs(): self
     {
-        return new self('A rule that waits for time to pass cannot ask who acted: nobody did.', 'automation.refused.nobody_acts');
+        return new self('A rule started by time passing or by what a forge reports cannot ask who acted: nobody did.', 'automation.refused.nobody_acts');
     }
 
     public function trans(TranslatorInterface $translator, ?string $locale = null): string

@@ -2240,7 +2240,7 @@ automation:
         needs_tracker: 'A step names a step or an action of a workflow: limit the rule to a category.'
         unknown_tracker: This category is not one of the project.
         invalid_value: 'A value of the rule is not one it may take here (%step%, %parameter%).'
-        nobody_acts: 'A rule that waits for time cannot ask who did it: nobody did.'
+        nobody_acts: 'A rule on time or on the code cannot ask who acted: nobody did.'
 
 email:
     issue:

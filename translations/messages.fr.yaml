@@ -2240,7 +2240,7 @@ automation:
         needs_tracker: "Une ligne nomme une étape ou une action d'un workflow : limitez la règle à une catégorie."
         unknown_tracker: "Cette catégorie n'est pas une de celles du projet."
         invalid_value: "Une valeur de la règle n'est pas de celles qu'elle peut prendre ici (%step%, %parameter%)."
-        nobody_acts: "Une règle qui attend le temps ne peut pas demander qui l'a fait : personne."
+        nobody_acts: "Une règle sur le temps ou sur le code ne peut pas demander qui a agi : personne ne l'a fait."
 
 email:
     issue:
