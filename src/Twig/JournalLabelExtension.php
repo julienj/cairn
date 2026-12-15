@@ -92,6 +92,10 @@ final class JournalLabelExtension
                 \sprintf('issue.event.%s.%s', $type->value, ($data['author_id'] ?? null) === $entry->getAuthor()?->getId() ? 'own' : 'other'),
                 ['%author%' => ['text', $entry->text('author')]],
             ],
+            JournalEntryType::CommentVisibility => [
+                \sprintf('issue.event.comment_visibility.%s.%s', 'private' === ($data['to'] ?? null) ? 'private' : 'public', ($data['author_id'] ?? null) === $entry->getAuthor()?->getId() ? 'own' : 'other'),
+                ['%author%' => ['text', $entry->text('author')]],
+            ],
             JournalEntryType::Linked, JournalEntryType::Unlinked => ['issue.event.'.$type->value, ['%label%' => ['text', $entry->text('label')], '%key%' => ['issue', $entry->text('key')], '%title%' => ['quiet', $entry->text('title')]]],
             JournalEntryType::AttachmentAdded, JournalEntryType::AttachmentRemoved => ['issue.event.'.$type->value, ['%filename%' => ['file', $entry->text('filename')]]],
             JournalEntryType::CommitsPushed => ['issue.event.commits_pushed', ['%count%' => ['text', (string) \count((array) ($data['commits'] ?? []))], '%branch%' => ['text', $entry->text('branch')], '%repository%' => ['text', $entry->text('repository')]]],

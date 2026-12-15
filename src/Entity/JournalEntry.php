@@ -143,7 +143,9 @@ class JournalEntry
 
     /**
      * A comment was rewritten: both versions are kept, with the name of
-     * the comment's author. Private when the comment is. Not linked to the
+     * the comment's author. Always private: the comment says by itself
+     * that it was rewritten, and a line that outlived a comment hidden
+     * from external users would tell them of it. Not linked to the
      * comment: a linked comment is shown with its entry, at the entry's
      * date.
      */
@@ -154,7 +156,7 @@ class JournalEntry
             'to' => $to,
             'author' => $comment->getAuthorName(),
             'author_id' => $comment->getAuthor()?->getId(),
-        ], $comment->isPrivate());
+        ], true);
     }
 
     /**
@@ -169,6 +171,29 @@ class JournalEntry
             'author_id' => $comment->getAuthor()?->getId(),
             'at' => $comment->getCreatedAt()->format(\DateTimeInterface::ATOM),
         ], $comment->isPrivate());
+    }
+
+    /**
+     * A comment was shown to external users (`to`: `public`) or hidden
+     * from them (`private`), with the name of the comment's author. Seen
+     * by internal users only: the comment itself is what changed for the
+     * others.
+     */
+    public static function commentVisibilityChanged(Issue $issue, User $author, Comment $comment): self
+    {
+        return new self($issue, $author, JournalEntryType::CommentVisibility, [
+            'to' => $comment->isPrivate() ? 'private' : 'public',
+            'author' => $comment->getAuthorName(),
+            'author_id' => $comment->getAuthor()?->getId(),
+        ], true);
+    }
+
+    /** The entry is private because its comment was: it follows the comment when it is shown or hidden. */
+    public function followComment(): void
+    {
+        if (null !== $this->comment) {
+            $this->private = $this->comment->isPrivate();
+        }
     }
 
     /** The comment this entry came with is gone; the entry stays. */

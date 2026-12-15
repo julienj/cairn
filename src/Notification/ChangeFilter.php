@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Notification;
 
 use App\Entity\Comment;
+use App\Entity\Enum\JournalEntryType;
 use App\Entity\Issue;
 use App\Entity\JournalEntry;
 use App\Entity\User;
@@ -14,7 +15,8 @@ use App\Security\AccessControl;
 
 /**
  * What one person may read of a change made to an issue: an external user
- * gets neither the private journal lines nor a private comment. A change
+ * gets neither the private journal lines nor a private comment, nor a
+ * comment that was only rewritten. A change
  * travels as ids (the message, the queue): load() reads it again, without
  * what was deleted since, and visible() cuts it for one reader. Asked
  * twice, when the change is queued (so that what a person cannot read
@@ -55,6 +57,10 @@ final class ChangeFilter
         }
         $visibleEntries = array_values(array_filter($entries, static fn (JournalEntry $entry): bool => !$entry->isPrivate() || $recipient->isInternal()));
         $visibleComment = null !== $comment && $this->access->canSeeComment($recipient, $comment) ? $comment : null;
+        // A comment that was only rewritten is no news to who reads no line of it: the former texts are for internal users (AccessControl::canSeeFormerTexts()), and the comment says by itself that it changed.
+        if ([] === $visibleEntries && [] !== $entries && array_all($entries, static fn (JournalEntry $entry): bool => JournalEntryType::CommentEdited === $entry->getType())) {
+            return null;
+        }
         if ([] === $visibleEntries && null === $visibleComment) {
             return null;
         }
