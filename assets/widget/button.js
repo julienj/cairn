@@ -15,7 +15,7 @@ const THROW = 140;
 /* How the label opens: at once but slowly at first, so that a pointer that only passes, or comes to click, hardly sets it off. */
 const UNFOLD = '.35s cubic-bezier(.6, 0, .2, 1)';
 /* The anchors, shown while the button is moved: the corners and the middle of each edge. */
-const ANCHORS = [
+export const ANCHORS = [
     { edge: 'top', at: 0 }, { edge: 'top', at: 0.5 }, { edge: 'top', at: 1 },
     { edge: 'left', at: 0.5 }, { edge: 'right', at: 0.5 },
     { edge: 'bottom', at: 0 }, { edge: 'bottom', at: 0.5 }, { edge: 'bottom', at: 1 },
@@ -36,8 +36,11 @@ const CLOSE = '<svg class="close" width="18" height="18" viewBox="0 0 24 24" fil
  * and an anchor takes it when it lands close: a corner, or the middle of
  * an edge. The site remembers the place (localStorage: for this site, in
  * this browser), as an edge and how far along it, so the button is there
- * again on the next page and after the window changed size. A press that
- * does not move is a click.
+ * again on the next page and after the window changed size; `onMove` says
+ * whether it was moved by hand or by the window. A press that
+ * does not move is a click. The panel carries the button when its band
+ * is dragged (`carry`): the anchors show, the button goes to the place
+ * the panel says, again and again while it is held, and lands there.
  *
  * The button sits in a dock, a point of the window which is the centre of
  * the disc: the label opens towards the inside of the window from there,
@@ -75,7 +78,7 @@ export function createButton(label, { onClick, onMove, onAim, onEscape }) {
     settle();
     const resettle = () => {
         settle();
-        onMove();
+        onMove(false);
     };
     window.addEventListener('resize', resettle);
     // shown before the page is read (a site Cairn already answered for in this tab): the window may lose a scrollbar's width to it
@@ -87,13 +90,33 @@ export function createButton(label, { onClick, onMove, onAim, onEscape }) {
     let moved = false;
     let trail = [];
 
-    const dragged = (event) => {
-        const { width, height } = viewport();
+    const dragged = (event) => inside({ x: event.clientX - press.dx, y: event.clientY - press.dy });
 
-        return {
-            x: clamp(event.clientX - press.dx, SIZE / 2, width - SIZE / 2),
-            y: clamp(event.clientY - press.dy, SIZE / 2, height - SIZE / 2),
-        };
+    // Taken out of its place, by the pointer or by the panel: the anchors show.
+    const lift = () => {
+        for (const { anchor, dot } of dots) {
+            const point = pointOf(anchor);
+            // not `transform`: it would be scaled with the dot
+            dot.style.translate = `${point.x}px ${point.y}px`;
+        }
+        hints.dataset.shown = '';
+    };
+    // The place it would land at: its anchor is marked.
+    const mark = (target) => {
+        for (const { anchor, dot } of dots) {
+            dot.toggleAttribute('data-near', anchor.edge === target.edge && anchor.at === target.at);
+        }
+    };
+    // Landed at a place, kept for the next pages.
+    const land = (target) => {
+        place = target;
+        delete dock.dataset.dragging;
+        delete hints.dataset.shown;
+        settle();
+        onMove(true);
+        try {
+            window.localStorage.setItem(KEY, `${place.edge}:${place.at}`);
+        } catch { /* no storage: the place lasts as long as the page */ }
     };
 
     button.addEventListener('pointerdown', (event) => {
@@ -129,22 +152,14 @@ export function createButton(label, { onClick, onMove, onAim, onEscape }) {
         if (!moved) {
             moved = true;
             dock.dataset.dragging = '';
-            for (const { anchor, dot } of dots) {
-                const point = pointOf(anchor);
-                // not `transform`: it would be scaled with the dot
-                dot.style.translate = `${point.x}px ${point.y}px`;
-            }
-            hints.dataset.shown = '';
+            lift();
         }
         const point = dragged(event);
         moveTo(point);
+        mark(placeOf(point));
         trail.push({ x: point.x, y: point.y, at: event.timeStamp });
         while (trail.length > 2 && event.timeStamp - trail[0].at > 80) {
             trail.shift();
-        }
-        const target = placeOf(point);
-        for (const { anchor, dot } of dots) {
-            dot.toggleAttribute('data-near', anchor.edge === target.edge && anchor.at === target.at);
         }
     });
     const drop = (event) => {
@@ -161,17 +176,10 @@ export function createButton(label, { onClick, onMove, onAim, onEscape }) {
         const lapse = last && first ? last.at - first.at : 0;
         // let go while still: dropped there; let go while moving: thrown
         const still = !last || event.timeStamp - last.at > 60 || lapse <= 0;
-        place = placeOf(still ? point : {
+        land(placeOf(still ? point : {
             x: point.x + ((last.x - first.x) / lapse) * THROW,
             y: point.y + ((last.y - first.y) / lapse) * THROW,
-        });
-        delete dock.dataset.dragging;
-        delete hints.dataset.shown;
-        settle();
-        onMove();
-        try {
-            window.localStorage.setItem(KEY, `${place.edge}:${place.at}`);
-        } catch { /* no storage: the place lasts as long as the page */ }
+        }));
     };
     button.addEventListener('pointerup', drop);
     button.addEventListener('pointercancel', drop);
@@ -198,6 +206,19 @@ export function createButton(label, { onClick, onMove, onAim, onEscape }) {
         nodes: [hints, dock],
         /* Where the button stands: its edge, and the centre of its disc in the window. */
         position: () => ({ edge: place.edge, ...pointOf(place) }),
+        /*
+         * Carried by the panel: lifted, then sent to each place the panel
+         * would land beside, with its spring, then landed at the last one.
+         */
+        carry: {
+            lift,
+            follow: (target) => {
+                dock.dataset.side = sideOf(target);
+                moveTo(pointOf(target));
+                mark(target);
+            },
+            land,
+        },
         open: (open) => button.setAttribute('aria-expanded', open ? 'true' : 'false'),
         focus: () => button.focus({ preventScroll: true }),
         /* Out of sight while something of the panel stands over the whole page. */
@@ -214,12 +235,19 @@ export function viewport() {
     return { width: root.clientWidth || window.innerWidth, height: root.clientHeight || window.innerHeight };
 }
 
+/* A point the disc may be dragged to: wholly in the window. */
+function inside(point) {
+    const { width, height } = viewport();
+
+    return { x: clamp(point.x, SIZE / 2, width - SIZE / 2), y: clamp(point.y, SIZE / 2, height - SIZE / 2) };
+}
+
 export function clamp(value, min, max) {
     return Math.max(min, Math.min(Math.max(min, max), value));
 }
 
 /* The centre of the disc for a place: on its edge, `at` of the way along it. */
-function pointOf(place) {
+export function pointOf(place) {
     const { width, height } = viewport();
     const along = (length) => INSET + place.at * Math.max(0, length - 2 * INSET);
     switch (place.edge) {
@@ -228,6 +256,14 @@ function pointOf(place) {
         case 'left': return { x: INSET, y: along(height) };
         default: return { x: width - INSET, y: along(height) };
     }
+}
+
+/* The place on an edge where the centre of the disc is this far along it, the window's own way (from the left, from the top). */
+export function placeAlong(edge, along) {
+    const { width, height } = viewport();
+    const run = Math.max(1, ('top' === edge || 'bottom' === edge ? width : height) - 2 * INSET);
+
+    return { edge, at: Math.round(clamp((along - INSET) / run, 0, 1) * 1000) / 1000 };
 }
 
 /*

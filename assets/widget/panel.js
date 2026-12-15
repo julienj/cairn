@@ -1,4 +1,4 @@
-import { buttonStyles, clamp, createButton, MARGIN, SIZE, STONES, viewport } from './button.js';
+import { ANCHORS, buttonStyles, clamp, createButton, MARGIN, placeAlong, pointOf, SIZE, STONES, viewport } from './button.js';
 
 const KEY = 'cairn-widget-open';
 const BEGUN = 'cairn-widget-begun';
@@ -8,6 +8,16 @@ const NOTED_WAIT = 300;
 const WIDTH = 480;
 const HEIGHT = 760;
 const GAP = 12;
+/* How the panel and its outline go to their place: the spring of the button, which lands with them. */
+const SPRING = '.5s cubic-bezier(.2, 1.2, .3, 1)';
+/* How much closer than any other an anchor of the button seems, when the panel is held near the place it gives, in pixels. */
+const PULL = 56;
+/*
+ * How much the height the pointer takes the button to weighs, beside where the panel is held: a tall panel lies
+ * almost the same above and below its button, and the pointer says which. It takes the button as far up as it goes
+ * itself in the room it has above, and as far down: the band is near the top of the window when the panel is tall.
+ */
+const LEAN = 0.5;
 /* The mark of Cairn as the frame draws it in its band. */
 const MARK = `<svg width="24" height="24" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round">${STONES}</svg>`;
 /* The window too narrow for a card beside the button: the panel takes the whole of it, and covers its button. */
@@ -21,7 +31,14 @@ const NARROW = '(max-width: 640px)';
  * button was moved to: above or below it on the top and bottom edges,
  * beside it on the left and right ones, as tall as the window allows; on
  * a narrow window it takes the whole of it. The button stays and closes
- * it. The panel has one size: it holds a form, which gains nothing from
+ * it, as the band of the frame does. Held by that band, the panel moves
+ * as a window by its title bar, and its button follows: they land where
+ * the panel comes nearest to where it is held, among the places it takes
+ * beside its button, an anchor drawing it as it draws the button, and
+ * the button keeping the height the pointer takes it to. While
+ * it is held, a dashed outline shows that place and the button goes
+ * beside it, both with the spring of the button, and the panel goes there
+ * when let go: it never stays anywhere else. The panel has one size: it holds a form, which gains nothing from
  * another. The frame is only asked for once the button is aimed at, and
  * the panel shows the shape of the form until the frame has drawn itself:
  * it is never a blank card. Whether the panel is open is kept in the sessionStorage of the site, so that it
@@ -32,9 +49,9 @@ const NARROW = '(max-width: 640px)';
  * again whenever it notes more while the panel is open (the function
  * returned, which waits for a burst to end), closes the panel when asked to, takes the whole widget out of the
  * picture while the frame takes a screenshot, and makes the panel a dialog over the
- * page while the screenshot is edited. It also tells the frame whether
- * the panel covers the button (`cairn:layout`), which otherwise closes it,
- * and to take the keyboard when the panel was opened by hand (`cairn:focus`).
+ * page while the screenshot is edited. It moves the panel as the band is
+ * dragged (`cairn:grab`, `cairn:drag`, `cairn:drop`), and
+ * tells the frame to take the keyboard when the panel was opened by hand (`cairn:focus`).
  * Escape closes the panel, from the button as from the frame. The frame
  * says when an issue is begun (`cairn:draft`): the button carries a dot.
  */
@@ -50,6 +67,9 @@ export function createPanel({ cairn, address, label, report }) {
 ${buttonStyles}
 .panel { position: fixed; left: var(--left); top: var(--top); z-index: 2147483647; width: var(--width); height: var(--height); overflow: hidden; border-radius: 14px; background: #fff; color-scheme: light dark; box-shadow: 0 0 0 1px rgba(17, 24, 39, .1), 0 2px 6px rgba(17, 24, 39, .08), 0 24px 56px -12px rgba(17, 24, 39, .35); transform-origin: var(--origin); opacity: 0; scale: .96; visibility: hidden; transition: opacity .15s, scale .15s, visibility 0s .15s; }
 .panel.open { opacity: 1; scale: 1; visibility: visible; transition: opacity .18s, scale .3s cubic-bezier(.2, 1.15, .3, 1); }
+.panel.open.landing { transition: opacity .18s, scale .3s cubic-bezier(.2, 1.15, .3, 1), left ${SPRING}, top ${SPRING}; }
+.outline { position: fixed; left: var(--left); top: var(--top); z-index: 2147483645; box-sizing: border-box; width: var(--width); height: var(--height); border: 1.5px dashed rgba(99, 102, 241, .7); border-radius: 14px; background: rgba(99, 102, 241, .06); pointer-events: none; opacity: 0; transition: opacity .2s, left ${SPRING}, top ${SPRING}, width ${SPRING}, height ${SPRING}; }
+.outline[data-shown] { opacity: 1; }
 .panel.wide { top: 32px; right: 32px; bottom: 32px; left: 32px; width: auto; height: auto; border-radius: 12px; box-shadow: 0 24px 64px rgba(17, 24, 39, .35); }
 .panel { --line: #e5e7eb; --sunken: #f3f4f6; --brand: #4f46e5; }
 .waiting { position: absolute; inset: 0; z-index: 1; display: flex; flex-direction: column; background: inherit; border-radius: inherit; pointer-events: none; transition: opacity .2s; }
@@ -63,7 +83,7 @@ ${buttonStyles}
 @keyframes cairn-wait { 50% { opacity: .5; } }
 .backdrop { position: fixed; inset: 0; z-index: 2147483647; background: rgba(17, 24, 39, .55); }
 @media ${NARROW} { .panel, .panel.wide { inset: 0; width: auto; height: auto; border-radius: 0; } }
-@media (prefers-color-scheme: dark) { .panel { --line: #2d343e; --sunken: #262d37; --brand: #a5b4fc; background: #161b22; box-shadow: 0 0 0 1px rgba(255, 255, 255, .12), 0 24px 56px -12px rgba(0, 0, 0, .6); } }
+@media (prefers-color-scheme: dark) { .outline { border-color: rgba(165, 180, 252, .7); background: rgba(165, 180, 252, .08); } .panel { --line: #2d343e; --sunken: #262d37; --brand: #a5b4fc; background: #161b22; box-shadow: 0 0 0 1px rgba(255, 255, 255, .12), 0 24px 56px -12px rgba(0, 0, 0, .6); } }
 iframe { display: block; width: 100%; height: 100%; border: 0; }
 [hidden] { display: none !important; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; animation: none !important; } }
@@ -74,6 +94,9 @@ iframe { display: block; width: 100%; height: 100%; border: 0; }
     const backdrop = document.createElement('div');
     backdrop.className = 'backdrop';
     backdrop.hidden = true;
+    // Where the panel lands, while its band is dragged.
+    const outline = document.createElement('div');
+    outline.className = 'outline';
     let frame = null;
     // What the panel shows until its frame has drawn itself: the shape of what comes, never a blank card.
     const waiting = document.createElement('div');
@@ -97,34 +120,70 @@ iframe { display: block; width: 100%; height: 100%; border: 0; }
         }, NOTED_WAIT);
     };
 
-    // The card against its button, kept in the window: the styles read where it goes.
-    const lay = () => {
-        const { edge, x, y } = button.position();
+    // Where something of the panel goes, as the styles read it.
+    const draw = (element, { left, top, wide, tall }) => {
+        element.style.setProperty('--left', `${left}px`);
+        element.style.setProperty('--top', `${top}px`);
+        element.style.setProperty('--width', `${wide}px`);
+        element.style.setProperty('--height', `${tall}px`);
+    };
+    // The card against a place of its button, kept in the window.
+    const beside = ({ edge, x, y }) => {
         const { width, height } = viewport();
         const reach = MARGIN + SIZE + GAP;
         const wide = Math.min(WIDTH, width - 2 * MARGIN);
         const stacked = 'top' === edge || 'bottom' === edge;
         const tall = Math.min(HEIGHT, height - MARGIN - (stacked ? reach : MARGIN));
-        let left;
-        let top;
         if (stacked) {
-            left = clamp(x - wide / 2, MARGIN, width - MARGIN - wide);
-            top = 'top' === edge ? reach : height - reach - tall;
-        } else {
-            left = 'left' === edge ? reach : width - reach - wide;
-            top = clamp(y - tall / 2, MARGIN, height - MARGIN - tall);
+            return { left: clamp(x - wide / 2, MARGIN, width - MARGIN - wide), top: 'top' === edge ? reach : height - reach - tall, wide, tall };
         }
-        panel.style.setProperty('--left', `${left}px`);
-        panel.style.setProperty('--top', `${top}px`);
-        panel.style.setProperty('--width', `${wide}px`);
-        panel.style.setProperty('--height', `${tall}px`);
+
+        return { left: 'left' === edge ? reach : width - reach - wide, top: clamp(y - tall / 2, MARGIN, height - MARGIN - tall), wide, tall };
+    };
+    // The place of the button whose panel comes nearest to a panel held there, the button nearest to the height the
+    // pointer takes it to: an anchor when it comes close.
+    const nearest = (held, height) => {
+        let best = null;
+        const weigh = (place, pull) => {
+            const centre = pointOf(place);
+            const there = beside({ edge: place.edge, ...centre });
+            const cost = Math.hypot(there.left - held.left, there.top - held.top) + LEAN * Math.abs(centre.y - height) - pull;
+            if (null === best || cost < best.cost) {
+                best = { place: { edge: place.edge, at: place.at }, cost };
+            }
+        };
+        ANCHORS.forEach((anchor) => weigh(anchor, PULL));
+        for (const edge of ['top', 'right', 'bottom', 'left']) {
+            const across = 'top' === edge || 'bottom' === edge;
+            const place = placeAlong(edge, across ? held.left + held.wide / 2 : held.top + held.tall / 2);
+            // the ends of the left and right edges are corners, which the top and bottom ones tell
+            if (across || (place.at > 0 && place.at < 1)) {
+                weigh(place, 0);
+            }
+        }
+
+        return best.place;
+    };
+    // Where the panel is.
+    let laid = { left: 0, top: 0, wide: WIDTH, tall: HEIGHT };
+    const lay = () => {
+        const { x, y } = button.position();
+        laid = beside(button.position());
+        draw(panel, laid);
         // it opens from the button
-        panel.style.setProperty('--origin', `${clamp(x - left, 0, wide)}px ${clamp(y - top, 0, tall)}px`);
+        panel.style.setProperty('--origin', `${clamp(x - laid.left, 0, laid.wide)}px ${clamp(y - laid.top, 0, laid.tall)}px`);
     };
     let shown = false;
-    // Whether the panel covers its button (a narrow window): the frame then offers its own way to close.
-    const covering = window.matchMedia?.(NARROW);
-    const told = () => send({ type: 'cairn:layout', covered: true === covering?.matches });
+    // A narrow window, where the panel takes the whole of it and does not move.
+    const narrow = window.matchMedia?.(NARROW);
+    // While the band is held: where the panel and its button stood when it was taken, and the place it would land beside.
+    let held = null;
+    let carried = null;
+    const landing = () => {
+        panel.classList.add('landing');
+        window.clearTimeout(landing.timer);
+        landing.timer = window.setTimeout(() => panel.classList.remove('landing'), 600);
+    };
 
     // The frame, asked for as soon as the button is aimed at: it is on its way when the panel opens.
     const ask = () => {
@@ -165,13 +224,18 @@ iframe { display: block; width: 100%; height: 100%; border: 0; }
         keep(KEY, open);
         if (open) {
             send({ type: 'cairn:context', report: report() });
-            told();
             hand();
         }
     };
     const button = createButton(label, {
         onClick: () => show(!shown, true),
-        onMove: () => { lay(); told(); },
+        // moved by hand, the button takes the panel along; moved by the window, the panel is only laid out again
+        onMove: (byHand) => {
+            if (byHand) {
+                landing();
+            }
+            lay();
+        },
         onAim: ask,
         onEscape: () => shown && show(false),
     });
@@ -185,7 +249,54 @@ iframe { display: block; width: 100%; height: 100%; border: 0; }
                 waiting.classList.add('gone');
                 hand();
                 send({ type: 'cairn:context', report: report() });
-                told();
+                break;
+            case 'cairn:grab':
+                if (!panel.classList.contains('wide') && true !== narrow?.matches) {
+                    // the room the pointer has above and below it, which the button has too
+                    const pointer = laid.top + clamp(Number(event.data.y) || 0, 0, laid.tall);
+                    held = { ...laid, y: button.position().y, up: Math.max(1, pointer), down: Math.max(1, viewport().height - pointer) };
+                    carried = null;
+                }
+                break;
+            case 'cairn:drag':
+                if (null !== held) {
+                    const { width, height } = viewport();
+                    const dx = Number(event.data.x) || 0;
+                    const dy = Number(event.data.y) || 0;
+                    const left = clamp(held.left + dx, 0, width - held.wide);
+                    const top = clamp(held.top + dy, 0, height - held.tall);
+                    if (null === carried) {
+                        // lifted once it moves: a click on the band leaves everything where it is
+                        if (left === held.left && top === held.top) {
+                            break;
+                        }
+                        button.carry.lift();
+                        // drawn where the panel is, without moving there
+                        draw(outline, laid);
+                        outline.style.transition = 'none';
+                        outline.getBoundingClientRect();
+                        outline.style.transition = '';
+                        outline.dataset.shown = '';
+                    }
+                    panel.classList.remove('landing');
+                    laid = { left, top, wide: held.wide, tall: held.tall };
+                    draw(panel, laid);
+                    // the button goes as far as the pointer, in the room each has, even where the panel can go no further
+                    const lean = dy < 0 ? (held.y - SIZE / 2) / held.up : (height - SIZE / 2 - held.y) / held.down;
+                    carried = nearest(laid, clamp(held.y + dy * lean, SIZE / 2, height - SIZE / 2));
+                    button.carry.follow(carried);
+                    draw(outline, beside({ edge: carried.edge, ...pointOf(carried) }));
+                }
+                break;
+            case 'cairn:drop':
+                if (null !== held) {
+                    held = null;
+                    delete outline.dataset.shown;
+                    if (null !== carried) {
+                        button.carry.land(carried);
+                        carried = null;
+                    }
+                }
                 break;
             case 'cairn:close':
                 // closed from the keyboard or from the frame: the keyboard goes back to the button
@@ -221,7 +332,7 @@ iframe { display: block; width: 100%; height: 100%; border: 0; }
         }
     });
 
-    root.append(style, ...button.nodes, backdrop, panel);
+    root.append(style, ...button.nodes, backdrop, outline, panel);
     // Beside the body, not in it: a site that replaces its body to change page (Turbo, htmx) would take the widget away.
     document.documentElement.appendChild(host);
     try {

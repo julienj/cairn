@@ -83,6 +83,9 @@ async function pictureStore(mode, request) {
  *
  * Files dropped anywhere on the panel are sent as those chosen are; a
  * veil says so while they are dragged over it.
+ *
+ * Discarding, once confirmed, gives the issue up: the form is drawn again
+ * empty and the panel closes (`widget:close`).
  */
 export default class extends Controller {
     static targets = ['main', 'detail', 'body', 'box', 'picker', 'files', 'template', 'submit', 'refresher', 'actions', 'discard', 'confirm', 'drop'];
@@ -455,6 +458,11 @@ export default class extends Controller {
         pictures.clear();
         capture = null;
         edit = null;
+    }
+
+    /* The issue given up: nothing is left to do in the panel, which closes on the form drawn again empty. */
+    abandon() {
+        window.dispatchEvent(new CustomEvent('widget:close'));
     }
 
     drop() {
