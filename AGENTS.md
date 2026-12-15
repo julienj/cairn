@@ -517,7 +517,7 @@ src/
   `AutomationRun`.
 - **Nobody acts for a forge or for time**: what a forge reports
   (`CodeReferenced`: commits pushed, a merge request opened, merged or
-  closed) and the passing of time start a rule with no actor, so such a
+  closed, a deployment) and the passing of time start a rule with no actor, so such a
   rule is refused a condition on who acted (`TriggerType::hasActor()`).
   The trigger reads the journal entries of the event, never a second copy
   of what the forge said, nor anything of a forge: another forge gets the
@@ -545,6 +545,18 @@ src/
   private, without author, notify nobody and never apply a transition by
   themselves; only an automation rule may react to them.
   Another forge is another folder behind the same `ForgeApi` and events.
+- **A deployment is reported by the CI, never read from a forge.** A
+  forge's deployment names a commit, not the issues it ships, and each
+  forge would need its API to tell. So `POST /webhook/deployment`
+  (`Forge/DeploymentRequestParser`, no forge in it) takes what the CI
+  sends: the repository path, the environment, the commit and the text of
+  the messages of the commits shipped, authenticated by the secret of the
+  link as a bearer token. `CodeReferenceConsumer` reads the keys of that
+  text and journals the deployment on each issue (`RecordDeployment`); the
+  same commit to the same environment is journaled once. Cairn keeps no
+  state of its own about environments, and asks nothing of a forge.
+  The settings page of the repositories and the README say how a CI calls
+  it: they change together.
 - An import brings an archive in Cairn's own format, once and silently.
   The format (`Import/ImportManifest`), the example of
   `templates/admin/import/example/` and `ImportArchiveTest` change

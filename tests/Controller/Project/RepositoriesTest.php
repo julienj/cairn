@@ -87,7 +87,7 @@ final class RepositoriesTest extends WebTestCase
         $this->client->followRedirect();
         self::assertSelectorTextContains('main', 'maison-dupont/shop');
         self::assertSelectorTextContains('main', 'Webhook installed');
-        self::assertSelectorNotExists('code.select-all', 'nothing to paste once installed');
+        self::assertSelectorNotExists('[data-webhook-install]', 'nothing to paste once installed');
         self::assertSelectorTextContains('body', 'webhook installed.');
     }
 
@@ -117,6 +117,22 @@ final class RepositoriesTest extends WebTestCase
         self::assertSelectorTextContains('form[name="code_repository"]', 'already linked');
     }
 
+    public function testTheManagerFindsWhereAndHowACiReportsItsDeployments(): void
+    {
+        $this->gitlabWithHook('', 'the-secret-of-the-instance-hook');
+        $this->signInAs('thomas.girard@cairn.test');
+        $this->client->request('GET', '/MD/SPT/settings/repositories/new');
+        $this->client->submitForm('Link', ['code_repository[path]' => 'maison-dupont/shop']);
+        $this->client->followRedirect();
+
+        $secret = $this->linked()[0]->getSecret();
+        self::assertSelectorTextContains('main', 'Report deployments from a CI');
+        self::assertSelectorTextContains('main', 'http://localhost/webhook/deployment');
+        self::assertSelectorTextContains('main', 'Authorization: Bearer '.$secret);
+        self::assertSelectorTextContains('main', 'repository=maison-dupont/shop');
+        self::assertSelectorExists('button:contains("Regenerate the secret")', 'the secret serves the CI even when the instance hook delivers');
+    }
+
     public function testWithAnInstanceHookLinkingIsAllThereIsToDo(): void
     {
         // A token besides: the hook of the instance wins, GitLab is not called.
@@ -134,10 +150,9 @@ final class RepositoriesTest extends WebTestCase
         self::assertFalse($linked[0]->isInstalled());
         self::assertSelectorTextContains('body', 'the instance hook delivers it');
         self::assertSelectorTextContains('main', 'Delivered by the instance hook');
-        self::assertSelectorNotExists('code.select-all', 'neither an address nor a secret to paste');
-        self::assertSelectorTextNotContains('main', $linked[0]->getSecret());
+        self::assertSelectorNotExists('[data-webhook-install]', 'no webhook to install: neither an address nor a secret to paste');
         self::assertSelectorNotExists('button:contains("Install the webhook")');
-        self::assertSelectorNotExists('button:contains("Regenerate the secret")');
+        self::assertSelectorExists('button:contains("Regenerate the secret")', 'it signs the deployments a CI reports');
         self::assertSelectorExists('button:contains("Unlink")');
 
         $this->client->request('POST', \sprintf('/MD/SPT/settings/repositories/%d/install', $linked[0]->getId()), ['_token' => $this->client->getCrawler()->filter('input[name="_token"]')->attr('value')]);

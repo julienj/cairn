@@ -154,4 +154,16 @@ final class JournalEntryTest extends KernelTestCase
         self::assertSame('fix/MD-SPT-4-export', $this->component->entry->text('branch'));
         self::assertTrue($this->component->entry->isPrivate());
     }
+
+    public function testADeploymentEntryNamesTheEnvironmentAndIsACodeLine(): void
+    {
+        $this->component->entry = Entry::deployed($this->issue, Forge::GitLab, 'maison-dupont/shop', 'production', 'https://gitlab.test/maison-dupont/shop/-/jobs/796', 'da1560886d4f094c3e6c9ef40349f7d38b5d27d7');
+
+        self::assertNull($this->component->entry->getAuthor());
+        self::assertTrue($this->component->entry->isPrivate());
+        self::assertTrue($this->component->entry->getType()->isCode());
+        self::assertSame('noted that it was deployed to production (maison-dupont/shop)', $this->labels->label($this->component->entry));
+        self::assertSame('da156088', $this->component->entry->text('sha'));
+        self::assertSame('gitlab', $this->component->entry->text('forge'));
+    }
 }

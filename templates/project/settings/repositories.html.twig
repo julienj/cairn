@@ -32,13 +32,11 @@
                         {% elseif canInstall and not instanceHook %}
                             {{ include('project/settings/_repository_action.html.twig', { action: 'install', variant: 'primary' }) }}
                         {% endif %}
-                        {% if repository.installed or not instanceHook %}
-                            {{ include('project/settings/_repository_action.html.twig', { action: 'secret', variant: 'ghost' }) }}
-                        {% endif %}
+                        {{ include('project/settings/_repository_action.html.twig', { action: 'secret', variant: 'ghost' }) }}
                     </div>
                 </div>
                 {% if not repository.installed and not instanceHook %}
-                    <twig:Ui:Callout tone="blue" class="mt-3">
+                    <twig:Ui:Callout tone="blue" class="mt-3" data-webhook-install>
                         <p class="font-medium">{{ 'project.settings.repository.manual.title'|trans }}</p>
                         <p class="mt-1 text-xs">{{ 'project.settings.repository.manual.intro'|trans }}</p>
                         <dl class="mt-2 grid gap-x-4 gap-y-1 text-xs sm:grid-cols-[auto_1fr]">
@@ -52,6 +50,18 @@
                         <p class="mt-2 text-xs">{{ 'project.settings.repository.manual.warning'|trans }}</p>
                     </twig:Ui:Callout>
                 {% endif %}
+                <twig:Ui:Disclosure :closedLabel="'project.settings.repository.deployments.show'|trans" :openLabel="'project.settings.repository.deployments.hide'|trans" class="mt-3">
+                    <p class="text-xs text-muted">{{ 'project.settings.repository.deployments.intro'|trans }}</p>
+                    <dl class="mt-2 grid gap-x-4 gap-y-1 text-xs sm:grid-cols-[auto_1fr]">
+                        <dt class="text-muted">{{ 'project.settings.repository.manual.url'|trans }}</dt>
+                        <dd><code class="select-all break-all font-mono text-strong">{{ deploymentUrl }}</code></dd>
+                        <dt class="text-muted">{{ 'project.settings.repository.deployments.token'|trans }}</dt>
+                        <dd><code class="select-all break-all font-mono text-strong">Authorization: Bearer {{ repository.secret }}</code></dd>
+                        <dt class="text-muted">{{ 'project.settings.repository.deployments.fields'|trans }}</dt>
+                        <dd><code class="select-all break-all font-mono text-strong">repository={{ repository.path }}</code> · <code class="font-mono text-strong">environment</code> · <code class="font-mono text-strong">sha</code> · <code class="font-mono text-strong">url</code> · <code class="font-mono text-strong">commits</code></dd>
+                    </dl>
+                    <p class="mt-2 text-xs text-muted">{{ 'project.settings.repository.deployments.help'|trans }}</p>
+                </twig:Ui:Disclosure>
                 <twig:Ui:Disclosure :closedLabel="'project.settings.repository.action.unlink'|trans" :openLabel="'issue.edit.cancel'|trans" class="mt-3">
                     <twig:Ui:Callout tone="danger" size="sm" class="mt-2 flex flex-wrap items-center gap-2" role="alertdialog">
                         <span class="flex-1">{{ 'project.settings.repository.unlink_confirm'|trans }}</span>

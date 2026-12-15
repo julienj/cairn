@@ -96,6 +96,7 @@ final class JournalLabelExtension
             JournalEntryType::AttachmentAdded, JournalEntryType::AttachmentRemoved => ['issue.event.'.$type->value, ['%filename%' => ['file', $entry->text('filename')]]],
             JournalEntryType::CommitsPushed => ['issue.event.commits_pushed', ['%count%' => ['text', (string) \count((array) ($data['commits'] ?? []))], '%branch%' => ['text', $entry->text('branch')], '%repository%' => ['text', $entry->text('repository')]]],
             JournalEntryType::MergeRequestOpened, JournalEntryType::MergeRequestMerged, JournalEntryType::MergeRequestClosed, JournalEntryType::MergeRequestReopened => ['issue.event.'.$type->value, ['%number%' => ['text', $entry->text('number')], '%title%' => ['text', $entry->text('title')], '%repository%' => ['text', $entry->text('repository')]]],
+            JournalEntryType::Deployed => ['issue.event.deployed', ['%environment%' => ['text', $entry->text('environment')], '%repository%' => ['text', $entry->text('repository')]]],
             JournalEntryType::Imported => ['issue.event.imported', ['%source%' => ['text', $entry->text('source')], '%ref%' => ['text', $entry->text('ref')]]],
         };
     }

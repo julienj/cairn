@@ -11,6 +11,7 @@ use App\Forge\Event\CommitPayload;
 use App\Forge\Event\MergeRequestPayload;
 use App\Forge\Event\MergeRequestReceived;
 use App\Forge\Event\PushReceived;
+use App\Forge\PayloadText;
 use App\Repository\CodeRepositoryRepository;
 use Symfony\Component\HttpFoundation\ChainRequestMatcher;
 use Symfony\Component\HttpFoundation\Request;
@@ -69,7 +70,7 @@ final class GitLabRequestParser extends AbstractRequestParser
         }
         $payload = $request->toArray();
         $project = $payload['project'] ?? null;
-        $path = self::str(\is_array($project) ? $project['path_with_namespace'] ?? null : null, 255);
+        $path = PayloadText::text(\is_array($project) ? $project['path_with_namespace'] ?? null : null, 255);
         $links = '' === $path ? [] : $this->repositories->findByPath(Forge::GitLab, $path);
         if (!$instanceHook) {
             $links = array_values(array_filter($links, static fn (CodeRepository $link): bool => $link->acceptsToken($token)));
@@ -78,9 +79,9 @@ final class GitLabRequestParser extends AbstractRequestParser
             }
         }
 
-        $id = self::str($request->headers->get('X-Gitlab-Event-UUID') ?? (string) Uuid::v4(), 64);
+        $id = PayloadText::text($request->headers->get('X-Gitlab-Event-UUID') ?? (string) Uuid::v4(), 64);
         // A system hook names a push by `event_name` only.
-        $events = [] === $links ? null : match (self::str($payload['object_kind'] ?? $payload['event_name'] ?? null, 40)) {
+        $events = [] === $links ? null : match (PayloadText::text($payload['object_kind'] ?? $payload['event_name'] ?? null, 40)) {
             'push' => $this->push($payload, $links),
             'merge_request' => $this->mergeRequest($payload, $links),
             default => null,
@@ -97,22 +98,22 @@ final class GitLabRequestParser extends AbstractRequestParser
      */
     private function push(array $payload, array $links): ?array
     {
-        $ref = self::str($payload['ref'] ?? null, 255);
+        $ref = PayloadText::text($payload['ref'] ?? null, 255);
         if (!str_starts_with($ref, 'refs/heads/')) {
             return null;
         }
         $branch = substr($ref, \strlen('refs/heads/'));
         $commits = [];
         foreach (\array_slice((array) ($payload['commits'] ?? []), 0, self::MAX_COMMITS) as $commit) {
-            if (!\is_array($commit) || '' === $sha = self::str($commit['id'] ?? null, 64)) {
+            if (!\is_array($commit) || '' === $sha = PayloadText::text($commit['id'] ?? null, 64)) {
                 continue;
             }
-            $commits[] = new CommitPayload($sha, self::str($commit['title'] ?? null, 255), self::str($commit['message'] ?? null, 10000), self::url($commit['url'] ?? null, 500), self::str($commit['author']['name'] ?? null, 120));
+            $commits[] = new CommitPayload($sha, PayloadText::text($commit['title'] ?? null, 255), PayloadText::text($commit['message'] ?? null, 10000), PayloadText::url($commit['url'] ?? null, 500), PayloadText::text($commit['author']['name'] ?? null, 120));
         }
         if ([] === $commits) {
             return null;
         }
-        $projectUrl = self::url($payload['project']['web_url'] ?? null, 200);
+        $projectUrl = PayloadText::url($payload['project']['web_url'] ?? null, 200);
         $branchUrl = '' === $projectUrl ? '' : $projectUrl.'/-/tree/'.implode('/', array_map(rawurlencode(...), explode('/', $branch)));
 
         return array_map(static fn (CodeRepository $link): RemoteEvent => new PushReceived((string) Uuid::v4(), (int) $link->getId(), $branch, $branchUrl, $commits), $links);
@@ -127,7 +128,7 @@ final class GitLabRequestParser extends AbstractRequestParser
     private function mergeRequest(array $payload, array $links): ?array
     {
         $attributes = (array) ($payload['object_attributes'] ?? []);
-        $state = match (self::str($attributes['state'] ?? null, 20)) {
+        $state = match (PayloadText::text($attributes['state'] ?? null, 20)) {
             'opened', 'locked' => MergeRequestState::Opened,
             'merged' => MergeRequestState::Merged,
             'closed' => MergeRequestState::Closed,
@@ -139,28 +140,14 @@ final class GitLabRequestParser extends AbstractRequestParser
         }
         $mergeRequest = new MergeRequestPayload(
             $number,
-            self::str($attributes['title'] ?? null, 255),
-            self::str($attributes['description'] ?? null, 10000),
-            self::url($attributes['url'] ?? null, 500),
-            self::str($attributes['source_branch'] ?? null, 255),
+            PayloadText::text($attributes['title'] ?? null, 255),
+            PayloadText::text($attributes['description'] ?? null, 10000),
+            PayloadText::url($attributes['url'] ?? null, 500),
+            PayloadText::text($attributes['source_branch'] ?? null, 255),
             $state,
-            self::str($payload['user']['name'] ?? null, 120),
+            PayloadText::text($payload['user']['name'] ?? null, 120),
         );
 
         return array_map(static fn (CodeRepository $link): RemoteEvent => new MergeRequestReceived((string) Uuid::v4(), (int) $link->getId(), $mergeRequest), $links);
-    }
-
-    /** A text of the payload, fit for a column: scalar only, no NUL byte, trimmed, cut to `$max`. */
-    private static function str(mixed $value, int $max): string
-    {
-        return \is_scalar($value) ? mb_substr(trim(str_replace("\0", '', (string) $value)), 0, $max) : '';
-    }
-
-    /** An address of the payload, shown as a link: one of the web, or none. */
-    private static function url(mixed $value, int $max): string
-    {
-        $url = self::str($value, $max);
-
-        return 1 === preg_match('#^https?://#i', $url) ? $url : '';
     }
 }

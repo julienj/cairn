@@ -137,7 +137,7 @@ final class RuleHandlersTest extends KernelTestCase
      */
     public static function triggersOfTheCode(): iterable
     {
-        foreach (['commits_pushed', 'merge_request_opened', 'merge_request_merged', 'merge_request_closed'] as $trigger) {
+        foreach (['commits_pushed', 'merge_request_opened', 'merge_request_merged', 'merge_request_closed', 'deployed'] as $trigger) {
             yield $trigger => [$trigger];
         }
     }

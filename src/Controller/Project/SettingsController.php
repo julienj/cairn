@@ -12,6 +12,7 @@ use App\Entity\Project;
 use App\Entity\Tracker;
 use App\Entity\User;
 use App\Entity\Workspace;
+use App\Forge\DeploymentWebhook;
 use App\Forge\ForgeApiLocator;
 use App\Form\Forge\CodeRepositoryData;
 use App\Form\Forge\CodeRepositoryType;
@@ -255,9 +256,9 @@ final class SettingsController extends AbstractController
      */
     #[Route('/repositories', name: 'app_project_settings_repositories', methods: ['GET'])]
     #[IsGranted('repository.manage', subject: 'project')]
-    public function repositories(#[CurrentProject] Project $project, Request $request, CodeRepositoryRepository $repositories, ForgeApiLocator $apis): Response
+    public function repositories(#[CurrentProject] Project $project, Request $request, CodeRepositoryRepository $repositories, ForgeApiLocator $apis, DeploymentWebhook $deployments): Response
     {
-        return $this->renderRepositories($request, $project, $repositories, $apis, null);
+        return $this->renderRepositories($request, $project, $repositories, $apis, $deployments, null);
     }
 
     /**
@@ -267,7 +268,7 @@ final class SettingsController extends AbstractController
      */
     #[Route('/repositories/new', name: 'app_project_settings_repository_new', methods: ['GET', 'POST'])]
     #[IsGranted('repository.manage', subject: 'project')]
-    public function newRepository(#[CurrentProject] Project $project, #[CurrentUser] User $actor, Request $request, CodeRepositoryRepository $repositories, ForgeApiLocator $apis): Response
+    public function newRepository(#[CurrentProject] Project $project, #[CurrentUser] User $actor, Request $request, CodeRepositoryRepository $repositories, ForgeApiLocator $apis, DeploymentWebhook $deployments): Response
     {
         $data = new CodeRepositoryData();
         // sent to the address of the dialog, not to the page it is loaded over
@@ -293,7 +294,7 @@ final class SettingsController extends AbstractController
             }
         }
 
-        return $this->renderRepositories($request, $project, $repositories, $apis, $form);
+        return $this->renderRepositories($request, $project, $repositories, $apis, $deployments, $form);
     }
 
     #[Route('/repositories/{repository}/{action}', name: 'app_project_settings_repository', requirements: ['repository' => '\d+', 'action' => 'install|uninstall|secret|unlink'], methods: ['POST'])]
@@ -325,7 +326,7 @@ final class SettingsController extends AbstractController
     /**
      * @param FormInterface<CodeRepositoryData>|null $form the dialog linking a repository, when it is open
      */
-    private function renderRepositories(Request $request, Project $project, CodeRepositoryRepository $repositories, ForgeApiLocator $apis, ?FormInterface $form): Response
+    private function renderRepositories(Request $request, Project $project, CodeRepositoryRepository $repositories, ForgeApiLocator $apis, DeploymentWebhook $deployments, ?FormInterface $form): Response
     {
         $api = $apis->for(Forge::GitLab);
 
@@ -337,6 +338,7 @@ final class SettingsController extends AbstractController
         ], static fn (): array => [
             'repositories' => $repositories->findByProject($project),
             'webhookUrl' => $api->deliveryUrl(),
+            'deploymentUrl' => $deployments->url(),
         ], $form);
     }
 

@@ -31,6 +31,8 @@ enum TriggerType: string
     case MergeRequestMerged = 'merge_request_merged';
     /** A merge request mentioning the issue was closed without being merged. */
     case MergeRequestClosed = 'merge_request_closed';
+    /** A deployment shipped commits mentioning the issue; to a given environment, or any. */
+    case Deployed = 'deployed';
 
     /**
      * @return list<Parameter>
@@ -42,6 +44,7 @@ enum TriggerType: string
             self::PlaceChanged => [new Parameter('place', ParameterKind::Place, required: false)],
             self::InactiveFor => [new Parameter('days', ParameterKind::Days)],
             self::CommitsPushed => [new Parameter('branch', ParameterKind::Text, required: false)],
+            self::Deployed => [new Parameter('environment', ParameterKind::Text, required: false)],
             default => [],
         };
     }
@@ -58,7 +61,7 @@ enum TriggerType: string
     public function isCode(): bool
     {
         return match ($this) {
-            self::CommitsPushed, self::MergeRequestOpened, self::MergeRequestMerged, self::MergeRequestClosed => true,
+            self::CommitsPushed, self::MergeRequestOpened, self::MergeRequestMerged, self::MergeRequestClosed, self::Deployed => true,
             default => false,
         };
     }

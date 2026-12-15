@@ -1,4 +1,5 @@
-# Deliveries of the forges (push, merge request) land on /webhook/{type}.
+# Deliveries of the forges (push, merge request) and the deployments a CI
+# reports land on /webhook/{type}.
 # Each linked repository (CodeRepository) has a secret of its own, which the
 # parser checks against the repository named in the payload. The secret
 # below is the one of a system hook of the GitLab instance, optional: a
@@ -9,3 +10,6 @@ framework:
             gitlab:
                 service: App\Forge\GitLab\GitLabRequestParser
                 secret: '%env(FORGE_GITLAB_HOOK_SECRET)%'
+            # The CI of any forge: the secret is the one of the linked repository.
+            deployment:
+                service: App\Forge\DeploymentRequestParser

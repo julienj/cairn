@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Repository;
 
 use App\Entity\Comment;
+use App\Entity\Enum\Forge;
 use App\Entity\Enum\JournalEntryType;
 use App\Entity\Issue;
 use App\Entity\JournalEntry;
@@ -29,6 +30,17 @@ class JournalEntryRepository extends ServiceEntityRepository
     public function findByComment(Comment $comment): array
     {
         return $this->findBy(['comment' => $comment]);
+    }
+
+    /** Whether this deployment of this commit is already journaled on the issue. */
+    public function hasDeployed(Issue $issue, Forge $forge, string $repository, string $environment, string $sha): bool
+    {
+        $entries = $this->findBy(['issue' => $issue, 'type' => JournalEntryType::Deployed]);
+
+        return array_any($entries, static fn (JournalEntry $entry): bool => $entry->text('forge') === $forge->value
+            && $entry->text('repository') === $repository
+            && $entry->text('environment') === $environment
+            && $entry->text('sha') === substr($sha, 0, 8));
     }
 
     /**

@@ -144,14 +144,19 @@ issue:
         merge_request_merged: 'a relevé la fusion de la merge request !%number% « %title% » dans %repository%'
         merge_request_closed: 'a relevé la fermeture de la merge request !%number% « %title% » dans %repository%'
         merge_request_reopened: 'a relevé la réouverture de la merge request !%number% « %title% » dans %repository%'
+        deployed: 'a relevé son déploiement sur %environment% (%repository%)'
         imported: 'a importé la demande depuis %source% (%ref%)'
     code:
         title: Code
         commits_count: '{1} 1 commit|]1,Inf[ %count% commits'
         branch: Branche
         repository: Dépôt
+        environment: Environnement
+        commit: Commit
+        deployed: Déployée
         author: Auteur
         open: 'Ouvrir dans %forge%'
+        open_deployment: Voir le déploiement
         heading:
             merge_request: 'Merge request !%number%'
         state:
@@ -1327,7 +1332,7 @@ project:
             done:
                 install: 'Webhook installé sur %path%.'
                 uninstall: 'Webhook retiré de %path%.'
-                secret: 'Nouveau secret pour %path%. Si le webhook est installé à la main, mettez-le à jour sur la forge.'
+                secret: 'Nouveau secret pour %path%. Si le webhook est installé à la main, mettez-le à jour sur la forge, et dans la CI qui signale les déploiements.'
                 unlink: 'Dépôt %path% délié.'
             manual:
                 title: Installer le webhook à la main
@@ -1337,6 +1342,13 @@ project:
                 events: Événements
                 events_value: Push events et Merge request events, vérification SSL activée.
                 warning: "Un secret faux fait répondre 403 à Cairn ; GitLab désactive un webhook après plusieurs refus. Régénérez le secret et remettez-le sur la forge pour repartir."
+            deployments:
+                show: Signaler les déploiements depuis une CI
+                hide: Masquer
+                intro: "À la fin d'un déploiement, faites envoyer par votre CI une requête POST à cette adresse, en formulaire ou en JSON."
+                token: En-tête
+                fields: Champs
+                help: "« commits » est le texte des messages des commits livrés (git log --format=%B avant..après) : les demandes qu'ils mentionnent sont notées comme déployées. Le même commit redéployé sur le même environnement n'est noté qu'une fois."
         refused:
             not_found: Introuvable.
             unknown_workflow: "Le workflow « %workflow% » n'existe pas dans la configuration."
@@ -2095,6 +2107,9 @@ automation:
         branch: Branche (toutes si vide)
         branch_placeholder: main
         branch_help: "Nom de la branche, tel qu'il est dans le dépôt. Laissez vide pour toutes les branches."
+        environment: Environnement (tous si vide)
+        environment_placeholder: production
+        environment_help: "Nom de l'environnement, tel que votre CI le signale, majuscules comprises. Laissez vide pour tous les environnements."
         referent_today: "Aujourd'hui : %name%."
         referent_missing: "Personne aujourd'hui : l'action est sautée tant qu'un référent n'est pas désigné."
         referent_unavailable: "%name% est désigné mais ne répond pas aujourd'hui (compte désactivé, ou autre rôle depuis) : l'action est sautée."
@@ -2116,6 +2131,7 @@ automation:
         merge_request_opened: Une merge request / pull request est ouverte
         merge_request_merged: Une merge request / pull request est fusionnée
         merge_request_closed: Une merge request / pull request est fermée sans être fusionnée
+        deployed: La demande est déployée
     condition:
         actor: La personne qui a agi
         assignee: La demande est assignée
@@ -2172,6 +2188,8 @@ automation:
             merge_request_opened: Quand une merge request / pull request est ouverte
             merge_request_merged: Quand une merge request / pull request est fusionnée
             merge_request_closed: Quand une merge request / pull request est fermée sans être fusionnée
+            deployed: "Quand la demande est déployée sur « %environment% »"
+            deployed_any: Quand la demande est déployée
         if:
             actor:
                 internal: la personne qui a agi est un utilisateur interne
@@ -2232,6 +2250,7 @@ automation:
             merge_request_opened: une merge request / pull request ouverte
             merge_request_merged: une merge request / pull request fusionnée
             merge_request_closed: une merge request / pull request fermée
+            deployed: un déploiement
             rule: une autre règle
         outcome:
             applied: Appliquée
