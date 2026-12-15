@@ -7,6 +7,7 @@ namespace App\Tests\Controller\Project;
 use App\Entity\Comment;
 use App\Entity\Enum\MergeRequestState;
 use App\Message\Command\Forge\RecordCommits;
+use App\Message\Command\Forge\RecordDeployment;
 use App\Message\Command\Forge\RecordMergeRequest;
 use App\Message\Command\Issue\AddLink;
 use App\Message\Command\Issue\UpdateIssue;
@@ -167,6 +168,7 @@ final class IssueTest extends WebTestCase
         $commands = self::commandBus();
         $commands->dispatch(new RecordCommits((int) $repository->getId(), 'MD-SPT-4', 'main', 'https://gitlab.test/maison-dupont/shop/-/tree/main', [ForgeTestSupport::commit('a1b2c3d4e5f6'), ForgeTestSupport::commit('e4f5a6b7c8d9', 'test(export): 8 000 orders')]));
         $commands->dispatch(new RecordMergeRequest((int) $repository->getId(), 'MD-SPT-4', ForgeTestSupport::mergeRequest(MergeRequestState::Merged)));
+        $commands->dispatch(new RecordDeployment((int) $repository->getId(), 'MD-SPT-4', 'production', 'da1560886d4f094c3e6c9ef40349f7d38b5d27d7', 'https://shop.example'));
         $url = '/MD/SPT/issues/4';
 
         $this->signInAs('thomas.girard@cairn.test');
@@ -179,6 +181,7 @@ final class IssueTest extends WebTestCase
         self::assertSelectorTextContains('main aside', '!431', 'the card of the panel, folded, sums the code up');
         self::assertSelectorExists('main span[title="GitLab"]', 'the marker names the forge');
         self::assertSelectorExists('a[href="https://gitlab.test/maison-dupont/shop/-/commit/a1b2c3d4e5f6"]');
+        self::assertSelectorTextSame('a[href="https://shop.example"]', 'See the deployment', 'the address its CI gave is not a page of the forge');
 
         $this->signInAs('claire.martin@maison-dupont.test');
         $this->client->request('GET', $url);

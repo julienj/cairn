@@ -58,7 +58,7 @@
                         {% if entry.text('author') %}<div class="flex items-center gap-2"><dt class="text-faint">{{ 'issue.code.author'|trans }}</dt><dd class="text-body">{{ entry.text('author') }}</dd></div>{% endif %}
                     </dl>
                 {% endif %}
-                {% if entry.text('url') %}<a href="{{ entry.text('url') }}" target="_blank" rel="noopener" class="mt-2.5 inline-flex items-center gap-1.5 font-medium text-brand hover:underline">{{ 'issue.code.open'|trans({ '%forge%': ('forge.' ~ entry.text('forge'))|trans }) }}<twig:ux:icon name="lucide:external-link" class="h-3 w-3" /></a>{% endif %}
+                {% if entry.text('url') %}<a href="{{ entry.text('url') }}" target="_blank" rel="noopener" class="mt-2.5 inline-flex items-center gap-1.5 font-medium text-brand hover:underline">{# The address of a deployment is the one its CI gave, not a page of the forge. #}{{ journalDeploy ? 'issue.code.open_deployment'|trans : 'issue.code.open'|trans({ '%forge%': ('forge.' ~ entry.text('forge'))|trans }) }}<twig:ux:icon name="lucide:external-link" class="h-3 w-3" /></a>{% endif %}
             </div>
         </details>
     {% else %}

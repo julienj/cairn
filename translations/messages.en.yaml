@@ -156,6 +156,7 @@ issue:
         deployed: Deployed
         author: Author
         open: 'Open in %forge%'
+        open_deployment: See the deployment
         heading:
             merge_request: 'Merge request !%number%'
         state:
