@@ -148,6 +148,7 @@ translation keys. Never mix them.
 | `BudgetLine`     | Line              | Ligne            | What a budget is debited of, written by hand.                    |
 | `WidgetSite`     | Site              | Site             | A site the widget of a project is shown on, by its origin.       |
 | `report`         | Technical report  | Rapport technique | What the widget noted on the site an issue was reported from.   |
+| `Webhook`        | Webhook           | Webhook          | An address Cairn calls when something happens to the issues of a project (`WebhookDelivery`, an attempt: Delivery / Livraison). |
 
 ## Architecture
 
@@ -170,7 +171,7 @@ src/
   Notification/    subscriptions, the mail queue, the mails
   Realtime/        the Mercure signal
   Api/             the REST API and the MCP tools, self-contained
-  Forge/  Import/  Automation/  Budget/  Markdown/  Attachment/  Widget/
+  Forge/  Import/  Automation/  Budget/  Markdown/  Attachment/  Widget/  Webhook/
   Command/         console commands
 ```
 
@@ -704,6 +705,32 @@ src/
   written through a tool is private unless asked otherwise. Assistants fill
   unused arguments with nulls and empty strings, so neither means anything
   (`UpdateIssueTool::NONE` unassigns).
+
+### Outgoing webhooks
+
+- **Subscriptions of a project, not rules.** A `Webhook` is an address, a
+  secret, the `WebhookEvent`s it is called for and, optionally, one
+  tracker, under `webhook.manage` (internal-only: it carries private
+  issues). `WebhookEvent::of()` is the one place that says what a domain
+  event means for them. An automation rule does not call an address, and a
+  delivery never starts a rule or changes an issue.
+- **A summary, never a text.** `Webhook/WebhookPayload` builds the body when
+  the event happens: keys, labels of the time, who acted. No description,
+  no comment, no file; the receiver asks the API. Change the body and
+  the README together.
+- **Sent after the commit, by the worker.** `Webhook/WebhookDispatcher`
+  follows `NotificationDispatcher`: events wait for `postFlush`, then
+  `DeliverWebhook` leaves with `DispatchAfterCurrentBusStamp`.
+  `DeliverWebhookHandler` signs it with `symfony/webhook` (Standard
+  Webhooks, `framework.webhook.signature_format`, which does not touch the
+  forge parsers), keeps each attempt (`WebhookDelivery`, the latest 50),
+  and sends itself again with a delay rather than failing: nothing reaches
+  the `failed` transport, which would keep the body. The last attempt only
+  says it failed.
+- **The client refuses private networks** (`app.webhook.http_client`, no
+  redirect, short timeout): a manager types the address. `WEBHOOK_ALLOWED_NETWORKS`
+  opens precise ranges; the bundle cannot read a list from the
+  environment, hence `WebhookHttpClientFactory`.
 
 ### Account and administration
 
