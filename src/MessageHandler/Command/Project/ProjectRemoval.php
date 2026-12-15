@@ -17,6 +17,7 @@ use App\Entity\Release;
 use App\Entity\Tag;
 use App\Entity\TeamAccess;
 use App\Entity\Tracker;
+use App\Entity\Webhook;
 use App\Entity\WidgetSite;
 use App\Forge\ForgeApiException;
 use App\Forge\ForgeApiLocator;
@@ -45,7 +46,7 @@ use Symfony\Component\Messenger\Stamp\DispatchAfterCurrentBusStamp;
 final class ProjectRemoval
 {
     /** What belongs to a project beside its issues, in the order the foreign keys allow (the widget tokens go with their site). */
-    private const array BELONGINGS = [AutomationRule::class, Release::class, Tag::class, Budget::class, Tracker::class, Import::class, CodeRepository::class, WidgetSite::class, Membership::class, TeamAccess::class];
+    private const array BELONGINGS = [AutomationRule::class, Webhook::class, Release::class, Tag::class, Budget::class, Tracker::class, Import::class, CodeRepository::class, WidgetSite::class, Membership::class, TeamAccess::class];
 
     public function __construct(
         private readonly IssueEraser $eraser,

@@ -12,6 +12,9 @@ admin:
         tracker_name_required: Nommez la catégorie à créer.
         zip_expected: Envoyez une archive zip.
         archive_required: Envoyez un zip, ou choisissez une archive déposée sur le serveur.
+webhook:
+    url_invalid: "L'adresse doit être une adresse du web (http ou https), sans compte dedans."
+    events_required: Choisissez au moins un évènement.
 code_repository:
     path_invalid: "Un chemin de dépôt s'écrit groupe/projet."
 auth:

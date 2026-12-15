@@ -363,6 +363,7 @@ nav:
             automations: Automations
             repositories: Repositories
             widget: Widget
+            webhooks: Webhooks
     issues:
         all: All
         assigned: Assigned to me
@@ -1458,6 +1459,68 @@ tag:
         slate: Slate
         gray: Grey
 
+webhook:
+    title: Webhook
+    intro: 'Cairn calls these addresses when something happens to the issues of the project, so that other tools can react: a change of step, an action of the workflow, a new issue. What is sent is a summary, signed with the secret of the webhook.'
+    new: New webhook
+    add: Add the webhook
+    save: Save
+    edit: Change
+    empty: No webhook yet
+    empty_hint: Declare the address of a tool to call when an issue changes step.
+    added: Webhook added. Give its secret to the tool that receives it.
+    updated: Webhook updated.
+    removed: Webhook removed.
+    activated: Webhook switched on.
+    deactivated: Webhook switched off.
+    pinged: A test was sent, its delivery shows below in a moment.
+    secret_regenerated: The secret changed. The receiver must be given the new one.
+    active: Active
+    inactive: Inactive
+    never: Nothing sent yet
+    all_trackers: Every category
+    remove: Remove
+    remove_title: Remove this webhook?
+    remove_confirm: Nothing more is sent to this address, and its deliveries are forgotten.
+    remove_submit: Remove the webhook
+    test: Send a test
+    event:
+        issue.created: Issue created
+        issue.updated: Issue changed
+        issue.place_changed: Step changed
+        comment.added: Comment added
+        issue.deleted: Issue deleted
+        ping: Test
+    outcome:
+        delivered: Delivered
+        retrying: Will be retried
+        failed: Failed
+    form:
+        url: Address to call
+        url_help: 'Cairn sends a POST there. An address on a private network is refused, unless the instance allows it.'
+        events: Events
+        events_help: What the webhook is called for. A step changed covers the actions of the workflow, a move and what a rule does.
+        tracker: Category
+        tracker_help: Limit the webhook to the issues of one category.
+        all_trackers: Every category
+    secret:
+        label: Secret
+        copy: Copy the secret
+        copied: Copied
+        help: The receiver checks the signature of each delivery with it (Standard Webhooks headers webhook-id, webhook-timestamp and webhook-signature).
+        regenerate: Give it a new secret
+        regenerate_confirm: The receiver will refuse what is signed with the old secret until it is given the new one.
+        regenerate_submit: Change the secret
+    deliveries:
+        title: Latest deliveries
+        empty: Nothing sent yet
+        empty_hint: Send a test, or change an issue of the project.
+        attempt: '{1}Attempt %count%|]1,Inf[ Attempt %count%'
+    refused:
+        invalid_url: The address must be one of the web (http or https), without an account in it.
+        no_event: Choose at least one event.
+        foreign_tracker: This category is not one of the project.
+
 widget:
     open_project: Open the project in Cairn
     title: Report a problem
@@ -1913,6 +1976,10 @@ permission:
         manage:
             label: Manage repositories
             help: Link the code repositories of the project, install and remove their webhooks, and unlink them.
+    webhook:
+        manage:
+            label: Manage webhooks
+            help: 'Declare the addresses Cairn calls when something happens to the issues of the project, change and remove them, and give them a new secret.'
     widget:
         manage:
             label: Manage the widget
