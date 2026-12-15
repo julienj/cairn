@@ -22,10 +22,26 @@ services:
     # add more service definitions when explicit configuration is needed
     # please note that last definitions always *replace* previous ones
 
+    # What calls the webhooks of the projects: the scoped client of
+    # webhook.yaml behind the guard against private networks. The bundle
+    # cannot read a list from the environment, hence the factory.
+    app.webhook.http_client:
+        class: Symfony\Component\HttpClient\NoPrivateNetworkHttpClient
+        factory: ['App\Webhook\WebhookHttpClientFactory', 'create']
+        arguments: ['@webhook.client', '%env(WEBHOOK_ALLOWED_NETWORKS)%']
+
 when@test:
     services:
         _defaults:
             autoconfigure: true
+
+        # Nothing leaves the machine: a test answers the webhooks as it needs (DeliverWebhookHandlerTest).
+        app.webhook.http_client:
+            class: Symfony\Component\HttpClient\MockHttpClient
+            public: true
+            factory: ~
+            arguments: []
+            tags: []
 
         # A listener that breaks on what one rule records (RuleEngineTest).
         App\Tests\Automation\BrokenCommentListener: ~
