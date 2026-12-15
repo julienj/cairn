@@ -10,7 +10,7 @@
             <span class="text-ghost">·</span>
             <a href="{{ path('app_project_issues_tracker', { workspaceKey: issue.project.workspace.key, projectKey: issue.project.key, tracker: issue.tracker.id }) }}" class="inline-flex items-center gap-1.5 rounded hover:text-strong"><twig:ux:icon name="lucide:tag" class="h-3 w-3 text-faint" />{{ issue.tracker.name }}</a>
             <span class="text-ghost">·</span>
-            <span>{{ 'issue.show.created_by'|trans({ '%name%': issue.author.fullName, '%date%': issue.createdAt|format_datetime('medium', 'short') }) }}</span>
+            <span>{{ 'issue.show.created_by'|trans({ '%name%': issue.authorName, '%date%': issue.createdAt|format_datetime('medium', 'short') }) }}</span>
             {% if issue.importedRef %}<span class="text-ghost">·</span><span>{{ 'issue.show.formerly'|trans({ '%ref%': issue.importedRef }) }}</span>{% endif %}
             {% if issue.private %}<twig:Ui:Badge tone="amber" size="sm" icon="lock">{{ 'issue.private'|trans }}</twig:Ui:Badge>{% endif %}
             {% if this.canDelete %}<twig:Ui:IconButton icon="trash-2" tone="danger" :label="'issue.delete.title'|trans" class="-my-1 ml-auto" data-action="live#action" data-live-action-param="confirmDelete" />{% endif %}

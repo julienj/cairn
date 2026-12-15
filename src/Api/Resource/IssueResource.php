@@ -116,7 +116,9 @@ final readonly class IssueResource
         public bool $closed,
         public string $criticality,
         public bool $private,
-        public UserRef $author,
+        /** Left out for an issue imported from someone who has no account here: `authorName` then says who. */
+        public ?UserRef $author,
+        public ?string $authorName,
         public ?UserRef $assignee,
         /** The team the issue is given to instead of a person: one or the other, never both. */
         public ?NamedRef $assigneeTeam,

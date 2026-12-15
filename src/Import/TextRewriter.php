@@ -14,8 +14,8 @@ namespace App\Import;
 final class TextRewriter
 {
     /**
-     * @param callable(string): (string|null)   $keyOf the key an issue of the archive gets
-     * @param array<string, array{int, string}> $users person id => [account id, name]
+     * @param callable(string): (string|null)           $keyOf the key an issue of the archive gets
+     * @param array<array-key, array{int|null, string}> $users person id => [account id, name]; without an account the name alone is written
      */
     public function references(string $text, callable $keyOf, array $users): string
     {
@@ -28,7 +28,12 @@ final class TextRewriter
         return (string) preg_replace_callback('/\{\{user:([^}\s]+)\}\}/', static function (array $match) use ($users): string {
             $user = $users[$match[1]] ?? null;
 
-            return null === $user ? $match[0] : \sprintf('@[%s](user:%d)', str_replace(['[', ']'], '', $user[1]), $user[0]);
+            return match (true) {
+                null === $user => $match[0],
+                // A name is text: what markdown would read in it is escaped.
+                null === $user[0] => (string) preg_replace('/([\\\\`*_\[\]<>~])/', '\\\\$1', $user[1]),
+                default => \sprintf('@[%s](user:%d)', str_replace(['[', ']'], '', $user[1]), $user[0]),
+            };
         }, $text);
     }
 

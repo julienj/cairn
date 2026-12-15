@@ -1,4 +1,4 @@
-{# One row per person of the archive: linked to the account of the same email, or an account to create, deactivated or active; and their role on the project. #}
+{# One row per person of the archive: linked to the account of the same email, or no account (what they wrote is signed with their name), or an account to create, deactivated or active; and their role on the project. #}
 {% extends 'admin/import/base.html.twig' %}
 
 {% block import_content %}
@@ -17,21 +17,23 @@
                     <li class="grid gap-2 px-4 py-2.5 lg:grid-cols-[1fr_12rem_15rem_13rem] lg:items-center">
                         <div class="min-w-0 leading-tight">
                             <p class="text-sm font-medium text-strong truncate">{{ accountsPerson.firstName }} {{ accountsPerson.lastName }}{% if accountsPerson.role %} <twig:Ui:Badge size="sm">{{ manifest.roles[accountsPerson.role] }}</twig:Ui:Badge>{% endif %}</p>
-                            <p class="text-xs text-muted truncate">{{ accountsPerson.email }}</p>
+                            {% if accountsPerson.email %}<p class="text-xs text-muted truncate">{{ accountsPerson.email }}</p>{% endif %}
                         </div>
                         <p class="text-xs text-muted">
                             {{ 'admin.import.accounts.wrote'|trans({ '%issues%': accountsWrote.issues, '%comments%': accountsWrote.comments }) }}
                             {% if assigned[id] ?? 0 %}<span class="block font-medium text-body">{{ 'admin.import.accounts.assigned'|trans({ '%count%': assigned[id] }) }}</span>{% endif %}
                         </p>
-                        {% if row.active is defined %}
-                            {{ form_widget(row.active, { attr: { 'aria-label': 'admin.import.accounts.account'|trans } }) }}
+                        {% if row.account is defined %}
+                            {{ form_widget(row.account, { attr: { 'aria-label': 'admin.import.accounts.account'|trans } }) }}
+                        {% elseif not accounts[id] %}
+                            <span class="text-xs text-muted">{{ 'admin.import.accounts.no_email'|trans }}</span>
                         {% else %}
                             <span><twig:Ui:Badge tone="indigo">{{ 'admin.import.accounts.linked'|trans }}</twig:Ui:Badge></span>
                         {% endif %}
                         {% if row.role is defined %}
                             {{ form_widget(row.role, { attr: { 'aria-label': 'admin.access.role'|trans } }) }}
-                        {% else %}
-                            <span class="text-xs text-muted">{{ 'admin.import.accounts.settled'|trans({ '%role%': settled[id] ?? '' }) }}</span>
+                        {% elseif settled[id] is defined %}
+                            <span class="text-xs text-muted">{{ 'admin.import.accounts.settled'|trans({ '%role%': settled[id] }) }}</span>
                         {% endif %}
                     </li>
                 {% endfor %}

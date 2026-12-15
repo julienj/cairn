@@ -12,7 +12,8 @@ use Symfony\Component\Validator\Constraints as Assert;
  * transaction: the issue on its place, on top of its kanban column, with
  * its dates and properties, its comments and files with their authors
  * and dates, the subscriptions of its author, assignee and watchers, and
- * the journal line that says where it came from. The import resolved
+ * the journal line that says where it came from. An author is an account
+ * or, for someone who was given none, their name (`authorName`). The import resolved
  * every id, under its own rules; nothing here asks for a right, and
  * nothing notifies: no domain event is dispatched, so no mail leaves and
  * no page is told. The texts are in Cairn's syntax but for their
@@ -33,7 +34,7 @@ final readonly class ImportIssue
         public int $trackerId,
         public int $number,
         public string $placeId,
-        public int $authorId,
+        public ?int $authorId,
         #[Assert\NotBlank(normalizer: 'trim')]
         #[Assert\Length(max: 200)]
         public string $title,
@@ -53,6 +54,8 @@ final readonly class ImportIssue
         public array $files = [],
         public array $watcherIds = [],
         public array $notes = [],
+        #[Assert\Length(max: 200)]
+        public ?string $authorName = null,
     ) {
     }
 }

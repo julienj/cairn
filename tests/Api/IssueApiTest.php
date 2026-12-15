@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Api;
 
+use App\Entity\Comment;
 use App\Entity\Issue;
 use App\Message\Command\Issue\CreateIssue;
 use App\Message\CommandBus;
@@ -127,6 +128,29 @@ final class IssueApiTest extends ApiTestCase
         $found = $this->api('GET', '/api/issues?q=4812', $secret)['member'];
         self::assertSame(['MD-SPT-1'], array_column($found, 'key'));
         self::assertSame('4812', $found[0]['importedRef']);
+    }
+
+    public function testWhatAnImportBroughtFromSomeoneWithoutAnAccountSaysTheirName(): void
+    {
+        $secret = $this->tokenFor(self::DEVELOPER)->secret;
+        $issue = $this->issue('MD-SPT-1');
+        new \ReflectionProperty(Issue::class, 'author')->setValue($issue, null);
+        new \ReflectionProperty(Issue::class, 'authorName')->setValue($issue, 'Carol Former');
+        $entityManager = self::getContainer()->get(EntityManagerInterface::class);
+        $entityManager->persist(Comment::imported($issue, null, 'Seen on the old tracker.', false, new \DateTimeImmutable('2019-05-02T10:00:00+00:00'), 'Bob Client'));
+        $entityManager->flush();
+
+        $read = $this->api('GET', '/api/issues/MD-SPT-1', $secret);
+        self::assertResponseIsSuccessful();
+        self::assertArrayNotHasKey('author', $read);
+        self::assertSame('Carol Former', $read['authorName']);
+        self::assertSame('Carol Former', $this->api('GET', '/api/issues?q='.urlencode($issue->getTitle()), $secret)['member'][0]['authorName'], 'in a list as well');
+
+        $comments = $this->api('GET', '/api/issues/MD-SPT-1/comments', $secret)['member'];
+        $imported = array_values(array_filter($comments, static fn (array $comment): bool => 'Seen on the old tracker.' === $comment['body']))[0];
+        self::assertArrayNotHasKey('author', $imported);
+        self::assertSame('Bob Client', $imported['authorName']);
+        self::assertArrayNotHasKey('signature', $imported, 'a person, not a rule');
     }
 
     public function testWhatDoesNotExistIsNotFound(): void

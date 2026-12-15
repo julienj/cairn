@@ -23,7 +23,7 @@ final readonly class ImportManifest
     public const string ID_PATTERN = '/^[A-Za-z0-9_][A-Za-z0-9_:-]{0,59}$/';
 
     /**
-     * @param array<array-key, array{email: string, firstName: string, lastName: string, company: string|null, role: string|null}>                               $people
+     * @param array<array-key, array{email: string|null, firstName: string, lastName: string, company: string|null, role: string|null}>                          $people
      * @param array<array-key, string>                                                                                                                           $roles      id => label
      * @param array<array-key, array{label: string, statuses: array<array-key, array{label: string, closed: bool}>}>                                             $workflows
      * @param array<array-key, array{label: string, workflow: string}>                                                                                           $trackers
@@ -60,8 +60,10 @@ final readonly class ImportManifest
         $roles = self::labels($data, 'roles');
         $people = [];
         foreach (self::items($data, 'people') as $where => $person) {
-            $email = mb_strtolower(self::text($person, 'email', $where.'.email'));
-            if (false === filter_var($email, \FILTER_VALIDATE_EMAIL)) {
+            // Optional: someone without an address is given no account, and signs what they wrote with their name.
+            $email = self::optional($person, 'email', $where.'.email');
+            $email = null === $email ? null : mb_strtolower($email);
+            if (null !== $email && false === filter_var($email, \FILTER_VALIDATE_EMAIL)) {
                 throw ImportArchiveException::invalidManifest($where.'.email');
             }
             $role = self::optional($person, 'role', $where.'.role');
@@ -76,8 +78,9 @@ final readonly class ImportManifest
                 'role' => $role,
             ];
         }
-        if (\count($people) !== \count(array_unique(array_column($people, 'email')))) {
-            throw ImportArchiveException::sharedEmail((string) array_key_first(array_filter(array_count_values(array_column($people, 'email')), static fn (int $times): bool => $times > 1)));
+        $emails = array_filter(array_column($people, 'email'), is_string(...));
+        if (\count($emails) !== \count(array_unique($emails))) {
+            throw ImportArchiveException::sharedEmail((string) array_key_first(array_filter(array_count_values($emails), static fn (int $times): bool => $times > 1)));
         }
 
         $workflows = [];

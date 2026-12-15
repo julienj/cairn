@@ -57,7 +57,9 @@ final class SubscriptionRules
     public function onIssueCreated(IssueCreated $event): void
     {
         $issue = $event->issue;
-        $this->subscribe($issue, $issue->getAuthor());
+        if (null !== $issue->getAuthor()) {
+            $this->subscribe($issue, $issue->getAuthor());
+        }
         if (null !== $issue->getAssignee()) {
             $this->subscribe($issue, $issue->getAssignee());
         }

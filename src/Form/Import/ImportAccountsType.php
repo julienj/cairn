@@ -6,6 +6,7 @@ namespace App\Form\Import;
 
 use App\Config\Definition\InstanceDefinition;
 use App\Import\ImportManifest;
+use App\Import\ImportMapping;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\FormType;
@@ -16,8 +17,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 /**
  * The accounts of an import, one row per person of its archive: for
  * someone without an account in Cairn (`accounts`: person id => the
- * account of the same email), whether theirs is created deactivated or
- * active; and for everyone but those who already hold a role on the
+ * account of the same email), whether they get none, a deactivated one
+ * or an active one, which takes an email; and for everyone but those who already hold a role on the
  * project (`settled`), their role there, among those their account may
  * hold: a new account is external.
  *
@@ -36,8 +37,9 @@ final class ImportAccountsType extends AbstractType
         $definition = $options['definition'];
         \assert($manifest instanceof ImportManifest && $definition instanceof InstanceDefinition);
         $states = [
-            $this->translator->trans('admin.import.accounts.deactivated') => false,
-            $this->translator->trans('admin.import.accounts.active') => true,
+            $this->translator->trans('admin.import.accounts.none') => ImportMapping::NO_ACCOUNT,
+            $this->translator->trans('admin.import.accounts.deactivated') => ImportMapping::INACTIVE_ACCOUNT,
+            $this->translator->trans('admin.import.accounts.active') => ImportMapping::ACTIVE_ACCOUNT,
         ];
 
         $people = $builder->create('people', FormType::class, ['label' => false]);
@@ -45,10 +47,12 @@ final class ImportAccountsType extends AbstractType
             $id = (string) $id;
             $account = $options['accounts'][$id] ?? null;
             $row = $builder->create($id, FormType::class, ['label' => false]);
-            if (null === $account) {
-                $row->add('active', ChoiceType::class, ['choices' => $states, 'choice_translation_domain' => false, 'label' => false]);
+            // Without an email there is no account to make, nor a role to give.
+            $reachable = null !== $account || null !== $manifest->people[$id]['email'];
+            if (null === $account && $reachable) {
+                $row->add('account', ChoiceType::class, ['choices' => $states, 'choice_translation_domain' => false, 'label' => false]);
             }
-            if (!isset($options['settled'][$id])) {
+            if ($reachable && !isset($options['settled'][$id])) {
                 $roles = [];
                 foreach ($definition->roles as $role) {
                     if (true === $account?->isInternal() || !$role->internalOnly) {

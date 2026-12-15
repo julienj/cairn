@@ -542,6 +542,16 @@ src/
   `templates/admin/import/example/` and `ImportArchiveTest` change
   together. What lands in the project goes through commands; every item
   leaves an `ImportRecord` and is never written twice, so a run resumes.
+- **An import brings the history, not the accounts.** Someone of the
+  archive is linked to the account of their email; otherwise they get one
+  only when the administration says so (`ImportMapping::accountOf()`),
+  and never without an email, which the format leaves optional. What
+  someone without an account wrote has no author but their name
+  (`Issue::$authorName`, `Comment::$authorName`), and their file no
+  uploader: nobody follows it, nobody is its author when a right is asked,
+  and a mention of them is their name. Only an import writes these: an
+  author is nullable for it alone, and `Comment::$signature` stays the
+  name of a rule (`Comment::isByRule()`).
 
 ### Widget
 
