@@ -1,0 +1,39 @@
+{% extends 'layout/account.html.twig' %}
+
+{% block page_title %}{{ 'authorized_application.title'|trans }}{% endblock %}
+
+{% block page_intro %}{{ 'authorized_application.intro'|trans }}{% endblock %}
+
+{# What the signed-in user authorized (`grants`): one line per authorization, the application, what it may do and on what, since when and when it last called, and the way to take it back, confirmed in place. #}
+{% block content %}
+    <twig:Ui:Panel :title="'authorized_application.title'|trans" :count="grants|length">
+        <ul class="divide-y divide-line-subtle">
+            {% for grant in grants %}
+                <li class="px-4 py-3" data-test="authorized-application">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <twig:ux:icon name="lucide:blocks" class="h-4 w-4 shrink-0 text-faint" />
+                        <span class="min-w-0 break-words font-medium text-strong">{{ grant.client.name }}</span>
+                        <twig:Ui:Badge :tone="grant.scope.value == 'write' ? 'amber' : 'gray'" size="sm">{{ ('api_token.scope.' ~ grant.scope.value)|trans }}</twig:Ui:Badge>
+                        <span class="ml-auto text-xs text-muted">{{ ('oauth.resource.' ~ grant.resource.value)|trans }}</span>
+                    </div>
+                    <p class="mt-1 pl-6 text-xs text-muted">
+                        {{ 'authorized_application.authorized_on'|trans({ '%date%': grant.createdAt|format_date('short') }) }}
+                        · {{ grant.lastUsedAt ? 'api_token.last_used'|trans({ '%date%': grant.lastUsedAt|format_datetime('short', 'short') }) : 'api_token.never_used'|trans }}
+                        {% if grant.client.origin.value != 'admin' %}· {{ 'authorized_application.unvouched'|trans }}{% endif %}
+                    </p>
+                    <twig:Ui:Disclosure :closedLabel="'api_token.revoke'|trans" :openLabel="'issue.edit.cancel'|trans" class="mt-1.5 pl-6">
+                        <twig:Ui:Callout tone="danger" size="sm" class="mt-2 flex flex-wrap items-center gap-2" role="alertdialog">
+                            <span class="flex-1">{{ 'authorized_application.revoke_confirm'|trans }}</span>
+                            <form method="post" action="{{ path('app_account_application_revoke', { grant: grant.id }) }}">
+                                <input type="hidden" name="_token" value="{{ csrf_token('submit') }}" data-controller="csrf-protection">
+                                <twig:Ui:Button type="submit" size="sm" variant="danger" icon="trash-2">{{ 'api_token.revoke'|trans }}</twig:Ui:Button>
+                            </form>
+                        </twig:Ui:Callout>
+                    </twig:Ui:Disclosure>
+                </li>
+            {% else %}
+                <li><twig:Ui:EmptyState :title="'authorized_application.empty'|trans" icon="blocks">{{ 'authorized_application.empty_hint'|trans }}</twig:Ui:EmptyState></li>
+            {% endfor %}
+        </ul>
+    </twig:Ui:Panel>
+{% endblock %}

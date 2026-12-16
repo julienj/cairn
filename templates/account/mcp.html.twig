@@ -4,19 +4,36 @@
 
 {% block page_intro %}{{ 'mcp.intro'|trans }}{% endblock %}
 
-{% block page_actions %}<twig:Ui:Button icon="key-round" href="{{ path('app_api_tokens') }}">{{ 'mcp.tokens'|trans }}</twig:Ui:Button>{% endblock %}
+{% block page_actions %}<twig:Ui:Button icon="blocks" href="{{ path('app_account_applications') }}">{{ 'mcp.applications'|trans }}</twig:Ui:Button>{% endblock %}
 
-{# How to plug an assistant on the MCP server of this instance: the command for Claude Code, with the address of the server and the place of the token, and what its token and its comments are worth. The assistant lists its tools itself. #}
+{# How to plug an assistant on the MCP server of this instance: its address, which is all an assistant that signs in through the browser needs (it asks for an agreement, then shows under the authorized applications), the command for Claude Code, and the same with an API token for one that cannot. The assistant lists its tools itself. #}
 {% block content %}
     <section class="rounded-lg border border-line bg-surface p-4 sm:p-5">
         <h2 class="font-semibold text-strong">{{ 'mcp.connect.title'|trans }}</h2>
         <p class="mt-1 text-sm text-muted">{{ 'mcp.connect.hint'|trans }}</p>
-        <div class="mt-3 flex items-start gap-2" data-controller="clipboard">
-            <pre class="min-w-0 flex-1 overflow-x-auto rounded-md bg-slate-900 px-3 py-2 font-mono text-xs text-slate-100" data-clipboard-target="source" data-test="mcp-command">claude mcp add --scope user --transport http cairn {{ url('_mcp_endpoint_cairn') }} --header "Authorization: Bearer cairn_…"</pre>
+        <p class="mt-3 text-xs text-muted">{{ 'mcp.connect.address'|trans }}</p>
+        <div class="mt-1 flex items-start gap-2" data-controller="clipboard">
+            <pre class="min-w-0 flex-1 overflow-x-auto rounded-md bg-slate-900 px-3 py-2 font-mono text-xs text-slate-100" data-clipboard-target="source" data-test="mcp-address">{{ url('_mcp_endpoint_cairn') }}</pre>
+            <twig:Ui:CopyButton :label="'mcp.connect.copy'|trans" :copiedLabel="'mcp.connect.copied'|trans" />
+        </div>
+        <p class="mt-3 text-xs text-muted">Claude Code</p>
+        <div class="mt-1 flex items-start gap-2" data-controller="clipboard">
+            <pre class="min-w-0 flex-1 overflow-x-auto rounded-md bg-slate-900 px-3 py-2 font-mono text-xs text-slate-100" data-clipboard-target="source" data-test="mcp-command">claude mcp add --scope user --transport http cairn {{ url('_mcp_endpoint_cairn') }}</pre>
             <twig:Ui:CopyButton :label="'mcp.connect.copy'|trans" :copiedLabel="'mcp.connect.copied'|trans" />
         </div>
         <p class="mt-3 text-xs text-muted">{{ 'mcp.connect.scope'|trans }}</p>
         <p class="mt-1 text-xs text-muted">{{ 'mcp.connect.private'|trans }}</p>
     </section>
 
+    <section class="rounded-lg border border-line bg-surface p-4 sm:p-5">
+        <div class="flex flex-wrap items-center gap-2">
+            <h2 class="font-semibold text-strong">{{ 'mcp.connect.token_title'|trans }}</h2>
+            <twig:Ui:Button icon="key-round" size="sm" href="{{ path('app_api_tokens') }}" class="ml-auto">{{ 'mcp.tokens'|trans }}</twig:Ui:Button>
+        </div>
+        <p class="mt-1 text-sm text-muted">{{ 'mcp.connect.token_hint'|trans }}</p>
+        <div class="mt-3 flex items-start gap-2" data-controller="clipboard">
+            <pre class="min-w-0 flex-1 overflow-x-auto rounded-md bg-slate-900 px-3 py-2 font-mono text-xs text-slate-100" data-clipboard-target="source" data-test="mcp-token-command">claude mcp add --scope user --transport http cairn {{ url('_mcp_endpoint_cairn') }} --header "Authorization: Bearer cairn_…"</pre>
+            <twig:Ui:CopyButton :label="'mcp.connect.copy'|trans" :copiedLabel="'mcp.connect.copied'|trans" />
+        </div>
+    </section>
 {% endblock %}
