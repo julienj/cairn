@@ -7,7 +7,7 @@ namespace App\Api\Resource;
 use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\Get;
 use App\Api\State\MeProvider;
-use App\Entity\ApiToken;
+use App\Entity\Enum\ApiTokenScope;
 use App\Entity\User;
 
 /**
@@ -32,8 +32,8 @@ final readonly class MeResource
     ) {
     }
 
-    public static function of(User $user, ApiToken $token): self
+    public static function of(User $user, ApiTokenScope $scope): self
     {
-        return new self((int) $user->getId(), $user->getFullName(), $user->getEmail(), $user->isInternal(), $user->isAdmin(), $user->getCompany(), $token->getScope()->value);
+        return new self((int) $user->getId(), $user->getFullName(), $user->getEmail(), $user->isInternal(), $user->isAdmin(), $user->getCompany(), $scope->value);
     }
 }

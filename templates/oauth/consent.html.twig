@@ -1,0 +1,51 @@
+{# What an application asks of the signed-in person, in the layout of the sign-in: `asked` (an AuthorizationRequest), `destination` (where the answer goes, as a person reads it) and `parameters`, the request as it came, which the form carries back to be checked again.
+   The form leaves the instance for the address of the application: Turbo is not asked to follow it. #}
+{% extends 'security/layout.html.twig' %}
+
+{% block title %}{{ 'oauth.consent.title'|trans({ '%name%': asked.client.name }) }} · Cairn{% endblock %}
+
+{% block card %}
+    <form method="post" action="{{ path('app_oauth_authorize_decide') }}" data-turbo="false" class="rounded-lg border border-line bg-surface p-6 space-y-4">
+        <div>
+            <h1 class="text-base font-semibold text-strong break-words" data-test="oauth-client">{{ 'oauth.consent.title'|trans({ '%name%': asked.client.name }) }}</h1>
+            <p class="mt-1 text-sm text-muted">{{ 'oauth.consent.intro'|trans({ '%user%': app.user.fullName }) }}</p>
+        </div>
+
+        {% if asked.client.origin.value != 'admin' %}
+            <twig:Ui:Callout tone="amber" size="sm" role="note">{{ 'oauth.consent.unvouched'|trans }}</twig:Ui:Callout>
+        {% endif %}
+
+        <dl class="space-y-2 text-sm">
+            <div>
+                <dt class="text-xs text-muted">{{ 'oauth.consent.destination'|trans }}</dt>
+                <dd class="break-all font-mono text-strong" data-test="oauth-destination">{{ destination }}</dd>
+            </div>
+            <div>
+                <dt class="text-xs text-muted">{{ 'oauth.consent.resource'|trans }}</dt>
+                <dd class="text-strong">{{ ('oauth.resource.' ~ asked.resource.value)|trans }}</dd>
+            </div>
+        </dl>
+
+        {% if asked.scope.value == 'write' %}
+            <fieldset class="space-y-2">
+                <legend class="text-xs text-muted">{{ 'oauth.consent.grant'|trans }}</legend>
+                <twig:Ui:Form:RadioCard name="grant" value="write" checked :title="'api_token.scope.write'|trans" :description="'oauth.consent.write_help'|trans" />
+                <twig:Ui:Form:RadioCard name="grant" value="read" :title="'api_token.scope.read'|trans" :description="'oauth.consent.read_help'|trans" />
+            </fieldset>
+        {% else %}
+            <p class="text-sm text-body">{{ 'oauth.consent.read_only'|trans }}</p>
+        {% endif %}
+
+        <p class="text-xs text-muted">{{ 'oauth.consent.limits'|trans }}</p>
+
+        {% for name in ['client_id', 'redirect_uri', 'response_type', 'code_challenge', 'code_challenge_method', 'scope', 'resource', 'state'] %}
+            {% if parameters[name] is defined and parameters[name] is not iterable %}<input type="hidden" name="{{ name }}" value="{{ parameters[name] }}">{% endif %}
+        {% endfor %}
+        <input type="hidden" name="_token" value="{{ csrf_token('submit') }}" data-controller="csrf-protection">
+
+        <div class="flex flex-col gap-2">
+            <twig:Ui:Button type="submit" name="decision" value="allow" variant="primary" size="lg" class="w-full justify-center">{{ 'oauth.consent.allow'|trans }}</twig:Ui:Button>
+            <twig:Ui:Button type="submit" name="decision" value="deny" size="lg" class="w-full justify-center">{{ 'oauth.consent.deny'|trans }}</twig:Ui:Button>
+        </div>
+    </form>
+{% endblock %}

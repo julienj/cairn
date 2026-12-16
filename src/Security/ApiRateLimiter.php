@@ -29,13 +29,13 @@ final class ApiRateLimiter
     #[AsEventListener(event: KernelEvents::REQUEST, priority: 7)]
     public function limit(RequestEvent $event): void
     {
-        $token = ApiTokenHandler::tokenOf($event->getRequest());
-        if (!$event->isMainRequest() || null === $token) {
+        $access = ApiTokenHandler::accessOf($event->getRequest());
+        if (!$event->isMainRequest() || null === $access) {
             return;
         }
 
         // By user, not by token: creating tokens does not buy more requests.
-        $limit = $this->limiter->create((string) $token->getUser()->getId())->consume();
+        $limit = $this->limiter->create((string) $access->user->getId())->consume();
         if (!$limit->isAccepted()) {
             throw new TooManyRequestsHttpException(max(1, $limit->getRetryAfter()->getTimestamp() - $this->clock->now()->getTimestamp()));
         }

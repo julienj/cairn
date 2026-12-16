@@ -530,12 +530,41 @@ admin:
     create: Create
     cancel: Cancel
     created_on: 'created on %date%'
+    application:
+        label: Application
+        intro: The applications people may authorize to call the API or the MCP server in their name. Declare here the integrations of your team; the assistants register by themselves.
+        new: Declare an application
+        empty: No application yet
+        name: Name
+        name_help: What people read when they are asked to authorize it.
+        redirect_uris: Return addresses
+        redirect_uris_help: 'One per line, as the application gives them: where Cairn sends people back once they answered. Over HTTPS, or on a loopback address for a tool of the command line.'
+        identifier: Client identifier
+        self_described: This application says by itself what it is; it is not changed here.
+        grants: '{0}no authorization|{1}1 authorization|]1,Inf[ %count% authorizations'
+        deleted: 'Application %name% deleted.'
+        delete: Delete the application
+        delete_help: Everything people authorized to it ends at once. This cannot be undone.
+        delete_confirm: 'Delete %name% and what was authorized to it?'
+        column:
+            name: Name
+            origin: Origin
+            grants: Authorizations
+            last_used: Last used
+        origin:
+            admin: Declared here
+            registered: Registered itself
+            document: Described by its address
+        secret:
+            title: The secret of the application
+            hint: Copy it now, with the client identifier below. It is not stored and will not be shown again.
     nav:
         projects: Projects
         workspaces: Workspaces
         users: Users
         teams: Teams
         imports: Imports
+        applications: Applications
         templates: Templates
         configuration: Configuration
     filter:
@@ -1712,6 +1741,7 @@ account:
         integrations: Integrations
         api: API
         mcp: MCP server
+        applications: Authorized applications
     profile:
         picture:
             title: Picture
@@ -1793,15 +1823,55 @@ account:
 
 mcp:
     title: MCP server
-    intro: Plug an assistant such as Claude Code on Cairn to read and move issues along without leaving your terminal. It acts in your name, with one of your API tokens; it sees and does what you may, never more.
+    intro: Plug an assistant such as Claude on Cairn to read and move issues along without leaving it. It acts in your name; it sees and does what you may, never more.
     tokens: API tokens
+    applications: Authorized applications
     connect:
-        title: Connect Claude Code
-        hint: "Create a token, then run this command with it in place of cairn_…: Cairn will be available in all your projects."
-        scope: A read token lets the assistant read only; a read and write token lets it create, change and comment issues too.
+        title: Connect an assistant
+        hint: 'Give this address to your assistant as a connector, or run the command for Claude Code. Cairn opens in your browser and asks for your agreement: no token to copy.'
+        address: Address of the server
+        token_title: With an API token
+        token_hint: "For an assistant that cannot open a browser: create a token, then run this command with it in place of cairn_…"
+        scope: Authorized to read, the assistant reads only; to read and write, it creates, changes and comments issues too.
         private: A comment the assistant writes is private unless you ask it to answer the client.
-        copy: Copy command to clipboard
+        copy: Copy to clipboard
         copied: "Copied!"
+
+oauth:
+    resource:
+        api: REST API
+        mcp: MCP server
+    consent:
+        title: 'Authorize %name%?'
+        intro: 'It asks to act in your name on Cairn, where you are signed in as %user%.'
+        unvouched: Nobody of your instance vouches for this application, which registered itself. Authorize it only if you just asked for it, and check where it sends you back.
+        destination: You will be sent back to
+        resource: It asks for
+        grant: What you allow
+        write_help: It reads, and it creates, changes and comments issues.
+        read_help: It reads, and changes nothing.
+        read_only: It asks to read only, and will change nothing.
+        limits: It sees and does what you may, never more. You can take this back at any time from your account.
+        allow: Authorize
+        deny: Refuse
+        refused: This authorization cannot be asked
+        invalid: The application that sent you here is unknown, or asks to send you back to an address that is not its own. Nothing was authorized.
+        not_allowed: Only internal users may authorize an application.
+        back: Back to Cairn
+    refused:
+        not_found: Not found.
+        redirect_uri: '%uri% is not an address an application may be answered at: HTTPS, a loopback address, or a scheme of the application, without a fragment.'
+        not_declared: Only an application declared here is changed.
+
+authorized_application:
+    title: Authorized applications
+    intro: The applications you allowed to act in your name, each within what you may do. Take back those you no longer use.
+    authorized_on: 'Authorized on %date%'
+    unvouched: registered itself
+    revoke_confirm: This application will be refused at once, and will have to ask you again.
+    revoked: '%name% is no longer authorized.'
+    empty: No authorized application
+    empty_hint: An assistant or an integration that asks to act in your name shows here once you agree.
 
 api_token:
     title: API tokens

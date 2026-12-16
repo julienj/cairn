@@ -1,0 +1,12 @@
+{# An authorization that cannot be asked, told to the person here since nothing says where an answer could safely go: `reason`, a translation key. #}
+{% extends 'security/layout.html.twig' %}
+
+{% block title %}{{ 'oauth.consent.refused'|trans }} · Cairn{% endblock %}
+
+{% block card %}
+    <div class="rounded-lg border border-line bg-surface p-6 space-y-4">
+        <h1 class="text-base font-semibold text-strong">{{ 'oauth.consent.refused'|trans }}</h1>
+        <p class="text-sm text-muted" data-test="oauth-refused">{{ reason|trans }}</p>
+        <twig:Ui:Button href="{{ path('app_home') }}" size="lg" class="w-full justify-center">{{ 'oauth.consent.back'|trans }}</twig:Ui:Button>
+    </div>
+{% endblock %}
