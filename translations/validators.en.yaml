@@ -12,6 +12,9 @@ admin:
         tracker_name_required: Name the tracker to create.
         zip_expected: Send a zip archive.
         archive_required: Send a zip, or choose an archive waiting on the server.
+webhook:
+    url_invalid: The address must be one of the web (http or https), without an account in it.
+    events_required: Choose at least one event.
 code_repository:
     path_invalid: "A repository path is written group/project."
 auth:

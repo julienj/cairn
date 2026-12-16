@@ -39,6 +39,9 @@ framework:
             App\Message\Notification\NotifyIssueChange: async
             # A forge delivery is answered at once and recorded by the worker.
             Symfony\Component\RemoteEvent\Messenger\ConsumeRemoteEventMessage: async
+            # The calls to the webhooks of the projects (Webhook/WebhookDispatcher),
+            # and their retries, are made by the worker.
+            App\Message\Webhook\DeliverWebhook: async
             # An import runs as a chain of short batches, each sending the next.
             App\Message\Import\AdvanceImport: async
             # The signal that an issue changed (Realtime/IssueBroadcaster) is

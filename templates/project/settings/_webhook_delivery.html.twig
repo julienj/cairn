@@ -1,0 +1,3 @@
+{# The outcome of one attempt to deliver a webhook: `delivery` is the one to draw. #}
+{% set deliveryTone = { delivered: 'emerald', retrying: 'amber', failed: 'red' }[delivery.outcome.value] %}
+<twig:Ui:Badge :tone="deliveryTone" size="sm" :icon="{ delivered: 'check', retrying: 'clock', failed: 'circle-alert' }[delivery.outcome.value]">{{ ('webhook.outcome.' ~ delivery.outcome.value)|trans }}</twig:Ui:Badge>

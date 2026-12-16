@@ -154,6 +154,8 @@ ATTACHMENTS_DIR=/var/lib/cairn/attachments
 FORGE_GITLAB_URL=https://gitlab.example
 FORGE_GITLAB_TOKEN=<token with the api scope>
 FORGE_GITLAB_HOOK_SECRET=<random string>
+# Optional: private networks the webhooks of the projects may call, see below
+WEBHOOK_ALLOWED_NETWORKS=10.1.2.3,192.168.10.0/24
 # Where archives wait to be imported (Administration > Imports)
 IMPORTS_DIR=/var/lib/cairn/imports
 # Optional: single sign-on, see below
@@ -260,6 +262,30 @@ curl --fail -X POST https://<your domain>/webhook/deployment \
 - **GitHub Actions**: use `fetch-depth: 0` in `actions/checkout`, and `${{ github.sha }}` and `${{ github.event.before }}`.
 
 Cairn keeps nothing of the previous deployment: the range is the one the CI sends. A deployment that failed or was skipped is not caught up by the next one unless the CI sends from the last commit that was deployed. The same commit deployed again to the same environment is noted once on an issue, and going back to an older commit notes nothing new.
+
+### Outgoing webhooks (optional)
+
+Cairn can call an address when something happens to the issues of a project, so that other tools react to it. A manager of the project (permission `webhook.manage`) declares them under **Webhooks** in its configuration: the address, the events (issue created, issue changed, step changed, comment added, issue deleted) and, optionally, a single category. **Step changed** covers the actions of the workflow, a free move and what an automation rule does. Each webhook has a secret and a **Send a test** button, and its page lists the latest deliveries.
+
+A delivery is a `POST` with a JSON summary, never a description nor a comment (the receiver asks the API for more):
+
+```json
+{
+  "type": "issue.place_changed",
+  "timestamp": "2026-12-15T10:30:00+00:00",
+  "data": {
+    "project": {"key": "MD-SPT", "name": "Online shop"},
+    "issue": {"key": "MD-SPT-12", "title": "…", "url": "https://…", "private": false, "tracker": {"id": 3, "name": "Bug"}, "place": {"id": "in_progress", "label": "In progress"}, "closed": false, "criticality": "high", "assignee": {"type": "user", "name": "…", "email": "…"}},
+    "actor": {"name": "…", "email": "…"},
+    "rule": null,
+    "change": {"from": {"id": "new", "label": "New"}, "to": {"id": "in_progress", "label": "In progress"}, "transition": {"id": "start", "label": "Start"}}
+  }
+}
+```
+
+`change` comes with `issue.place_changed` (`transition` is null for a move without an action), `changes` (field, from, to) with `issue.updated`, `comment` (whether it is private) with `comment.added`. Deliveries follow [Standard Webhooks](https://www.standardwebhooks.com/): `webhook-id`, `webhook-timestamp` and `webhook-signature` headers, signed with the secret of the webhook (`whsec_…`), which any of its libraries verifies. A delivery that is not answered with a success is sent again, with the same `webhook-id`, after 1 minute, 5 minutes, 30 minutes, 2 hours and 6 hours, then dropped: make the receiver idempotent on that id. Deliveries leave from the worker (`messenger:consume async`), after the change is committed. A tool that calls Cairn back on an issue triggers webhooks again: avoid loops.
+
+An address that leads to a private network (loopback, `10.x`, `192.168.x`, the metadata of a cloud…) is refused, so that a manager cannot make the server reach what it reaches. `WEBHOOK_ALLOWED_NETWORKS` lists, separated by commas, the IPs or subnets (CIDR) that may be called all the same, for the tools of an intranet.
 
 ### Widget (optional)
 

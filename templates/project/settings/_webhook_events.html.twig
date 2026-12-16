@@ -1,0 +1,7 @@
+{# What a webhook is called for and where, in badges: `webhook` is the one to draw. #}
+<span class="flex flex-wrap items-center gap-1.5">
+    {% for event in webhook.events %}
+        <twig:Ui:Badge tone="indigo" size="sm">{{ ('webhook.event.' ~ event.value)|trans }}</twig:Ui:Badge>
+    {% endfor %}
+    <twig:Ui:Badge tone="gray" size="sm">{{ webhook.tracker ? webhook.tracker.name : 'webhook.all_trackers'|trans }}</twig:Ui:Badge>
+</span>

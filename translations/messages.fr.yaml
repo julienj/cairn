@@ -363,6 +363,7 @@ nav:
             automations: Automatisations
             repositories: Dépôts
             widget: Widget
+            webhooks: Webhooks
     issues:
         all: Toutes
         assigned: Assignées à moi
@@ -1458,6 +1459,68 @@ tag:
         slate: Ardoise
         gray: Gris
 
+webhook:
+    title: Webhook
+    intro: 'Cairn appelle ces adresses quand quelque chose arrive aux demandes du projet, pour que d''autres outils réagissent : un changement d''étape, une action du workflow, une nouvelle demande. Ce qui est envoyé est un résumé, signé avec le secret du webhook.'
+    new: Nouveau webhook
+    add: Ajouter le webhook
+    save: Enregistrer
+    edit: Modifier
+    empty: Aucun webhook pour l'instant
+    empty_hint: Déclarez l'adresse d'un outil à appeler quand une demande change d'étape.
+    added: Webhook ajouté. Donnez son secret à l'outil qui le reçoit.
+    updated: Webhook modifié.
+    removed: Webhook retiré.
+    activated: Webhook activé.
+    deactivated: Webhook désactivé.
+    pinged: Un test a été envoyé, sa livraison apparaît ci-dessous dans un instant.
+    secret_regenerated: Le secret a changé. Le récepteur doit recevoir le nouveau.
+    active: Actif
+    inactive: Inactif
+    never: Rien d'envoyé
+    all_trackers: Toutes les catégories
+    remove: Retirer
+    remove_title: Retirer ce webhook ?
+    remove_confirm: Plus rien n'est envoyé à cette adresse, et ses livraisons sont oubliées.
+    remove_submit: Retirer le webhook
+    test: Envoyer un test
+    event:
+        issue.created: Demande créée
+        issue.updated: Demande modifiée
+        issue.place_changed: Étape changée
+        comment.added: Commentaire ajouté
+        issue.deleted: Demande supprimée
+        ping: Test
+    outcome:
+        delivered: Livré
+        retrying: Nouvel essai prévu
+        failed: Échec
+    form:
+        url: Adresse à appeler
+        url_help: "Cairn y envoie un POST. Une adresse d'un réseau privé est refusée, sauf si l'instance l'autorise."
+        events: Évènements
+        events_help: "Ce pour quoi le webhook est appelé. Une étape changée couvre les actions du workflow, un déplacement et ce que fait une règle."
+        tracker: Catégorie
+        tracker_help: Limiter le webhook aux demandes d'une catégorie.
+        all_trackers: Toutes les catégories
+    secret:
+        label: Secret
+        copy: Copier le secret
+        copied: Copié
+        help: "Le récepteur vérifie avec lui la signature de chaque livraison (en-têtes Standard Webhooks webhook-id, webhook-timestamp et webhook-signature)."
+        regenerate: Lui donner un nouveau secret
+        regenerate_confirm: Le récepteur refusera ce qui est signé avec l'ancien secret tant qu'il n'a pas reçu le nouveau.
+        regenerate_submit: Changer le secret
+    deliveries:
+        title: Dernières livraisons
+        empty: Rien d'envoyé pour l'instant
+        empty_hint: Envoyez un test, ou modifiez une demande du projet.
+        attempt: '{1}Essai %count%|]1,Inf[ Essai %count%'
+    refused:
+        invalid_url: "L'adresse doit être une adresse du web (http ou https), sans compte dedans."
+        no_event: Choisissez au moins un évènement.
+        foreign_tracker: "Cette catégorie n'est pas une de celles du projet."
+
 widget:
     open_project: Ouvrir le projet dans Cairn
     title: Signaler un problème
@@ -1913,6 +1976,10 @@ permission:
         manage:
             label: Gérer les dépôts
             help: Lier les dépôts de code du projet, installer et retirer leurs webhooks, et les délier.
+    webhook:
+        manage:
+            label: Gérer les webhooks
+            help: 'Déclarer les adresses que Cairn appelle quand quelque chose arrive aux demandes du projet, les modifier, les retirer et leur donner un nouveau secret.'
     widget:
         manage:
             label: Gérer le widget

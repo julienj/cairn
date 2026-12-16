@@ -155,6 +155,7 @@ final class DefinitionFactory
                 Permission::AutomationManage->value => ['project_manager'],
                 Permission::RepositoryManage->value => ['project_manager'],
                 Permission::WidgetManage->value => ['project_manager'],
+                Permission::WebhookManage->value => ['project_manager'],
                 Permission::ProjectManageMembers->value => ['project_manager'],
                 Permission::ReleaseManage->value => ['project_manager'],
             ],

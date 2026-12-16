@@ -4,8 +4,24 @@
 # parser checks against the repository named in the payload. The secret
 # below is the one of a system hook of the GitLab instance, optional: a
 # delivery that carries it is taken for any linked repository.
+#
+# Deliveries of Cairn to the webhooks of the projects (Webhook, DeliverWebhook)
+# are signed the Standard Webhooks way, and sent by `app.webhook.http_client`
+# (config/services.yaml), which refuses an address that leads to a private
+# network. The format only changes what is sent: the parsers below have their
+# own.
 framework:
+    http_client:
+        scoped_clients:
+            # No redirect, so that an address cannot send us somewhere else, and no wait for a receiver that sleeps.
+            webhook.client:
+                scope: 'https?://'
+                timeout: 10
+                max_duration: 20
+                max_redirects: 0
     webhook:
+        http_client: app.webhook.http_client
+        signature_format: standard
         routing:
             gitlab:
                 service: App\Forge\GitLab\GitLabRequestParser

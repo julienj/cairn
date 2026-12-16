@@ -10,6 +10,7 @@ use App\Repository\AutomationRuleRepository;
 use App\Repository\IssueRepository;
 use App\Repository\ListViewRepository;
 use App\Repository\TrackerRepository;
+use App\Repository\WebhookRepository;
 use App\Security\Permission;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
@@ -17,8 +18,9 @@ use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 /**
  * Deletes the tracker for good, which only an empty one allows: nothing
  * was ever written in it, or everything was moved elsewhere. The rules
- * limited to it go with it (their executions stay, without them), as do
- * the views people kept of its list; the others close ranks.
+ * and the webhooks limited to it go with it (the executions of the rules
+ * stay, without them), as do the views people kept of its list; the
+ * others close ranks.
  */
 #[AsMessageHandler(bus: 'command.bus')]
 final class DeleteTrackerHandler
@@ -27,6 +29,7 @@ final class DeleteTrackerHandler
         private readonly TrackerRepository $trackers,
         private readonly IssueRepository $issues,
         private readonly AutomationRuleRepository $rules,
+        private readonly WebhookRepository $webhooks,
         private readonly ListViewRepository $views,
         private readonly ProjectActor $actor,
         private readonly EntityManagerInterface $entityManager,
@@ -43,8 +46,8 @@ final class DeleteTrackerHandler
             throw TrackerException::hasIssues($tracker->getName(), $issues);
         }
 
-        foreach ($this->rules->findBy(['tracker' => $tracker]) as $rule) {
-            $this->entityManager->remove($rule);
+        foreach ([...$this->rules->findBy(['tracker' => $tracker]), ...$this->webhooks->findBy(['tracker' => $tracker])] as $limited) {
+            $this->entityManager->remove($limited);
         }
         $this->views->forget(\sprintf('/%s/%s/issues/tracker/%d', $project->getWorkspace()->getKey(), $project->getKey(), $tracker->getId()));
         ListOrder::close($tracker, $this->trackers->findByProject($project, includeArchived: true));
