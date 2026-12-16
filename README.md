@@ -135,7 +135,7 @@ bin/console messenger:consume async scheduler_default --time-limit=3600
 APP_ENV=prod
 APP_SECRET=<random string>
 DATABASE_URL="postgresql://user:password@127.0.0.1:5432/cairn?serverVersion=18&charset=utf8"
-# Public URL, used in email links and forge webhooks
+# Public URL, used in email links, forge webhooks and as the issuer of the OAuth server
 DEFAULT_URI=https://cairn.example
 # Behind a reverse proxy or a load balancer. Without these, every request
 # seems to come from the proxy: sign-in throttling treats all users as a
@@ -188,7 +188,7 @@ Good to know:
 - **Accounts are not created on the fly**: only accounts that already exist in Cairn can sign in, and the provider grants no role.
 - **The provider must send `email_verified: true`**: this is what links its user to the Cairn account the first time. Entra ID does not send it, so it does not work.
 - **One account, one method**: an account that uses single sign-on has no password.
-- **Remember to deactivate accounts in Cairn**: removing someone from the directory closes neither their session nor their API tokens.
+- **Remember to deactivate accounts in Cairn**: removing someone from the directory closes neither their session nor their API tokens, nor what they authorized applications to do.
 
 ### Two-factor authentication
 
@@ -205,10 +205,33 @@ Anything else and the image refuses to start.
 Someone who must and has not yet is sent to the page that sets it up, in the sign-in, as soon as they type their password, and can do nothing else. Good to know:
 
 - **Accounts that sign in through single sign-on are never asked**: the provider has its own second factor.
-- **The API and the MCP server are not asked either**: a personal token signs their requests.
+- **The API and the MCP server are not asked either**: a token signs their requests. Authorizing an application is done signed in, so after the second factor.
 - **Someone who lost their phone**: an administrator resets their second factor from their account in the administration; they sign in with the password and set it up again. An administrator who lost their own runs `bin/console app:user:reset-two-factor <email>` on the instance (`docker compose exec web bin/console …` with Docker).
 - **"Remember me" keeps the second factor for its two weeks**: the cookie is only given once the code was typed.
 - **The TOTP secrets are stored as they are in the database**: protect it and its backups as you do for the rest.
+
+### Applications and assistants (OAuth)
+
+Cairn is an OAuth 2.1 authorization server for its own API and MCP server, next to the personal tokens: someone signs in to Cairn, agrees to what an application asks, and the application calls Cairn in their name without ever holding a token they pasted. They take it back from their account (Integrations > Authorized applications). Only internal users authorize an application, as only they use the API.
+
+**An assistant** (Claude, ChatGPT, an editor) needs the address of the MCP server and nothing else: `https://<your domain>/mcp`, given as a connector, or `claude mcp add --transport http cairn https://<your domain>/mcp` for Claude Code. It finds the rest by itself and registers on its own, with a Client ID Metadata Document or dynamic registration (RFC 7591). Nobody vouches for an application that registered itself, which the page asking for the agreement says; an administrator sees them all under Administration > Applications and deletes those that should not be there.
+
+**An integration of your team** (a chat plugin that previews issues) is declared by an administrator under Administration > Applications, with the addresses it may be answered at. Its client identifier and its secret are shown once. It then follows the authorization code flow:
+
+| | |
+|---|---|
+| Metadata | `/.well-known/oauth-authorization-server` |
+| Authorization | `/oauth/authorize`, with PKCE (`S256`), required for every application |
+| Token | `/oauth/token`: `authorization_code` and `refresh_token`, the secret as `client_secret_basic` or `client_secret_post` |
+| Revocation | `/oauth/revoke` |
+| Scopes | `read`, `write` (which reads too). The person may give reading only |
+| Resource | `resource=https://<your domain>/api` (the default) or `…/mcp`: a token opens the one it was asked for |
+
+An access token lasts an hour. A refresh token is good once and gives the next pair, for thirty days after its last use; showing one twice ends the authorization. Good to know:
+
+- **`DEFAULT_URI` must be the address people and applications reach Cairn at**, over HTTPS: it is the issuer, and what the resources are named by.
+- **Deactivating an account, or making it external, ends what it authorized**, for good.
+- **Reading the document of an application never reaches a private network**: its address is typed by whoever asks.
 
 ### GitLab webhooks (optional)
 

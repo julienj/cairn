@@ -94,7 +94,10 @@ without its Doctrine bridge), `symfony/mcp-bundle`, Mercure
   not `ClockInterface`: tests compute codes with OTPHP
   (`TwoFactorHelpers`).
 - **API**: REST under `/api` and an MCP server on `/mcp`, for internal
-  users, over the same commands and queries as the pages (see [API](#api)).
+  users, over the same commands and queries as the pages (see [API](#api)),
+  signed by a personal token or by the token of an application its user
+  authorized: Cairn is the OAuth 2.1 authorization server of both (see
+  [OAuth](#oauth)).
 - **Configuration**: roles, permissions, steps, workflows, fields and link
   types are rows of the database, managed under `/admin/configuration`
   (see [Configuration](#configuration)). No file, no sync.
@@ -147,6 +150,8 @@ translation keys. Never mix them.
 | `Budget`         | Budget            | Budget           | An amount of time a client committed to on a project.            |
 | `BudgetLine`     | Line              | Ligne            | What a budget is debited of, written by hand.                    |
 | `WidgetSite`     | Site              | Site             | A site the widget of a project is shown on, by its origin.       |
+| `OAuthClient`    | Application       | Application      | A program users may authorize to call the API in their name: declared by an administrator, or registered by itself. |
+| `OAuthGrant`     | Authorized application | Application autorisée | What one user authorized one application to do, once. |
 | `report`         | Technical report  | Rapport technique | What the widget noted on the site an issue was reported from.   |
 
 ## Architecture
@@ -170,6 +175,7 @@ src/
   Notification/    subscriptions, the mail queue, the mails
   Realtime/        the Mercure signal
   Api/             the REST API and the MCP tools, self-contained
+  OAuth/           the authorization server of the API and of the MCP server
   Forge/  Import/  Automation/  Budget/  Markdown/  Attachment/  Widget/
   Command/         console commands
 ```
@@ -193,6 +199,7 @@ src/
   | security    | `/login`, `/security/…`       | `Controller/Security/` | `templates/security/`  |
   | widget      | `/widget/MD/SPT/…`            | `Controller/Widget/`   | `templates/widget/`    |
   | api         | `/api/…`, `/mcp`              | none: `Api/`           | none                   |
+  | oauth       | `/oauth/…`, `/.well-known/…`  | `Controller/OAuth/`    | `templates/oauth/`     |
 
 - **URLs carry keys, not ids, and one route per need.** A project action
   receives `#[CurrentProject] Project $project` and its class carries
@@ -693,17 +700,82 @@ src/
 - One operation per command; PATCH is a JSON merge patch, so a property
   left out neither changes nor asks for its right. Add an operation when a
   program needs it, not before.
-- **A token signs a request, the account opens the API.** The `api`
-  firewall is stateless and knows personal tokens only (`ApiToken`: hashed
-  secret, revoked, never deleted). `AccessControl::canUseApi()` is checked
-  at every request; nothing else in `Api/` assumes an internal viewer. The
-  scope is asked by `access_control` from the method.
+- **A token signs a request, the account opens the API.** The `api` and
+  `mcp` firewalls are stateless and know two tokens, told by their shape
+  (`Security/ApiTokenHandler`): a personal one (`ApiToken`: hashed
+  secret, revoked, never deleted) and the access token of an application
+  (see [OAuth](#oauth)). What signed the request is an `ApiAccess`, a
+  user and a scope, whichever it was: nothing after the handler tells
+  them apart. `AccessControl::canUseApi()` is checked at every request;
+  nothing else in `Api/` assumes an internal viewer. The scope is asked
+  by `access_control` from the method.
 - **The MCP server is a few tools over the same code**: a class of
   `Api/Mcp/` with `#[McpTool]`, handed to the processors of `Api/State/`.
   Each tool declares its scope itself and sets `validate: true`. A comment
   written through a tool is private unless asked otherwise. Assistants fill
   unused arguments with nulls and empty strings, so neither means anything
   (`UpdateIssueTool::NONE` unassigns).
+
+### OAuth
+
+- **Cairn is the authorization server of its own API, and nothing more.**
+  Authorization code with PKCE (`S256`, for every application), refresh
+  tokens, revocation (`src/OAuth`, `Controller/OAuth/`). Tokens are
+  opaque, hashed like a personal token and read in the database: the
+  server that issues them is the one that checks them, so no JWT, no
+  key, no library. `OAuth/OAuthServer` is the one place that says the
+  issuer, the endpoints and the resources, from `DEFAULT_URI`, never
+  from the host of a request.
+- **The framework is the resource server.** `resource_metadata` on the
+  two firewalls serves the documents of RFC 9728 and puts their address
+  in the `WWW-Authenticate` of a 401, which is how an assistant finds
+  the rest; its `resource` is a path, a full address being read when the
+  container is built. `/api` and `/mcp` are two resources
+  (`OAuthResource`): a token opens the one it was asked for (RFC 8707),
+  the API when nothing was asked.
+- **The scopes are those of the personal tokens** (`ApiTokenScope`,
+  `read` and `write`): the person may give reading when writing is
+  asked, never the reverse, and a token never gives more than its user
+  may do. Authorizing is for whoever may use the API
+  (`AccessControl::canUseApi()`), asked at the consent, at each
+  exchange and at each request.
+- **What a person does is a command, what an application does is not.**
+  Declaring an application, agreeing (`AuthorizeOAuthClient`) and taking
+  back (`RevokeOAuthGrant`) are commands. The token endpoint, the
+  revocation by token and the registration are authenticating
+  (`OAuth/TokenGrants`, `OAuth/ClientRegistration`), as
+  `UserRepository::bindSubject()` is: a code is taken and a pair is
+  retired in one statement, and a code or a refresh token shown twice
+  ends its authorization, which the refusal that follows must not roll
+  back.
+- **An authorization is an `OAuthGrant`, and it is deleted, not
+  revoked**: its tokens hang from it and go with it, as it goes with its
+  user or its application (the database sees to it). A pair
+  (`OAuthToken`) is retired when it is refreshed and kept until it
+  expires, to recognise a refresh token shown twice. An account that
+  loses the API (deactivated, made external) loses what it authorized,
+  for good (`UpdateUserHandler`).
+- **Three kinds of applications, one of them vouched for**
+  (`OAuthClientOrigin`): declared by an administrator, with a secret;
+  registered by itself (RFC 7591); or named by the address of its
+  metadata document, which `OAuth/Clients` reads through
+  `app.oauth.http_client` (no private network, no redirection, a small
+  document) and keeps an hour. The last two are public, and the consent
+  page says nobody vouches for them. The person is asked every time: no
+  agreement is remembered.
+- **`OAuth/RedirectUris` is the one place that says where an application
+  may be answered**: HTTPS, a loopback address whatever its port, or a
+  scheme of its own. A request whose application or return address is
+  not known is refused on a page; nothing is ever sent to an address
+  that was not registered.
+- **The endpoints an application calls are public** (the `oauth`
+  firewall has no security): `Security/OAuthRateLimiter` holds them to a
+  pace by address, `OAuth/CorsHeaders` lets a page of another site call
+  them, since none reads a cookie, and `OAuth/OAuthPruner` removes what
+  expired and the applications that registered and that nobody
+  authorized. The consent page is none of these: it is a page of the
+  `main` firewall, never framed. The README says what an integration
+  calls: the two change together.
 
 ### Account and administration
 
