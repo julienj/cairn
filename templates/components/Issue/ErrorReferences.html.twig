@@ -1,0 +1,58 @@
+{# The errors of an error tracker attached to the issue, a card of the side panel, for internal users. Whoever may attach one sees the card empty too, to add the first by its address; the query answers nothing to an external user. `this` is read before the nested components. The fields are plain HTML: a data-model on a nested component would bind the component instead. #}
+{% set errorsList = this.errors %}
+{% set errorsCanLink = this.canLink %}
+{% set errorsShown = errorsList is not empty or errorsCanLink %}
+<div {{ attributes.defaults({ class: errorsShown ? '' : 'hidden' }) }} data-loading="addClass(opacity-60)">
+    {% if errorsShown %}
+        <twig:Ui:Section :title="'issue.errors.title'|trans" icon="bug" tone="amber" :count="errorsList|length > 0 ? errorsList|length : null">
+            <twig:block name="summary">
+                {% if errorsList is not empty %}
+                    <span class="ml-1 min-w-0 truncate text-xs text-muted">{{ (errorsList|first).label }}</span>
+                {% endif %}
+            </twig:block>
+            <twig:block name="content">
+                {% if error %}<twig:Ui:Callout tone="danger" size="sm" role="alert" class="mb-2">{{ error }}</twig:Ui:Callout>{% endif %}
+                {% if errorsList is not empty %}
+                    <ul>
+                        {% for errorRef in errorsList %}
+                            <li class="group -mx-1.5 rounded-md px-1.5 py-1 hover:bg-subtle">
+                                <div class="flex items-center gap-2">
+                                    <twig:ux:icon name="lucide:bug" class="h-3.5 w-3.5 shrink-0 text-amber" />
+                                    <a href="{{ errorRef.url }}" target="_blank" rel="noopener noreferrer" class="min-w-0 flex-1 truncate text-[13px] text-body hover:text-brand" title="{{ errorRef.label }} — {{ errorRef.host }}">{{ errorRef.label }}</a>
+                                    {% if errorsCanLink %}
+                                        <twig:Ui:IconButton icon="x" size="sm" tone="danger" :label="'issue.errors.remove'|trans" class="hover-actions -my-1 -mr-1" data-action="live#action" data-live-action-param="confirmRemove" data-live-id-param="{{ errorRef.id }}" />
+                                    {% endif %}
+                                </div>
+                                {% if removingId == errorRef.id %}
+                                    <div class="mt-1.5 flex flex-wrap items-center gap-2 rounded-md border border-red-line bg-red-soft px-2 py-1.5 text-xs text-red" role="alertdialog">
+                                        <span>{{ 'issue.errors.remove_confirm'|trans }}</span>
+                                        <span class="ml-auto flex items-center gap-1">
+                                            <twig:Ui:Button variant="danger" size="sm" data-action="live#action" data-live-action-param="remove" data-loading="addAttribute(disabled)">{{ 'issue.errors.remove_yes'|trans }}</twig:Ui:Button>
+                                            <twig:Ui:Button variant="ghost" size="sm" data-action="live#action" data-live-action-param="cancelRemove">{{ 'issue.edit.cancel'|trans }}</twig:Ui:Button>
+                                        </span>
+                                    </div>
+                                {% endif %}
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+                {% if errorsCanLink %}
+                    {% if adding %}
+                        <div class="{{ errorsList is not empty ? 'mt-3' : '' }} space-y-2">
+                            <input type="url" data-model="url" value="{{ url }}" placeholder="{{ 'issue.errors.url_placeholder'|trans }}" aria-label="{{ 'issue.errors.url'|trans }}" autocomplete="off" class="h-8 w-full rounded-md border border-line-strong px-2 text-sm focus:border-focus focus:outline-none focus:ring-2 focus:ring-brand-line">
+                            <input type="text" data-model="title" value="{{ title }}" placeholder="{{ 'issue.errors.title_placeholder'|trans }}" aria-label="{{ 'issue.errors.title_label'|trans }}" autocomplete="off" maxlength="255" class="h-8 w-full rounded-md border border-line-strong px-2 text-sm focus:border-focus focus:outline-none focus:ring-2 focus:ring-brand-line">
+                            <div class="flex items-center gap-2">
+                                <twig:Ui:Button variant="primary" size="sm" data-action="live#action" data-live-action-param="add" data-loading="addAttribute(disabled)">{{ 'issue.errors.add'|trans }}</twig:Ui:Button>
+                                <twig:Ui:Button variant="ghost" size="sm" data-action="live#action" data-live-action-param="close">{{ 'issue.edit.cancel'|trans }}</twig:Ui:Button>
+                            </div>
+                        </div>
+                    {% else %}
+                        <button type="button" class="{{ errorsList is not empty ? 'mt-1.5' : '' }} -mx-1.5 -mb-1 flex w-[calc(100%+0.75rem)] items-center gap-1.5 rounded-md px-1.5 py-1.5 text-xs text-muted hover:bg-subtle hover:text-brand" data-action="live#action" data-live-action-param="open">
+                            <twig:ux:icon name="lucide:plus" class="h-3.5 w-3.5" />{{ 'issue.errors.new'|trans }}
+                        </button>
+                    {% endif %}
+                {% endif %}
+            </twig:block>
+        </twig:Ui:Section>
+    {% endif %}
+</div>

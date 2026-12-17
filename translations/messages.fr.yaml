@@ -65,6 +65,23 @@ issue:
             already: 'Déjà liée ainsi à %key%.'
             other_project: '%key% appartient à un autre projet, où vous ne pouvez pas lier de demandes.'
             read_only: 'Le projet de %key% est archivé.'
+    errors:
+        title: Erreurs
+        new: Rattacher une erreur
+        url: Adresse de l'erreur
+        url_placeholder: 'https://sentry.example.com/issues/1234'
+        title_label: Titre de l'erreur
+        title_placeholder: Titre (facultatif)
+        add: Rattacher
+        added: Erreur rattachée.
+        invalid: Saisissez l'adresse de l'erreur, commençant par http:// ou https://.
+        remove: Retirer l'erreur
+        remove_confirm: Retirer cette erreur ?
+        remove_yes: Retirer
+        removed: Erreur retirée.
+        refused:
+            not_found: Cette erreur n'existe plus.
+            already: Cette erreur est déjà rattachée à la demande.
     delete:
         title: Supprimer la demande
         help: La demande est effacée définitivement, avec ses commentaires, ses fichiers, ses liens et son historique. Personne n'est prévenu, et son numéro n'est pas réattribué.
@@ -125,6 +142,8 @@ issue:
         field_changed: 'a changé « %field% » : %from% → %to%'
         linked: 'a lié : %label% %key% « %title% »'
         unlinked: 'a retiré le lien : %label% %key% « %title% »'
+        error_referenced: 'a rattaché l''erreur %label%'
+        error_unreferenced: 'a retiré l''erreur %label%'
         comment_edited:
             own: a modifié son commentaire
             other: a modifié le commentaire de %author%
@@ -1877,6 +1896,9 @@ permission:
         set_release:
             label: Rattacher une demande à une version
             help: Placer une demande dans une version ouverte du projet, ou l'en retirer.
+        link_errors:
+            label: Rattacher des erreurs
+            help: Rattacher à une demande les erreurs d'un outil de suivi (Sentry, GlitchTip, Rustrak), ou les en retirer. Réservé aux utilisateurs internes.
         set_tags:
             label: Étiqueter les demandes
             help: Poser les étiquettes du projet sur une demande, ou les en retirer.

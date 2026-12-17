@@ -9,6 +9,7 @@ use App\Entity\AutomationRun;
 use App\Entity\BudgetLine;
 use App\Entity\CodeReference;
 use App\Entity\Comment;
+use App\Entity\ErrorReference;
 use App\Entity\Issue;
 use App\Entity\IssueFieldValue;
 use App\Entity\IssueLink;
@@ -51,6 +52,7 @@ final class IssueEraser
         [IssueReport::class, 'issue'],
         [IssueTag::class, 'issue'],
         [CodeReference::class, 'issue'],
+        [ErrorReference::class, 'issue'],
         [BudgetLine::class, 'issue'],
         [Comment::class, 'issue'],
     ];

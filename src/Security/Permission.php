@@ -26,6 +26,8 @@ enum Permission: string
     case IssueSetTags = 'issue.set_tags';
     /** Link an issue to another one, or remove a link; across projects when held on both. */
     case IssueLink = 'issue.link';
+    /** Attach the errors of an error tracker (Sentry, GlitchTip, Rustrak) to an issue, or take them off. */
+    case IssueLinkErrors = 'issue.link_errors';
     /** Arrange the cards of a kanban column by hand; the order is everyone's. */
     case IssueRank = 'issue.rank';
     case CommentCreate = 'comment.create';
@@ -60,7 +62,7 @@ enum Permission: string
     {
         return match ($this) {
             self::IssueCreate, self::IssueEdit, self::IssueDelete, self::IssueSetPrivate => PermissionGroup::Issues,
-            self::IssueAssign, self::IssueSetCriticality, self::IssueSetRelease, self::IssueSetTags, self::IssueLink, self::IssueRank => PermissionGroup::Tracking,
+            self::IssueAssign, self::IssueSetCriticality, self::IssueSetRelease, self::IssueSetTags, self::IssueLink, self::IssueLinkErrors, self::IssueRank => PermissionGroup::Tracking,
             self::CommentCreate, self::CommentEdit, self::CommentSetPrivate => PermissionGroup::Comments,
             self::ProjectManageMembers, self::ReleaseManage => PermissionGroup::Project,
             self::ProjectConfigure, self::TrackerManage, self::TagManage, self::AutomationManage, self::RepositoryManage, self::WidgetManage => PermissionGroup::Configuration,
@@ -83,7 +85,7 @@ enum Permission: string
     {
         return match ($this) {
             self::ProjectConfigure, self::TrackerManage, self::TagManage, self::AutomationManage, self::RepositoryManage, self::WidgetManage,
-            self::ProjectManageMembers, self::IssueSetPrivate, self::CommentSetPrivate => true,
+            self::ProjectManageMembers, self::IssueSetPrivate, self::CommentSetPrivate, self::IssueLinkErrors => true,
             default => false,
         };
     }

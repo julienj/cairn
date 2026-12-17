@@ -34,6 +34,9 @@ enum JournalEntryType: string
     case MergeRequestReopened = 'merge_request_reopened';
     /** A deployment shipped commits mentioning the issue to an environment: where, and with which commit. */
     case Deployed = 'deployed';
+    /** An error of an error tracker was attached to the issue by a person, or taken off it. */
+    case ErrorReferenced = 'error_referenced';
+    case ErrorUnreferenced = 'error_unreferenced';
     /** The issue was brought from another tracker: where it came from, and what was not kept. */
     case Imported = 'imported';
 

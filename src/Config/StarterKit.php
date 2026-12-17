@@ -171,6 +171,7 @@ final class StarterKit
                 Permission::IssueSetRelease->value => self::INTERNAL,
                 Permission::IssueSetTags->value => self::INTERNAL_AND_CLIENT,
                 Permission::IssueLink->value => self::INTERNAL,
+                Permission::IssueLinkErrors->value => self::INTERNAL,
                 Permission::CommentCreate->value => self::INTERNAL_AND_CLIENT,
                 Permission::CommentSetPrivate->value => self::INTERNAL,
                 Permission::CommentEdit->value => self::MANAGERS,

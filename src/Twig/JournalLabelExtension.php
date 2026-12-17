@@ -97,6 +97,7 @@ final class JournalLabelExtension
                 ['%author%' => ['text', $entry->text('author')]],
             ],
             JournalEntryType::Linked, JournalEntryType::Unlinked => ['issue.event.'.$type->value, ['%label%' => ['text', $entry->text('label')], '%key%' => ['issue', $entry->text('key')], '%title%' => ['quiet', $entry->text('title')]]],
+            JournalEntryType::ErrorReferenced, JournalEntryType::ErrorUnreferenced => ['issue.event.'.$type->value, ['%label%' => ['text', $entry->text('label')]]],
             JournalEntryType::AttachmentAdded, JournalEntryType::AttachmentRemoved => ['issue.event.'.$type->value, ['%filename%' => ['file', $entry->text('filename')]]],
             JournalEntryType::CommitsPushed => ['issue.event.commits_pushed', ['%count%' => ['text', (string) \count((array) ($data['commits'] ?? []))], '%branch%' => ['text', $entry->text('branch')], '%repository%' => ['text', $entry->text('repository')]]],
             JournalEntryType::MergeRequestOpened, JournalEntryType::MergeRequestMerged, JournalEntryType::MergeRequestClosed, JournalEntryType::MergeRequestReopened => ['issue.event.'.$type->value, ['%number%' => ['text', $entry->text('number')], '%title%' => ['text', $entry->text('title')], '%repository%' => ['text', $entry->text('repository')]]],

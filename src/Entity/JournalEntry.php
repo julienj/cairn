@@ -250,6 +250,19 @@ class JournalEntry
     }
 
     /**
+     * A person attached an error of an error tracker to the issue, or took
+     * it off. Private as a whole: errors are for internal users, and the
+     * entry keeps the label and the address of the time.
+     */
+    public static function errorReferenced(Issue $issue, User $author, ErrorReference $error, bool $removed = false): self
+    {
+        return new self($issue, $author, $removed ? JournalEntryType::ErrorUnreferenced : JournalEntryType::ErrorReferenced, [
+            'label' => $error->getLabel(),
+            'url' => $error->getUrl(),
+        ], true);
+    }
+
+    /**
      * A forge delivered a push whose commits mention the issue: one entry
      * per push, listing the commits new to the issue, each with its short
      * sha, title, URL and author. No author: the forge acted. Private: the

@@ -73,6 +73,7 @@ final class ShopConfiguration
             Permission::IssueSetRelease->value => ['project_manager', 'developer'],
             Permission::IssueSetTags->value => ['project_manager', 'developer', 'client'],
             Permission::IssueLink->value => ['project_manager', 'developer'],
+            Permission::IssueLinkErrors->value => ['project_manager', 'developer'],
             Permission::CommentCreate->value => ['project_manager', 'developer', 'client'],
             Permission::CommentSetPrivate->value => ['project_manager', 'developer'],
             Permission::CommentEdit->value => ['project_manager'],

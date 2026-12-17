@@ -65,6 +65,23 @@ issue:
             already: 'Already linked so to %key%.'
             other_project: '%key% belongs to another project, where you may not link issues.'
             read_only: 'The project of %key% is archived.'
+    errors:
+        title: Errors
+        new: Attach an error
+        url: Address of the error
+        url_placeholder: 'https://sentry.example.com/issues/1234'
+        title_label: Title of the error
+        title_placeholder: Title (optional)
+        add: Attach
+        added: Error attached.
+        invalid: Enter the address of the error, starting with http:// or https://.
+        remove: Take the error off
+        remove_confirm: Take this error off?
+        remove_yes: Take off
+        removed: Error taken off.
+        refused:
+            not_found: This error no longer exists.
+            already: This error is already attached to the issue.
     delete:
         title: Delete the issue
         help: The issue is erased for good, with its comments, its files, its links and its history. Nobody is told, and its number is not given again.
@@ -125,6 +142,8 @@ issue:
         field_changed: 'changed "%field%": %from% → %to%'
         linked: 'linked: %label% %key% "%title%"'
         unlinked: 'removed the link: %label% %key% "%title%"'
+        error_referenced: 'attached the error %label%'
+        error_unreferenced: 'took the error %label% off'
         comment_edited:
             own: edited their comment
             other: edited the comment of %author%
@@ -1877,6 +1896,9 @@ permission:
         set_release:
             label: Schedule issues in a release
             help: Put an issue in an open release of the project, or take it out.
+        link_errors:
+            label: Attach errors
+            help: Attach the errors of an error tracker (Sentry, GlitchTip, Rustrak) to an issue, or take them off. Internal users only.
         set_tags:
             label: Tag issues
             help: Put the tags of the project on an issue, or take them off.

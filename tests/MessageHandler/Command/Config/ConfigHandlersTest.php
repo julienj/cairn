@@ -120,6 +120,7 @@ final class ConfigHandlersTest extends KernelTestCase
 
         // Deleting issues or leaving the workflow does not hold a role back: only what takes seeing the private does.
         $this->commands->dispatch(new RevokePermission('developer', Permission::CommentSetPrivate));
+        $this->commands->dispatch(new RevokePermission('developer', Permission::IssueLinkErrors));
         $this->commands->dispatch(new UpdateRole('developer', internalOnly: false));
         self::assertFalse($this->definition()->role('developer')->internalOnly);
     }

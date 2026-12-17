@@ -9,6 +9,7 @@ use App\Entity\Attachment;
 use App\Entity\Budget;
 use App\Entity\BudgetLine;
 use App\Entity\Comment;
+use App\Entity\ErrorReference;
 use App\Entity\Issue;
 use App\Entity\IssueFieldValue;
 use App\Entity\IssueLink;
@@ -16,6 +17,7 @@ use App\Entity\IssueSubscription;
 use App\Entity\JournalEntry;
 use App\Message\Command\Attachment\AddAttachment;
 use App\Message\Command\Issue\AddComment;
+use App\Message\Command\Issue\AddErrorReference;
 use App\Message\Command\Issue\AddLink;
 use App\Message\Command\Issue\DeleteIssue;
 use App\Message\CommandBus;
@@ -55,6 +57,7 @@ final class DeleteIssueHandlerTest extends KernelTestCase
         $this->commands->dispatch(new AddComment((int) $this->fixtures->client->getId(), $issue->getKey(), 'First.'));
         $this->commands->dispatch(new AddComment($manager, $other->getKey(), 'Kept.'));
         $this->commands->dispatch(new AddLink($manager, $issue->getKey(), 'related', $other->getKey()));
+        $this->commands->dispatch(new AddErrorReference($manager, $issue->getKey(), 'https://sentry.example.com/issues/1'));
         $budget = new Budget($this->fixtures->access->shop, 'Order 2026-01', 4200);
         $this->entityManager->persist($budget);
         $this->entityManager->persist(new BudgetLine($budget, $issue, null));
@@ -72,7 +75,7 @@ final class DeleteIssueHandlerTest extends KernelTestCase
         $this->entityManager->clear();
 
         self::assertNull($this->entityManager->getRepository(Issue::class)->find($issueId));
-        foreach ([Comment::class, JournalEntry::class, IssueSubscription::class, Attachment::class, BudgetLine::class, IssueFieldValue::class] as $class) {
+        foreach ([Comment::class, JournalEntry::class, IssueSubscription::class, Attachment::class, BudgetLine::class, IssueFieldValue::class, ErrorReference::class] as $class) {
             self::assertSame(0, $this->entityManager->getRepository($class)->count(['issue' => $issueId]), $class);
         }
         self::assertSame(1, $this->entityManager->getRepository(BudgetLine::class)->count(['issue' => $other->getId()]), 'the budget line of the other issue stays');
