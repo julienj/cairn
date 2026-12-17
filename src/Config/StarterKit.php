@@ -182,6 +182,8 @@ final class StarterKit
                 Permission::AutomationManage->value => self::MANAGERS,
                 Permission::RepositoryManage->value => self::INTERNAL,
                 Permission::WidgetManage->value => self::MANAGERS,
+                // A token that reads the trackers of the project: its managers keep it.
+                Permission::ErrorTrackerManage->value => self::MANAGERS,
                 Permission::ProjectManageMembers->value => self::MANAGERS,
                 Permission::ReleaseManage->value => self::MANAGERS,
                 Permission::BudgetManage->value => self::MANAGERS,

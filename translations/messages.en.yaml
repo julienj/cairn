@@ -79,6 +79,16 @@ issue:
         remove_confirm: Take this error off?
         remove_yes: Take off
         removed: Error taken off.
+        refresh: Read again
+        refreshed: Error read again.
+        status:
+            unresolved: Unresolved
+            resolved: Resolved
+            ignored: Ignored
+        occurrences: '{1}1 occurrence|]1,Inf[ %count% occurrences'
+        users: '{1}1 user|]1,Inf[ %count% users'
+        last_seen: 'Last seen on %date%'
+        read_on: 'Read on %date%'
         refused:
             not_found: This error no longer exists.
             already: This error is already attached to the issue.
@@ -382,6 +392,7 @@ nav:
             automations: Automations
             repositories: Repositories
             widget: Widget
+            error_trackers: Error trackers
     issues:
         all: All
         assigned: Assigned to me
@@ -1477,6 +1488,30 @@ tag:
         slate: Slate
         gray: Grey
 
+error_tracker:
+    new: Declare a tracker
+    add: Declare the tracker
+    added: 'Tracker %origin% declared.'
+    removed: 'Tracker %origin% removed.'
+    remove: Remove
+    remove_title: Remove this tracker?
+    remove_confirm: Cairn stops reading the errors attached from it. They stay attached, with what was read last.
+    remove_submit: Remove the tracker
+    added_on: 'Added on %date%'
+    intro: 'The error trackers (Sentry, GlitchTip, Rustrak) Cairn reads the errors attached to the issues of the project from: their title, state and number of occurrences. Only the addresses declared here are ever called, with the token given.'
+    empty: No tracker yet
+    empty_hint: Declare the tracker your project sends its errors to, with an API token that may read its issues.
+    form:
+        address: Address of the tracker
+        address_help: 'https://sentry.example.com, or the address of one of its errors: only the scheme and the domain are kept.'
+        token: API token
+        token_help: 'A token that reads issues (Sentry: scope event:read). It is kept to call the tracker and never shown again.'
+    refused:
+        not_an_origin: This is not the address of a tracker.
+        taken: 'The project already declares %origin%.'
+        unknown_tracker: The project declares no tracker for this error.
+        unreadable: The tracker did not answer, or refused the token.
+
 widget:
     open_project: Open the project in Cairn
     title: Report a problem
@@ -1939,6 +1974,10 @@ permission:
         manage:
             label: Manage the widget
             help: Declare the sites the widget of the project is shown on, and remove them, which signs out whoever connected there.
+    error_tracker:
+        manage:
+            label: Manage error trackers
+            help: Declare the error trackers (Sentry, GlitchTip, Rustrak) the project reads from, with the token Cairn reads them by, and remove them.
     release:
         manage:
             label: Manage releases

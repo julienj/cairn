@@ -7,6 +7,7 @@ namespace App\Twig\Components\Issue;
 use App\Entity\ErrorReference;
 use App\Entity\Issue;
 use App\Message\Command\Issue\AddErrorReference;
+use App\Message\Command\Issue\RefreshErrorReference;
 use App\Message\Command\Issue\RemoveErrorReference;
 use App\Message\CommandBus;
 use App\Message\Query\Issue\ListErrorReferences;
@@ -104,6 +105,18 @@ final class ErrorReferences
             $this->adding = false;
             $this->errors = null;
             $this->announce($this->translator->trans('issue.errors.added'));
+        }
+    }
+
+    /**
+     * Reads the error again from its tracker.
+     */
+    #[LiveAction]
+    public function refreshError(CommandBus $commands, #[LiveArg] int $id): void
+    {
+        if ($this->tryCommand($commands, new RefreshErrorReference((int) $this->viewer->get()->getId(), $id))) {
+            $this->errors = null;
+            $this->announce($this->translator->trans('issue.errors.refreshed'));
         }
     }
 

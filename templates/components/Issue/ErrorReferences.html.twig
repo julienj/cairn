@@ -20,9 +20,22 @@
                                     <twig:ux:icon name="lucide:bug" class="h-3.5 w-3.5 shrink-0 text-amber" />
                                     <a href="{{ errorRef.url }}" target="_blank" rel="noopener noreferrer" class="min-w-0 flex-1 truncate text-[13px] text-body hover:text-brand" title="{{ errorRef.label }} — {{ errorRef.host }}">{{ errorRef.label }}</a>
                                     {% if errorsCanLink %}
+                                        <twig:Ui:IconButton icon="refresh-cw" size="sm" :label="'issue.errors.refresh'|trans" class="hover-actions -my-1" data-action="live#action" data-live-action-param="refreshError" data-live-id-param="{{ errorRef.id }}" data-loading="addAttribute(disabled)" />
                                         <twig:Ui:IconButton icon="x" size="sm" tone="danger" :label="'issue.errors.remove'|trans" class="hover-actions -my-1 -mr-1" data-action="live#action" data-live-action-param="confirmRemove" data-live-id-param="{{ errorRef.id }}" />
                                     {% endif %}
                                 </div>
+                                {% if errorRef.fetchedAt %}
+                                    {# What the tracker said when it was last read, never read again while the page is drawn: the date says how old it is. #}
+                                    <p class="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 pl-[1.375rem] text-[11px] text-faint">
+                                        {% if errorRef.status %}
+                                            <twig:Ui:Badge :tone="{ unresolved: 'red', resolved: 'emerald', ignored: 'gray' }[errorRef.status] ?? 'gray'" size="sm">{{ ('issue.errors.status.' ~ errorRef.status)|trans }}</twig:Ui:Badge>
+                                        {% endif %}
+                                        {% if errorRef.eventCount is not null %}<span>{{ 'issue.errors.occurrences'|trans({ '%count%': errorRef.eventCount }) }}</span>{% endif %}
+                                        {% if errorRef.userCount %}<span>{{ 'issue.errors.users'|trans({ '%count%': errorRef.userCount }) }}</span>{% endif %}
+                                        {% if errorRef.lastSeenAt %}<span>{{ 'issue.errors.last_seen'|trans({ '%date%': errorRef.lastSeenAt|format_datetime('medium', 'short') }) }}</span>{% endif %}
+                                        <span title="{{ 'issue.errors.read_on'|trans({ '%date%': errorRef.fetchedAt|format_datetime('medium', 'short') }) }}">{{ 'issue.errors.read_on'|trans({ '%date%': errorRef.fetchedAt|format_date('medium') }) }}</span>
+                                    </p>
+                                {% endif %}
                                 {% if removingId == errorRef.id %}
                                     <div class="mt-1.5 flex flex-wrap items-center gap-2 rounded-md border border-red-line bg-red-soft px-2 py-1.5 text-xs text-red" role="alertdialog">
                                         <span>{{ 'issue.errors.remove_confirm'|trans }}</span>

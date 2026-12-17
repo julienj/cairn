@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Entity;
 
+use App\ErrorTracker\ErrorSnapshot;
 use App\Repository\ErrorReferenceRepository;
 use Doctrine\ORM\Mapping as ORM;
 
@@ -36,6 +37,25 @@ class ErrorReference
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $title;
 
+    /** What the tracker said when it was last read: kept, never read again when the page is drawn. */
+    #[ORM\Column(length: 20, nullable: true)]
+    private ?string $status = null;
+
+    #[ORM\Column(nullable: true)]
+    private ?int $eventCount = null;
+
+    #[ORM\Column(nullable: true)]
+    private ?int $userCount = null;
+
+    #[ORM\Column(length: 20, nullable: true)]
+    private ?string $level = null;
+
+    #[ORM\Column(nullable: true)]
+    private ?\DateTimeImmutable $lastSeenAt = null;
+
+    #[ORM\Column(nullable: true)]
+    private ?\DateTimeImmutable $fetchedAt = null;
+
     #[ORM\ManyToOne]
     #[ORM\JoinColumn(nullable: false)]
     private User $createdBy;
@@ -50,6 +70,21 @@ class ErrorReference
         $this->title = $title;
         $this->createdBy = $createdBy;
         $this->createdAt = now();
+    }
+
+    /**
+     * What the tracker said: it replaces what was read before, and gives
+     * the error the title it lacked.
+     */
+    public function read(ErrorSnapshot $snapshot): void
+    {
+        $this->title ??= $snapshot->title;
+        $this->status = $snapshot->status;
+        $this->eventCount = $snapshot->eventCount;
+        $this->userCount = $snapshot->userCount;
+        $this->level = $snapshot->level;
+        $this->lastSeenAt = $snapshot->lastSeenAt;
+        $this->fetchedAt = now();
     }
 
     public function getId(): ?int
@@ -93,6 +128,36 @@ class ErrorReference
         $id = $this->getExternalId();
 
         return $this->getHost().(null === $id ? '' : ' · #'.$id);
+    }
+
+    public function getStatus(): ?string
+    {
+        return $this->status;
+    }
+
+    public function getEventCount(): ?int
+    {
+        return $this->eventCount;
+    }
+
+    public function getUserCount(): ?int
+    {
+        return $this->userCount;
+    }
+
+    public function getLevel(): ?string
+    {
+        return $this->level;
+    }
+
+    public function getLastSeenAt(): ?\DateTimeImmutable
+    {
+        return $this->lastSeenAt;
+    }
+
+    public function getFetchedAt(): ?\DateTimeImmutable
+    {
+        return $this->fetchedAt;
     }
 
     public function getCreatedBy(): User

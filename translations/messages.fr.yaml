@@ -79,6 +79,16 @@ issue:
         remove_confirm: Retirer cette erreur ?
         remove_yes: Retirer
         removed: Erreur retirée.
+        refresh: Relire
+        refreshed: Erreur relue.
+        status:
+            unresolved: Non résolue
+            resolved: Résolue
+            ignored: Ignorée
+        occurrences: '{1}1 occurrence|]1,Inf[ %count% occurrences'
+        users: '{1}1 utilisateur|]1,Inf[ %count% utilisateurs'
+        last_seen: 'Vue pour la dernière fois le %date%'
+        read_on: 'Lue le %date%'
         refused:
             not_found: Cette erreur n'existe plus.
             already: Cette erreur est déjà rattachée à la demande.
@@ -382,6 +392,7 @@ nav:
             automations: Automatisations
             repositories: Dépôts
             widget: Widget
+            error_trackers: Suivi des erreurs
     issues:
         all: Toutes
         assigned: Assignées à moi
@@ -1477,6 +1488,30 @@ tag:
         slate: Ardoise
         gray: Gris
 
+error_tracker:
+    new: Déclarer un outil
+    add: Déclarer l'outil
+    added: 'Outil %origin% déclaré.'
+    removed: 'Outil %origin% retiré.'
+    remove: Retirer
+    remove_title: Retirer cet outil ?
+    remove_confirm: Cairn cesse de lire les erreurs rattachées depuis cet outil. Elles restent rattachées, avec ce qui a été lu en dernier.
+    remove_submit: Retirer l'outil
+    added_on: 'Ajouté le %date%'
+    intro: 'Les outils de suivi des erreurs (Sentry, GlitchTip, Rustrak) dont Cairn lit les erreurs rattachées aux demandes du projet : leur titre, leur état et leur nombre d''occurrences. Seules les adresses déclarées ici sont appelées, avec le jeton donné.'
+    empty: Aucun outil pour l'instant
+    empty_hint: Déclarez l'outil auquel votre projet envoie ses erreurs, avec un jeton d'API qui peut lire ses issues.
+    form:
+        address: Adresse de l'outil
+        address_help: 'https://sentry.example.com, ou l''adresse d''une de ses erreurs : seuls le schéma et le domaine sont conservés.'
+        token: Jeton d'API
+        token_help: 'Un jeton qui lit les issues (Sentry : scope event:read). Il est conservé pour appeler l''outil et n''est plus jamais affiché.'
+    refused:
+        not_an_origin: Ce n'est pas l'adresse d'un outil.
+        taken: 'Le projet déclare déjà %origin%.'
+        unknown_tracker: Le projet ne déclare aucun outil pour cette erreur.
+        unreadable: L'outil n'a pas répondu, ou a refusé le jeton.
+
 widget:
     open_project: Ouvrir le projet dans Cairn
     title: Signaler un problème
@@ -1939,6 +1974,10 @@ permission:
         manage:
             label: Gérer le widget
             help: Déclarer les sites sur lesquels le widget du projet s'affiche, et les retirer, ce qui déconnecte ceux qui s'y étaient connectés.
+    error_tracker:
+        manage:
+            label: Gérer les outils de suivi des erreurs
+            help: Déclarer les outils de suivi des erreurs (Sentry, GlitchTip, Rustrak) que le projet lit, avec le jeton par lequel Cairn les lit, et les retirer.
     release:
         manage:
             label: Gérer les versions

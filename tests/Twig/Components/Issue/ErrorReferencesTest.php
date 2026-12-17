@@ -5,12 +5,15 @@ declare(strict_types=1);
 namespace App\Tests\Twig\Components\Issue;
 
 use App\Entity\ErrorReference;
+use App\Message\Command\ErrorTracker\AddErrorTracker;
 use App\Message\Command\Issue\AddErrorReference;
 use App\Message\CommandBus;
+use App\Tests\ErrorTracker\TrackerAnswers;
 use App\Tests\Scene\ShopScene;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\EntityRepository;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
+use Symfony\Component\HttpClient\Response\MockResponse;
 use Symfony\UX\LiveComponent\Test\InteractsWithLiveComponents;
 use Symfony\UX\LiveComponent\Test\TestLiveComponent;
 
@@ -53,6 +56,35 @@ final class ErrorReferencesTest extends KernelTestCase
         self::assertSame(0, $this->repository()->count([]));
     }
 
+    public function testWhatTheTrackerSaidIsShownAndReadAgainOnDemand(): void
+    {
+        $thomas = (int) $this->scene->user('thomas.girard@cairn.test')->getId();
+        $nadia = (int) $this->scene->user('nadia.benali@cairn.test')->getId();
+        $commands = self::getContainer()->get(CommandBus::class);
+        $commands->dispatch(new AddErrorTracker($thomas, (int) $this->scene->issue('MD-SPT-4')->getProject()->getId(), 'https://sentry.example.com', 'secret'));
+        $answer = ['title' => 'TypeError in cart', 'status' => 'unresolved', 'count' => '152', 'userCount' => 1, 'lastSeen' => '2026-12-14T09:30:00Z'];
+        TrackerAnswers::answer($answer);
+        $error = $commands->dispatch(new AddErrorReference($nadia, 'MD-SPT-4', 'https://sentry.example.com/issues/42/'));
+        self::assertInstanceOf(ErrorReference::class, $error);
+
+        $component = $this->errors('nadia.benali@cairn.test');
+        $render = (string) $component->render();
+        self::assertStringContainsString('Unresolved', $render);
+        self::assertStringContainsString('152 occurrences', $render);
+        self::assertStringContainsString('1 user', $render);
+
+        TrackerAnswers::answer(['title' => 'TypeError in cart', 'status' => 'resolved', 'count' => '153']);
+        $component->call('refreshError', ['id' => $error->getId()]);
+        $render = (string) $component->render();
+        self::assertStringContainsString('Resolved', $render);
+        self::assertStringContainsString('153 occurrences', $render);
+        self::assertNotNull($component->getEmittedEvent($component->render(), 'issue:changed'));
+
+        TrackerAnswers::answer(new MockResponse('', ['http_code' => 401]));
+        $component->call('refreshError', ['id' => $error->getId()]);
+        self::assertStringContainsString('did not answer, or refused the token', (string) $component->render());
+    }
+
     public function testAClientSeesNothingOfIt(): void
     {
         $nadia = (int) $this->scene->user('nadia.benali@cairn.test')->getId();
@@ -78,6 +110,12 @@ final class ErrorReferencesTest extends KernelTestCase
 
         self::assertStringNotContainsString('TypeError in cart', (string) $component->render());
         self::assertSame(0, $this->repository()->count([]));
+    }
+
+    protected function tearDown(): void
+    {
+        TrackerAnswers::reset();
+        parent::tearDown();
     }
 
     private function errors(string $email): TestLiveComponent
