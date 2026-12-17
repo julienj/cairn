@@ -45,6 +45,31 @@ final class IssueExtrasApiTest extends ApiTestCase
         self::assertResponseStatusCodeSame(404);
     }
 
+    public function testAnErrorIsAttachedReadAndTakenOff(): void
+    {
+        $secret = $this->tokenFor(self::DEVELOPER)->secret;
+
+        $error = $this->api('POST', '/api/issues/MD-SPT-1/errors', $secret, ['url' => 'https://rustrak.example.com/issues/77', 'title' => 'Undefined index']);
+        self::assertResponseStatusCodeSame(201);
+        self::assertSame(['MD-SPT-1', 'https://rustrak.example.com/issues/77', 'Undefined index'], [$error['issue'], $error['url'], $error['title']]);
+
+        $list = $this->api('GET', '/api/issues/MD-SPT-1/errors', $secret);
+        self::assertSame([$error['id']], array_column($list['member'], 'id'));
+
+        $this->api('POST', '/api/issues/MD-SPT-1/errors', $secret, ['url' => 'https://rustrak.example.com/issues/77']);
+        self::assertResponseStatusCodeSame(422, 'The same address twice.');
+        $this->api('POST', '/api/issues/MD-SPT-1/errors', $secret, ['url' => 'javascript:alert(1)']);
+        self::assertResponseStatusCodeSame(422);
+        $this->api('POST', '/api/issues/MD-SPT-999/errors', $secret, ['url' => 'https://rustrak.example.com/issues/78']);
+        self::assertResponseStatusCodeSame(404);
+
+        $this->api('DELETE', '/api/errors/'.$error['id'], $secret);
+        self::assertResponseStatusCodeSame(204);
+        self::assertCount(0, $this->api('GET', '/api/issues/MD-SPT-1/errors', $secret)['member']);
+        $this->api('DELETE', '/api/errors/'.$error['id'], $secret);
+        self::assertResponseStatusCodeSame(404);
+    }
+
     public function testAFileSentAheadGoesWithTheComment(): void
     {
         $secret = $this->tokenFor(self::DEVELOPER)->secret;

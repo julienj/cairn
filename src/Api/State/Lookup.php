@@ -6,6 +6,7 @@ namespace App\Api\State;
 
 use App\Entity\Attachment;
 use App\Entity\Comment;
+use App\Entity\ErrorReference;
 use App\Entity\Issue;
 use App\Entity\IssueLink;
 use App\Entity\Project;
@@ -15,6 +16,7 @@ use App\Message\Query\Issue\ShowIssue;
 use App\Message\QueryBus;
 use App\Repository\AttachmentRepository;
 use App\Repository\CommentRepository;
+use App\Repository\ErrorReferenceRepository;
 use App\Repository\IssueLinkRepository;
 use App\Repository\IssueRepository;
 use App\Repository\ProjectRepository;
@@ -42,6 +44,7 @@ final class Lookup
         private readonly CommentRepository $comments,
         private readonly IssueLinkRepository $links,
         private readonly AttachmentRepository $attachments,
+        private readonly ErrorReferenceRepository $errors,
     ) {
     }
 
@@ -98,6 +101,19 @@ final class Lookup
         return null !== $attachment && $this->access->canSeeAttachment($this->viewer->get(), $attachment)
             ? $attachment
             : throw new NotFoundHttpException(\sprintf('No attachment %s.', $uuid));
+    }
+
+    /**
+     * An error attached to an issue the viewer sees; internal users only.
+     */
+    public function errorReference(int $id): ErrorReference
+    {
+        $error = $this->errors->find($id);
+        $viewer = $this->viewer->get();
+
+        return null !== $error && $viewer->isInternal() && $this->access->canSee($viewer, $error->getIssue())
+            ? $error
+            : throw new NotFoundHttpException(\sprintf('No error %d.', $id));
     }
 
     public function link(int $id): IssueLink

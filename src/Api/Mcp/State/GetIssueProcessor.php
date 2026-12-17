@@ -7,13 +7,17 @@ namespace App\Api\Mcp\State;
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProcessorInterface;
 use App\Api\Mapper\CommentMapper;
+use App\Api\Mapper\ErrorReferenceMapper;
 use App\Api\Mapper\IssueMapper;
 use App\Api\Mapper\LinkMapper;
 use App\Api\Mcp\GetIssueTool;
 use App\Api\Mcp\IssueView;
+use App\Api\Resource\ErrorReferenceResource;
 use App\Api\Resource\LinkResource;
 use App\Api\State\Lookup;
+use App\Entity\ErrorReference;
 use App\Entity\IssueLink;
+use App\Message\Query\Issue\ListErrorReferences;
 use App\Message\Query\Issue\ListLinks;
 use App\Message\QueryBus;
 use App\Security\Viewer;
@@ -28,6 +32,7 @@ final class GetIssueProcessor implements ProcessorInterface
         private readonly IssueMapper $issues,
         private readonly CommentMapper $comments,
         private readonly LinkMapper $links,
+        private readonly ErrorReferenceMapper $errors,
         private readonly QueryBus $queries,
         private readonly Viewer $viewer,
     ) {
@@ -45,6 +50,10 @@ final class GetIssueProcessor implements ProcessorInterface
             array_map(
                 fn (IssueLink $link): LinkResource => $this->links->map($link, $detail->issue),
                 $this->queries->ask(new ListLinks($this->viewer->get(), $detail->issue)),
+            ),
+            array_map(
+                fn (ErrorReference $error): ErrorReferenceResource => $this->errors->map($error),
+                $this->queries->ask(new ListErrorReferences($this->viewer->get(), $detail->issue)),
             ),
         );
     }
