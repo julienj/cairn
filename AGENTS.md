@@ -148,6 +148,7 @@ translation keys. Never mix them.
 | `BudgetLine`     | Line              | Ligne            | What a budget is debited of, written by hand.                    |
 | `WidgetSite`     | Site              | Site             | A site the widget of a project is shown on, by its origin.       |
 | `report`         | Technical report  | Rapport technique | What the widget noted on the site an issue was reported from.   |
+| `ErrorReference` | Error             | Erreur           | An error of an error tracker (Sentry, GlitchTip, Rustrak), attached to an issue by its address. Internal. |
 
 ## Architecture
 
@@ -444,6 +445,17 @@ src/
 - **There is no bulk command.** The selection page dispatches the ordinary
   commands for each issue, each in its own transaction; a refusal stops its
   issue and leaves the others done. No transition is named in bulk.
+- **Errors of an error tracker are attached by hand, by their address,
+  and are for internal users only.** `ErrorReference` keeps the address
+  and an optional title, and Cairn asks the tracker nothing: the three
+  trackers share the shape `…/issues/<id>`, and a self-hosted host cannot
+  be told. It is a current state like a link (`AddErrorReference`,
+  `RemoveErrorReference`, under `issue.link_errors`, an internal-only
+  permission), journaled in private lines, never mailed and not read by an
+  automation rule. `ListErrorReferences` answers nothing to an external
+  user, and the API and `link_error` (MCP) go through the same commands, so
+  an assistant that reads a tracker can attach what it finds. Only a
+  web address is taken: it becomes a link.
 
 ### Budgets
 
