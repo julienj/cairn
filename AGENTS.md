@@ -149,6 +149,7 @@ translation keys. Never mix them.
 | `WidgetSite`     | Site              | Site             | A site the widget of a project is shown on, by its origin.       |
 | `report`         | Technical report  | Rapport technique | What the widget noted on the site an issue was reported from.   |
 | `ErrorReference` | Error             | Erreur           | An error of an error tracker (Sentry, GlitchTip, Rustrak), attached to an issue by its address. Internal. |
+| `ErrorTracker`   | Error tracker     | Suivi des erreurs | An origin and a token a project reads its errors from, declared by its managers. |
 
 ## Architecture
 
@@ -447,15 +448,29 @@ src/
   issue and leaves the others done. No transition is named in bulk.
 - **Errors of an error tracker are attached by hand, by their address,
   and are for internal users only.** `ErrorReference` keeps the address
-  and an optional title, and Cairn asks the tracker nothing: the three
-  trackers share the shape `…/issues/<id>`, and a self-hosted host cannot
-  be told. It is a current state like a link (`AddErrorReference`,
-  `RemoveErrorReference`, under `issue.link_errors`, an internal-only
-  permission), journaled in private lines, never mailed and not read by an
-  automation rule. `ListErrorReferences` answers nothing to an external
-  user, and the API and `link_error` (MCP) go through the same commands, so
-  an assistant that reads a tracker can attach what it finds. Only a
-  web address is taken: it becomes a link.
+  and an optional title. It is a current state like a link
+  (`AddErrorReference`, `RemoveErrorReference`, under `issue.link_errors`,
+  an internal-only permission), journaled in private lines, never mailed
+  and not read by an automation rule. `ListErrorReferences` answers
+  nothing to an external user, and the API and `link_error` (MCP) go
+  through the same commands, so an assistant that reads a tracker can
+  attach what it finds. Only a web address is taken: it becomes a link.
+- **What a tracker says of an error is read from the tracker the project
+  declared, once, and kept.** The three trackers answer Sentry's
+  `GET /api/0/issues/<id>/` with a bearer token (`ErrorTracker/IssueReader`,
+  the one place that knows it). A project's managers declare the origin and
+  token of its trackers (`ErrorTracker`, `error_tracker.manage`): an
+  address is only ever fetched when its origin is one of them, which is
+  what keeps a typed address from becoming a request, and the client
+  refuses redirections and private networks (`app.error_tracker.http_client`),
+  so a tracker on a private network is not supported. The answer is a
+  snapshot on the `ErrorReference` (status, counts, last seen, when it was
+  read), taken when the error is attached and when someone reads it again
+  (`RefreshErrorReference`), never when a page is drawn; any failure only
+  leaves the error without it. The token is never shown nor sent by the
+  API, and a template does not copy the trackers. Rustrak's route takes
+  its numeric id, which an address with its UUID does not give: such an
+  error is attached without being read.
 
 ### Budgets
 
