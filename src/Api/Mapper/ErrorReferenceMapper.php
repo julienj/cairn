@@ -17,6 +17,12 @@ final class ErrorReferenceMapper
             url: $error->getUrl(),
             title: $error->getTitle(),
             createdAt: $error->getCreatedAt(),
+            status: $error->getStatus(),
+            eventCount: $error->getEventCount(),
+            userCount: $error->getUserCount(),
+            level: $error->getLevel(),
+            lastSeenAt: $error->getLastSeenAt(),
+            fetchedAt: $error->getFetchedAt(),
         );
     }
 }

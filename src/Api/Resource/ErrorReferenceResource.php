@@ -13,6 +13,7 @@ use ApiPlatform\Metadata\Post;
 use App\Api\State\AddErrorReferenceProcessor;
 use App\Api\State\ErrorReferenceCollectionProvider;
 use App\Api\State\ErrorReferenceProvider;
+use App\Api\State\RefreshErrorReferenceProcessor;
 use App\Api\State\RemoveErrorReferenceProcessor;
 
 /**
@@ -38,6 +39,16 @@ use App\Api\State\RemoveErrorReferenceProcessor;
             read: false,
             processor: AddErrorReferenceProcessor::class,
         ),
+        new Post(
+            uriTemplate: '/errors/{id}/refresh',
+            status: 200,
+            description: 'Reads the error again from its tracker, which the project must declare, and answers with what it said.',
+            input: false,
+            read: false,
+            deserialize: false,
+            processor: RefreshErrorReferenceProcessor::class,
+            name: 'error_reference_refresh',
+        ),
         new Delete(uriTemplate: '/errors/{id}', provider: ErrorReferenceProvider::class, processor: RemoveErrorReferenceProcessor::class),
     ],
 )]
@@ -53,6 +64,13 @@ final readonly class ErrorReferenceResource
         /** The title given when it was attached, if any. */
         public ?string $title,
         public \DateTimeImmutable $createdAt,
+        /** What the tracker said when it was last read, null for each thing it did not say, or when it was never read. */
+        public ?string $status = null,
+        public ?int $eventCount = null,
+        public ?int $userCount = null,
+        public ?string $level = null,
+        public ?\DateTimeImmutable $lastSeenAt = null,
+        public ?\DateTimeImmutable $fetchedAt = null,
     ) {
     }
 }
