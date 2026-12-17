@@ -9,6 +9,17 @@ framework:
     session:
         handler_id: '%env(resolve:DATABASE_URL)%'
 
+    http_client:
+        scoped_clients:
+            # Reads the metadata document of an OAuth application (app.oauth.http_client in
+            # services.yaml): no redirect, so that an address cannot send us somewhere else,
+            # and no wait for a server that sleeps.
+            oauth_document.client:
+                scope: 'https://'
+                timeout: 5
+                max_duration: 10
+                max_redirects: 0
+
     #esi: true
     #fragments: true
 

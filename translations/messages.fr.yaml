@@ -530,12 +530,41 @@ admin:
     create: Créer
     cancel: Annuler
     created_on: 'créé le %date%'
+    application:
+        label: Application
+        intro: Les applications que chacun peut autoriser à appeler l'API ou le serveur MCP en son nom. Déclarez ici les intégrations de votre équipe ; les assistants s'enregistrent d'eux-mêmes.
+        new: Déclarer une application
+        empty: Aucune application pour l'instant
+        name: Nom
+        name_help: Ce que chacun lit quand on lui demande de l'autoriser.
+        redirect_uris: Adresses de retour
+        redirect_uris_help: "Une par ligne, telles que l'application les donne : là où Cairn renvoie les personnes une fois qu'elles ont répondu. En HTTPS, ou sur une adresse de bouclage pour un outil en ligne de commande."
+        identifier: Identifiant client
+        self_described: Cette application dit d'elle-même ce qu'elle est ; elle ne se modifie pas ici.
+        grants: '{0}aucune autorisation|{1}1 autorisation|]1,Inf[ %count% autorisations'
+        deleted: 'Application %name% supprimée.'
+        delete: Supprimer l'application
+        delete_help: Tout ce qui lui a été autorisé prend fin aussitôt. Cette action est irréversible.
+        delete_confirm: 'Supprimer %name% et ce qui lui a été autorisé ?'
+        column:
+            name: Nom
+            origin: Origine
+            grants: Autorisations
+            last_used: Dernier usage
+        origin:
+            admin: Déclarée ici
+            registered: Enregistrée d'elle-même
+            document: Décrite par son adresse
+        secret:
+            title: Le secret de l'application
+            hint: Copiez-le maintenant, avec l'identifiant client ci-dessous. Il n'est pas conservé et ne sera plus affiché.
     nav:
         projects: Projets
         workspaces: Espaces
         users: Utilisateurs
         teams: Équipes
         imports: Imports
+        applications: Applications
         templates: Modèles
         configuration: Configuration
     filter:
@@ -1712,6 +1741,7 @@ account:
         integrations: Intégrations
         api: API
         mcp: Serveur MCP
+        applications: Applications autorisées
     profile:
         picture:
             title: Photo
@@ -1793,15 +1823,55 @@ account:
 
 mcp:
     title: Serveur MCP
-    intro: Branchez un assistant comme Claude Code sur Cairn pour lire et faire avancer les demandes sans quitter votre terminal. Il agit en votre nom, avec l'un de vos jetons d'API ; il voit et fait ce que vous pouvez voir et faire, jamais plus.
+    intro: Branchez un assistant comme Claude sur Cairn pour lire et faire avancer les demandes sans le quitter. Il agit en votre nom ; il voit et fait ce que vous pouvez voir et faire, jamais plus.
     tokens: Jetons d'API
+    applications: Applications autorisées
     connect:
-        title: Connecter Claude Code
-        hint: "Créez un jeton, puis lancez cette commande en le mettant à la place de cairn_… : Cairn sera disponible dans tous vos projets."
-        scope: Un jeton en lecture ne laisse l'assistant que lire ; un jeton en lecture et écriture lui permet aussi de créer, modifier et commenter des demandes.
+        title: Connecter un assistant
+        hint: "Donnez cette adresse à votre assistant comme connecteur, ou lancez la commande pour Claude Code. Cairn s'ouvre dans votre navigateur et vous demande votre accord : aucun jeton à copier."
+        address: Adresse du serveur
+        token_title: Avec un jeton d'API
+        token_hint: "Pour un assistant qui ne peut pas ouvrir de navigateur : créez un jeton, puis lancez cette commande en le mettant à la place de cairn_…"
+        scope: Autorisé à lire, l'assistant ne fait que lire ; à lire et écrire, il crée, modifie et commente aussi des demandes.
         private: Un commentaire écrit par l'assistant est privé, sauf si vous lui demandez de répondre au client.
-        copy: Copier la commande dans le presse-papiers
-        copied: "Copié !"
+        copy: Copier dans le presse-papiers
+        copied: "Copié !"
+
+oauth:
+    resource:
+        api: API REST
+        mcp: Serveur MCP
+    consent:
+        title: 'Autoriser %name% ?'
+        intro: 'Elle demande à agir en votre nom sur Cairn, où vous êtes connecté en tant que %user%.'
+        unvouched: Personne de votre instance ne répond de cette application, qui s'est enregistrée d'elle-même. Ne l'autorisez que si vous venez de le demander, et vérifiez où elle vous renvoie.
+        destination: Vous serez renvoyé vers
+        resource: Elle demande
+        grant: Ce que vous permettez
+        write_help: Elle lit, et elle crée, modifie et commente des demandes.
+        read_help: Elle lit, et ne modifie rien.
+        read_only: Elle demande à lire seulement, et ne modifiera rien.
+        limits: Elle voit et fait ce que vous pouvez voir et faire, jamais plus. Vous pouvez revenir là-dessus à tout moment depuis votre compte.
+        allow: Autoriser
+        deny: Refuser
+        refused: Cette autorisation ne peut pas être demandée
+        invalid: L'application qui vous a envoyé ici est inconnue, ou demande à vous renvoyer vers une adresse qui n'est pas la sienne. Rien n'a été autorisé.
+        not_allowed: Seuls les utilisateurs internes peuvent autoriser une application.
+        back: Retour à Cairn
+    refused:
+        not_found: Introuvable.
+        redirect_uri: "%uri% n'est pas une adresse où répondre à une application : HTTPS, une adresse de bouclage, ou un schéma propre à l'application, sans fragment."
+        not_declared: Seule une application déclarée ici se modifie.
+
+authorized_application:
+    title: Applications autorisées
+    intro: Les applications que vous avez autorisées à agir en votre nom, chacune dans la limite de ce que vous pouvez faire. Retirez celles dont vous ne vous servez plus.
+    authorized_on: 'Autorisée le %date%'
+    unvouched: enregistrée d'elle-même
+    revoke_confirm: Cette application sera refusée aussitôt, et devra vous redemander.
+    revoked: "%name% n'est plus autorisée."
+    empty: Aucune application autorisée
+    empty_hint: Un assistant ou une intégration qui demande à agir en votre nom apparaît ici une fois que vous l'acceptez.
 
 api_token:
     title: Jetons d'API

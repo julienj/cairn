@@ -1,0 +1,37 @@
+{% extends 'layout/admin.html.twig' %}
+
+{% block page_title %}{{ 'admin.nav.applications'|trans }}{% endblock %}
+
+{# Every application (`clients`), those declared here first, with where each comes from and how many authorizations it holds (`grants`, by id). #}
+{% block content %}
+    <div class="mx-auto max-w-page px-4 sm:px-6 py-5 space-y-4">
+        <div class="flex flex-wrap items-center gap-3">
+            <div>
+                <h1 class="text-xl font-semibold text-strong">{{ 'admin.nav.applications'|trans }}</h1>
+                <p class="text-xs text-muted">{{ 'admin.application.intro'|trans }}</p>
+            </div>
+            <twig:Ui:Button variant="primary" icon="plus" href="{{ path('app_admin_application_new') }}" class="ml-auto">{{ 'admin.application.new'|trans }}</twig:Ui:Button>
+        </div>
+
+        {% if clients is empty %}
+            <twig:Ui:EmptyState :title="'admin.application.empty'|trans" bordered />
+        {% else %}
+            <twig:Ui:Table>
+                <twig:block name="head">
+                    <th class="px-4 py-2 text-left font-medium">{{ 'admin.application.column.name'|trans }}</th>
+                    <th class="px-3 py-2 text-left font-medium w-40">{{ 'admin.application.column.origin'|trans }}</th>
+                    <th class="px-3 py-2 text-left font-medium w-36">{{ 'admin.application.column.grants'|trans }}</th>
+                    <th class="px-4 py-2 text-left font-medium w-40">{{ 'admin.application.column.last_used'|trans }}</th>
+                </twig:block>
+                {% for client in clients %}
+                    <twig:Ui:Table:Row>
+                        <td class="sm:px-4 sm:py-2.5 order-1 basis-full sm:basis-auto"><a href="{{ path('app_admin_application', { id: client.id }) }}" class="font-medium text-strong hover:text-amber break-words">{{ client.name }}</a></td>
+                        <td class="sm:px-3 sm:py-2.5 order-2 text-xs {{ client.origin.value == 'admin' ? 'text-body' : 'text-muted' }}">{{ ('admin.application.origin.' ~ client.origin.value)|trans }}</td>
+                        <td class="sm:px-3 sm:py-2.5 order-3 text-xs text-muted">{{ 'admin.application.grants'|trans({ '%count%': grants[client.id] ?? 0 }) }}</td>
+                        <td class="sm:px-4 sm:py-2.5 order-4 ml-auto sm:ml-0 text-xs text-muted">{{ client.lastUsedAt ? client.lastUsedAt|format_date('short') : 'api_token.never_used'|trans }}</td>
+                    </twig:Ui:Table:Row>
+                {% endfor %}
+            </twig:Ui:Table>
+        {% endif %}
+    </div>
+{% endblock %}

@@ -1,0 +1,80 @@
+{# One application: `client`, how many authorizations it holds (`grants`) and, for one declared here, the `form` that changes it. Its secret arrives once in the `oauth_client_secret` flash, right after it was declared, read here before the toaster sees the flashes. #}
+{% extends 'layout/admin.html.twig' %}
+
+{% block page_title %}{{ client.name }}{% endblock %}
+
+{% block breadcrumb %}
+    <twig:ux:icon name="lucide:chevron-right" class="h-3 w-3 text-ghost shrink-0" />
+    <a href="{{ path('app_admin_applications') }}" class="hover:text-strong">{{ 'admin.nav.applications'|trans }}</a>
+{% endblock %}
+
+{% block content %}
+    <div class="mx-auto max-w-form px-4 sm:px-6 py-5 space-y-4">
+        <div>
+            <p class="text-xs text-muted">{{ 'admin.application.label'|trans }}</p>
+            <h1 class="text-xl font-semibold text-strong flex flex-wrap items-center gap-2">
+                <span class="min-w-0 break-words">{{ client.name }}</span>
+                <twig:Ui:Badge>{{ ('admin.application.origin.' ~ client.origin.value)|trans }}</twig:Ui:Badge>
+            </h1>
+        </div>
+
+        {% for clientSecret in app.flashes('oauth_client_secret') %}
+            <section class="rounded-lg border border-emerald-line bg-emerald-soft/60 p-4" role="status">
+                <div class="flex items-center gap-2 text-emerald">
+                    <twig:ux:icon name="lucide:key-round" class="h-4 w-4" />
+                    <h2 class="font-semibold">{{ 'admin.application.secret.title'|trans }}</h2>
+                </div>
+                <p class="mt-1 text-sm text-emerald/80">{{ 'admin.application.secret.hint'|trans }}</p>
+                <div class="mt-3 flex items-stretch gap-2" data-controller="clipboard">
+                    <code class="min-w-0 flex-1 select-all break-all rounded-md bg-surface px-3 py-2 font-mono text-sm text-strong ring-1 ring-inset ring-emerald-line" data-clipboard-target="source" data-test="oauth-client-secret">{{ clientSecret }}</code>
+                    <twig:Ui:Button variant="primary" icon="copy" data-action="clipboard#copy">
+                        <span data-clipboard-target="idle">{{ 'api_token.created.copy'|trans }}</span>
+                        <span data-clipboard-target="done" hidden>{{ 'api_token.created.copied'|trans }}</span>
+                    </twig:Ui:Button>
+                </div>
+            </section>
+        {% endfor %}
+
+        <dl class="rounded-lg border border-line bg-surface p-4 space-y-3 text-sm">
+            <div>
+                <dt class="text-xs text-muted">{{ 'admin.application.identifier'|trans }}</dt>
+                <dd class="select-all break-all font-mono text-strong" data-test="oauth-client-id">{{ client.identifier }}</dd>
+            </div>
+            {% if form is null %}
+                <div>
+                    <dt class="text-xs text-muted">{{ 'admin.application.redirect_uris'|trans }}</dt>
+                    {% for uri in client.redirectUris %}<dd class="break-all font-mono text-strong">{{ uri }}</dd>{% endfor %}
+                </div>
+            {% endif %}
+            <div>
+                <dt class="text-xs text-muted">{{ 'admin.application.column.grants'|trans }}</dt>
+                <dd class="text-strong">{{ 'admin.application.grants'|trans({ '%count%': grants }) }}</dd>
+            </div>
+        </dl>
+
+        {% if form is not null %}
+            {{ form_start(form, { attr: { class: 'rounded-lg border border-line bg-surface p-4 space-y-4' } }) }}
+                {{ form_errors(form) }}
+                {{ form_row(form.name) }}
+                {{ form_row(form.redirectUris) }}
+                <twig:Ui:Button type="submit" variant="primary" size="lg">{{ 'admin.save'|trans }}</twig:Ui:Button>
+            {{ form_end(form) }}
+        {% else %}
+            <p class="text-xs text-muted">{{ 'admin.application.self_described'|trans }}</p>
+        {% endif %}
+
+        <twig:Ui:Callout tone="danger">
+            <h2 class="font-semibold text-strong">{{ 'admin.application.delete'|trans }}</h2>
+            <p class="text-xs text-muted">{{ 'admin.application.delete_help'|trans }}</p>
+            <twig:Ui:Disclosure :closedLabel="'admin.application.delete'|trans" :openLabel="'issue.edit.cancel'|trans" class="mt-2">
+                <div class="mt-2 flex flex-wrap items-center gap-2" role="alertdialog">
+                    <span class="flex-1 text-sm">{{ 'admin.application.delete_confirm'|trans({ '%name%': client.name }) }}</span>
+                    <form method="post" action="{{ path('app_admin_application_delete', { id: client.id }) }}">
+                        <input type="hidden" name="_token" value="{{ csrf_token('submit') }}" data-controller="csrf-protection">
+                        <twig:Ui:Button type="submit" size="sm" variant="danger" icon="trash-2">{{ 'admin.application.delete'|trans }}</twig:Ui:Button>
+                    </form>
+                </div>
+            </twig:Ui:Disclosure>
+        </twig:Ui:Callout>
+    </div>
+{% endblock %}

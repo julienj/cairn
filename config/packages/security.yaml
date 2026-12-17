@@ -26,18 +26,49 @@ security:
             # no session, no user, no CSRF.
             pattern: ^/webhook/
             security: false
-        api:
-            # The REST API and the MCP server: a personal token in the
-            # Authorization header (Security/ApiTokenHandler), no session, so
-            # no cookie signs a request in and no CSRF token is needed. The
-            # documentation of the API is a page of the application, left to
-            # the `main` firewall.
-            pattern: ^/(api(?!/docs)|mcp)(/|$)
+        oauth:
+            # What an application reads and calls by itself as a client of
+            # the authorization server (src/OAuth): its metadata and the one
+            # of the two resources below, the token endpoint, the one that
+            # gives a token up and the registration. No session, no user:
+            # each authenticates the application its own way. The consent
+            # page is a page of the application, left to the `main` firewall.
+            pattern: ^/(\.well-known/(oauth-|openid-configuration$)|oauth/(token|revoke|register)$)
+            security: false
+        api: &api_firewall
+            # The REST API: a personal token, or the access token of an
+            # application its user authorized, in the Authorization header
+            # (Security/ApiTokenHandler), no session, so no cookie signs a
+            # request in and no CSRF token is needed. The documentation of
+            # the API is a page of the application, left to the `main`
+            # firewall. Whoever comes without a token is told where to ask
+            # for one (RFC 9728): the path is resolved against the address
+            # of the request, a full address would be read when the
+            # container is built.
+            pattern: ^/api(?!/docs)(/|$)
             stateless: true
             provider: app_user_provider
             user_checker: App\Security\UserChecker
             access_token:
                 token_handler: App\Security\ApiTokenHandler
+                resource_metadata:
+                    resource: /api
+                    authorization_servers: ['%env(DEFAULT_URI)%']
+                    scopes_supported: ['read', 'write']
+                    resource_name: Cairn API
+        mcp:
+            # The MCP server, signed in the same way: a resource of its
+            # own, so that a token asked for it opens nothing else
+            # (RFC 8707), which is what the assistants ask for.
+            <<: *api_firewall
+            pattern: ^/mcp(/|$)
+            access_token:
+                token_handler: App\Security\ApiTokenHandler
+                resource_metadata:
+                    resource: /mcp
+                    authorization_servers: ['%env(DEFAULT_URI)%']
+                    scopes_supported: ['read', 'write']
+                    resource_name: Cairn
         widget:
             # The pages of the widget, framed by the sites of a project: a
             # widget token in the Authorization header

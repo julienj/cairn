@@ -36,6 +36,6 @@ final class ApiScopeVoter extends Voter
 
     protected function voteOnAttribute(string $attribute, mixed $subject, TokenInterface $token, ?Vote $vote = null): bool
     {
-        return true === ApiTokenHandler::tokenOf($this->requests->getMainRequest())?->getScope()->allows(ApiTokenScope::from(substr($attribute, \strlen(self::PREFIX))));
+        return true === ApiTokenHandler::accessOf($this->requests->getMainRequest())?->scope->allows(ApiTokenScope::from(substr($attribute, \strlen(self::PREFIX))));
     }
 }

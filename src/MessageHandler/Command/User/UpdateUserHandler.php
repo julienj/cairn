@@ -11,6 +11,7 @@ use App\Entity\User;
 use App\Message\Command\User\UpdateUser;
 use App\Notification\AccountMailer;
 use App\Repository\MembershipRepository;
+use App\Repository\OAuthGrantRepository;
 use App\Repository\TeamMemberRepository;
 use App\Repository\UserRepository;
 use App\Security\PasswordTokens;
@@ -41,6 +42,7 @@ final class UpdateUserHandler
         private readonly PasswordTokens $tokens,
         private readonly SingleSignOn $sso,
         private readonly AccountMailer $mailer,
+        private readonly OAuthGrantRepository $grants,
     ) {
     }
 
@@ -102,6 +104,10 @@ final class UpdateUserHandler
         }
         $internal ? $user->makeInternal($admin) : $user->makeExternal();
         $active ? $user->reactivate() : $user->deactivate();
+        if (!$active || !$internal) {
+            // The account opens the API no more: what it authorized ends, and does not come back with it.
+            $this->grants->removeOfUser($user);
+        }
 
         if (null !== $method && $active) {
             $this->mailer->sendInvitation($user, $user->usesSso() ? null : $this->tokens->issueInvitation($user));

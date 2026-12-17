@@ -24,9 +24,9 @@ final class MeProvider implements ProviderInterface
 
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): MeResource
     {
-        $token = ApiTokenHandler::tokenOf($this->requests->getMainRequest());
-        \assert(null !== $token);
+        $access = ApiTokenHandler::accessOf($this->requests->getMainRequest());
+        \assert(null !== $access);
 
-        return MeResource::of($this->viewer->get(), $token);
+        return MeResource::of($this->viewer->get(), $access->scope);
     }
 }
