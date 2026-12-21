@@ -30,7 +30,8 @@ export default class extends Controller {
             }
         };
         this.onDocumentFocus = (event) => {
-            if (!this.element.contains(event.target)) {
+            // a press on what takes no focus in the menu (the text of a line) gives it to what holds the page (`main`): the focus has not left
+            if (!this.element.contains(event.target) && !event.target.contains(this.element)) {
                 this.close();
             }
         };
