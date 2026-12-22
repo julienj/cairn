@@ -93,6 +93,27 @@ final class ProjectMailSenderTest extends KernelTestCase
         self::assertSame(0, $this->sender->sendDue());
     }
 
+    public function testTheMailsOfOneIssueMakeOneConversation(): void
+    {
+        $issue = $this->fixtures->createIssue($this->fixtures->client);
+        $this->queue();
+        $this->clock->sleep(ProjectMailSender::CALM);
+        $this->sender->sendDue();
+        $this->commands->dispatch(new AddComment((int) $this->fixtures->client->getId(), $issue->getKey(), 'Still empty.'));
+        $this->queue();
+        $this->clock->sleep(ProjectMailSender::CALM);
+        $this->sender->sendDue();
+
+        $toThomas = array_values(array_filter($this->emails(), static fn (Email $email): bool => 'thomas@agency.test' === $email->getTo()[0]->getAddress()));
+        self::assertCount(2, $toThomas);
+        foreach ($toThomas as $email) {
+            $thread = \sprintf('<%s@localhost>', $issue->getKey());
+            self::assertSame($thread, $email->getHeaders()->get('References')?->getBodyAsString());
+            self::assertSame($thread, $email->getHeaders()->get('In-Reply-To')?->getBodyAsString());
+        }
+        self::assertSame($toThomas[0]->getSubject(), $toThomas[1]->getSubject());
+    }
+
     public function testAnActionAndACommentAreOneMail(): void
     {
         $issue = $this->fixtures->createIssue($this->fixtures->client);
@@ -174,6 +195,11 @@ final class ProjectMailSenderTest extends KernelTestCase
             \sprintf('[Maison Dupont / Intranet] %s Broken search', $elsewhere->getKey()),
             \sprintf('[Maison Dupont / Online shop] %s, %s', $first->getKey(), $second->getKey()),
         ], $subjects);
+        foreach ($this->emails() as $email) {
+            $alone = str_contains((string) $email->getSubject(), 'Intranet');
+            self::assertSame($alone, $email->getHeaders()->has('References'), 'a mail about several issues is part of no conversation');
+            self::assertSame($alone, $email->getHeaders()->has('In-Reply-To'));
+        }
     }
 
     public function testWhoeverChoseAMailPerIssueGetsOneForEach(): void
@@ -198,6 +224,9 @@ final class ProjectMailSenderTest extends KernelTestCase
         self::assertSame(1, $this->sender->sendDue());
         $subjects = array_map(static fn (Email $email): ?string => $email->getSubject(), $this->emails());
         self::assertContains(\sprintf('[Maison Dupont / Online shop] %s Blurry logo', $second->getKey()), $subjects);
+        $threads = array_map(static fn (Email $email): ?string => $email->getHeaders()->get('References')?->getBodyAsString(), $this->emails());
+        self::assertContains(\sprintf('<%s@localhost>', $first->getKey()), $threads);
+        self::assertContains(\sprintf('<%s@localhost>', $second->getKey()), $threads);
     }
 
     public function testWhoeverChoseNoMailGetsNoneAndNothingWaitsForThem(): void
