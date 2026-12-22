@@ -24,6 +24,10 @@ import Sortable from 'sortablejs';
  * again in the meantime was drawn by the server as it had the issue then,
  * so both ends are looked up by their place and by what they hold now.
  *
+ * Dragged near an edge, the card scrolls the board or its column. A column
+ * that loads because of it, during the drag, says whether it takes the card
+ * as the others do.
+ *
  * The order of a column is kept by the server. Where the viewer may rank
  * (`data-board-rank-value`), a card is also dragged within its column and
  * Board:Move is told the two cards it was dropped between, as it is for a
@@ -34,6 +38,9 @@ import Sortable from 'sortablejs';
 
 /** Where the card being dragged came from: its place and the card that followed it. */
 const origins = new WeakMap();
+
+/** The card being dragged, if any: a column may load while it is. */
+let dragged = null;
 
 /** The moves waiting for their `board:moved`, by issue key: the card, where it came from and the place it was dropped on. */
 const pending = new Map();
@@ -55,11 +62,17 @@ export default class extends Controller {
             animation: 150,
             // the place the card would land at, drawn by the classes of its list item (Board:Column)
             ghostClass: 'board-ghost',
+            // SortableJS scrolls by itself rather than leaving it to the browser, the same in all of them
+            forceAutoScrollFallback: true,
+            scrollSensitivity: 80,
+            scrollSpeed: 15,
             onStart: (event) => {
                 origins.set(event.item, { place: this.placeValue, next: event.item.nextElementSibling });
+                dragged = event.item;
                 this.mark(event.item);
             },
             onEnd: () => {
+                dragged = null;
                 this.mark(null);
                 this.over(null);
             },
@@ -72,6 +85,9 @@ export default class extends Controller {
             onAdd: (event) => this.dropped(event.item, 'move', { place: this.placeValue }),
             onUpdate: (event) => this.dropped(event.item, 'rank'),
         });
+        if (dragged) {
+            this.markList(this.element, dragged);
+        }
     }
 
     disconnect() {
@@ -85,15 +101,17 @@ export default class extends Controller {
 
     /** Tells each column whether the card being dragged may go there; null clears it. */
     mark(card) {
-        const places = card ? this.places(card) : [];
-        document.querySelectorAll('[data-controller~="board"]').forEach((list) => {
-            const place = list.dataset.boardPlaceValue;
-            if (null === card || list === this.element) {
-                delete list.dataset.boardState;
-            } else {
-                list.dataset.boardState = places.includes(place) ? 'allowed' : 'denied';
-            }
-        });
+        document.querySelectorAll('[data-controller~="board"]').forEach((list) => this.markList(list, card));
+    }
+
+    /** The column the card comes from says nothing. */
+    markList(list, card) {
+        const place = list.dataset.boardPlaceValue;
+        if (null === card || place === origins.get(card)?.place) {
+            delete list.dataset.boardState;
+        } else {
+            list.dataset.boardState = this.places(card).includes(place) ? 'allowed' : 'denied';
+        }
     }
 
     /** Marks the list the card would be dropped on; null clears it. */
