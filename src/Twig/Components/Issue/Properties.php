@@ -18,7 +18,7 @@ use App\Message\Command\Issue\TagIssue;
 use App\Message\Command\Issue\UntagIssue;
 use App\Message\Command\Issue\UpdateIssue;
 use App\Message\CommandBus;
-use App\Message\Query\Project\ListProjectMembers;
+use App\Message\Query\Issue\ListAssignees;
 use App\Message\Query\Project\ListProjectTeams;
 use App\Message\Query\Project\ListTrackers;
 use App\Message\QueryBus;
@@ -279,11 +279,13 @@ final class Properties
     }
 
     /**
+     * The people the issue may be given to, the closest to it first.
+     *
      * @return list<User>
      */
     public function getMembers(): array
     {
-        return $this->queries->ask(new ListProjectMembers($this->issue->getProject()));
+        return $this->queries->ask(new ListAssignees($this->viewer->get(), $this->issue));
     }
 
     /**
