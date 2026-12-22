@@ -108,6 +108,17 @@ final class PropertiesTest extends KernelTestCase
         self::assertStringContainsString('data-live-property-param="assignee" data-live-value-param=""', $manager, 'nobody');
     }
 
+    public function testTheMenuOffersTheClosestToTheIssueFirst(): void
+    {
+        $render = (string) $this->properties('thomas.girard@cairn.test')->render();
+        preg_match_all('/data-live-property-param="assignee" data-live-value-param="(\d+)"/', $render, $matches);
+        $position = fn (string $email): int|false => array_search((string) $this->user($email)->getId(), $matches[1], true);
+
+        // Claire reported MD-SPT-4; Thomas, who commented it, comes after Léa by name, who never did anything on it.
+        self::assertSame(0, $position('claire.martin@maison-dupont.test'));
+        self::assertLessThan($position('lea.fontaine@cairn.test'), $position('thomas.girard@cairn.test'));
+    }
+
     public function testThePanelFollowsAChangeMadeElsewhere(): void
     {
         $component = $this->properties('thomas.girard@cairn.test');
