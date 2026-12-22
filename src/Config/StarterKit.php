@@ -171,6 +171,7 @@ final class StarterKit
                 Permission::IssueSetRelease->value => self::INTERNAL,
                 Permission::IssueSetTags->value => self::INTERNAL_AND_CLIENT,
                 Permission::IssueLink->value => self::INTERNAL,
+                Permission::IssueLinkErrors->value => self::INTERNAL,
                 Permission::CommentCreate->value => self::INTERNAL_AND_CLIENT,
                 Permission::CommentSetPrivate->value => self::INTERNAL,
                 Permission::CommentEdit->value => self::MANAGERS,
@@ -181,6 +182,8 @@ final class StarterKit
                 Permission::AutomationManage->value => self::MANAGERS,
                 Permission::RepositoryManage->value => self::INTERNAL,
                 Permission::WidgetManage->value => self::MANAGERS,
+                // A token that reads the trackers of the project: its managers keep it.
+                Permission::ErrorTrackerManage->value => self::MANAGERS,
                 Permission::ProjectManageMembers->value => self::MANAGERS,
                 Permission::ReleaseManage->value => self::MANAGERS,
                 Permission::BudgetManage->value => self::MANAGERS,

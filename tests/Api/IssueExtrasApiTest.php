@@ -5,6 +5,10 @@ declare(strict_types=1);
 namespace App\Tests\Api;
 
 use App\Entity\Enum\ApiTokenScope;
+use App\Message\Command\ErrorTracker\AddErrorTracker;
+use App\Message\CommandBus;
+use App\Tests\ErrorTracker\TrackerAnswers;
+use Symfony\Component\HttpClient\Response\MockResponse;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 
 /**
@@ -43,6 +47,59 @@ final class IssueExtrasApiTest extends ApiTestCase
         self::assertCount(0, $this->api('GET', '/api/issues/MD-SPT-2/links', $secret)['member']);
         $this->api('DELETE', '/api/links/'.$link['id'], $secret);
         self::assertResponseStatusCodeSame(404);
+    }
+
+    public function testAnErrorIsAttachedReadAndTakenOff(): void
+    {
+        $secret = $this->tokenFor(self::DEVELOPER)->secret;
+
+        $error = $this->api('POST', '/api/issues/MD-SPT-1/errors', $secret, ['url' => 'https://rustrak.example.com/issues/77', 'title' => 'Undefined index']);
+        self::assertResponseStatusCodeSame(201);
+        self::assertSame(['MD-SPT-1', 'https://rustrak.example.com/issues/77', 'Undefined index'], [$error['issue'], $error['url'], $error['title']]);
+
+        $list = $this->api('GET', '/api/issues/MD-SPT-1/errors', $secret);
+        self::assertSame([$error['id']], array_column($list['member'], 'id'));
+
+        $this->api('POST', '/api/issues/MD-SPT-1/errors', $secret, ['url' => 'https://rustrak.example.com/issues/77']);
+        self::assertResponseStatusCodeSame(422, 'The same address twice.');
+        $this->api('POST', '/api/issues/MD-SPT-1/errors', $secret, ['url' => 'javascript:alert(1)']);
+        self::assertResponseStatusCodeSame(422);
+        $this->api('POST', '/api/issues/MD-SPT-999/errors', $secret, ['url' => 'https://rustrak.example.com/issues/78']);
+        self::assertResponseStatusCodeSame(404);
+
+        $this->api('DELETE', '/api/errors/'.$error['id'], $secret);
+        self::assertResponseStatusCodeSame(204);
+        self::assertCount(0, $this->api('GET', '/api/issues/MD-SPT-1/errors', $secret)['member']);
+        $this->api('DELETE', '/api/errors/'.$error['id'], $secret);
+        self::assertResponseStatusCodeSame(404);
+    }
+
+    public function testAnErrorIsReadFromItsTrackerAndReadAgain(): void
+    {
+        $secret = $this->tokenFor(self::DEVELOPER)->secret;
+        self::getContainer()->get(CommandBus::class)->dispatch(new AddErrorTracker((int) $this->scene->user(self::MANAGER)->getId(), (int) $this->issue('MD-SPT-1')->getProject()->getId(), 'https://sentry.example.com', 'secret'));
+        TrackerAnswers::answer(['title' => 'Boom', 'status' => 'unresolved', 'count' => '5', 'userCount' => 2, 'lastSeen' => '2026-12-14T09:30:00Z']);
+
+        $error = $this->api('POST', '/api/issues/MD-SPT-1/errors', $secret, ['url' => 'https://sentry.example.com/issues/9/']);
+        self::assertResponseStatusCodeSame(201);
+        self::assertSame(['Boom', 'unresolved', 5, 2], [$error['title'], $error['status'], $error['eventCount'], $error['userCount']]);
+
+        TrackerAnswers::answer(['title' => 'Boom', 'status' => 'resolved', 'count' => '6']);
+        $again = $this->api('POST', '/api/errors/'.$error['id'].'/refresh', $secret);
+        self::assertResponseStatusCodeSame(200);
+        self::assertSame(['resolved', 6], [$again['status'], $again['eventCount']]);
+
+        TrackerAnswers::answer(new MockResponse('', ['http_code' => 500]));
+        $this->api('POST', '/api/errors/'.$error['id'].'/refresh', $secret);
+        self::assertResponseStatusCodeSame(422);
+        $this->api('POST', '/api/errors/999999/refresh', $secret);
+        self::assertResponseStatusCodeSame(404);
+    }
+
+    protected function tearDown(): void
+    {
+        TrackerAnswers::reset();
+        parent::tearDown();
     }
 
     public function testAFileSentAheadGoesWithTheComment(): void

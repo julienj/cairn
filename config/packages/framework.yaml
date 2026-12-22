@@ -9,6 +9,16 @@ framework:
     session:
         handler_id: '%env(resolve:DATABASE_URL)%'
 
+    http_client:
+        scoped_clients:
+            # Reads an error from the tracker a project declared (app.error_tracker.http_client in
+            # services.yaml): never redirected, since the token goes with the request.
+            error_tracker.client:
+                scope: 'https?://'
+                timeout: 5
+                max_duration: 10
+                max_redirects: 0
+
     #esi: true
     #fragments: true
 

@@ -9,6 +9,7 @@ use App\Entity\Budget;
 use App\Entity\BudgetLine;
 use App\Entity\CodeRepository;
 use App\Entity\Enum\ImportStatus;
+use App\Entity\ErrorTracker;
 use App\Entity\Import;
 use App\Entity\ImportRecord;
 use App\Entity\Membership;
@@ -45,7 +46,7 @@ use Symfony\Component\Messenger\Stamp\DispatchAfterCurrentBusStamp;
 final class ProjectRemoval
 {
     /** What belongs to a project beside its issues, in the order the foreign keys allow (the widget tokens go with their site). */
-    private const array BELONGINGS = [AutomationRule::class, Release::class, Tag::class, Budget::class, Tracker::class, Import::class, CodeRepository::class, WidgetSite::class, Membership::class, TeamAccess::class];
+    private const array BELONGINGS = [AutomationRule::class, Release::class, Tag::class, Budget::class, Tracker::class, Import::class, CodeRepository::class, WidgetSite::class, ErrorTracker::class, Membership::class, TeamAccess::class];
 
     public function __construct(
         private readonly IssueEraser $eraser,

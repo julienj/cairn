@@ -7,6 +7,7 @@ namespace App\Repository;
 use App\Entity\Attachment;
 use App\Entity\AutomationRun;
 use App\Entity\Comment;
+use App\Entity\ErrorReference;
 use App\Entity\Import;
 use App\Entity\Issue;
 use App\Entity\IssueLink;
@@ -98,6 +99,7 @@ class UserRepository extends ServiceEntityRepository implements UserLoaderInterf
             [Comment::class, 'author'],
             [JournalEntry::class, 'author'],
             [IssueLink::class, 'createdBy'],
+            [ErrorReference::class, 'createdBy'],
             [Import::class, 'createdBy'],
             [AutomationRun::class, 'actor'],
             [PendingNotification::class, 'actor'],

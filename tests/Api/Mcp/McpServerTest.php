@@ -19,7 +19,7 @@ use Symfony\Component\Uid\Uuid;
 final class McpServerTest extends McpTestCase
 {
     private const array READS = ['get_attachment', 'get_issue', 'get_project', 'search_issues'];
-    private const array WRITES = ['add_comment', 'change_tracker', 'create_issue', 'move_issue', 'update_issue'];
+    private const array WRITES = ['add_comment', 'change_tracker', 'create_issue', 'link_error', 'move_issue', 'update_issue'];
 
     public function testNothingAnswersWithoutAToken(): void
     {
@@ -50,6 +50,21 @@ final class McpServerTest extends McpTestCase
         $answer = $this->rpc('tools/call', ['name' => 'add_comment', 'arguments' => ['key' => 'MD-SPT-1', 'body' => 'Hello']], $secret);
         self::assertArrayHasKey('error', $answer);
         self::assertCount(0, $this->read('get_issue', ['key' => 'MD-SPT-1'], $secret)['comments']);
+    }
+
+    public function testAnErrorIsLinkedThroughTheToolAndReadWithTheIssue(): void
+    {
+        $secret = $this->tokenFor(self::DEVELOPER)->secret;
+
+        $linked = $this->call('link_error', ['key' => 'MD-SPT-1', 'url' => 'https://sentry.example.com/issues/9', 'title' => ''], $secret);
+        self::assertNotTrue($linked['isError'] ?? false, json_encode($linked, \JSON_THROW_ON_ERROR));
+
+        $view = $this->read('get_issue', ['key' => 'MD-SPT-1'], $secret);
+        self::assertSame(['https://sentry.example.com/issues/9'], array_column($view['errors'], 'url'));
+        self::assertNull($view['errors'][0]['title'], 'an empty title is no title');
+
+        $refused = $this->rpc('tools/call', ['name' => 'link_error', 'arguments' => ['key' => 'MD-SPT-1', 'url' => 'javascript:alert(1)']], $secret);
+        self::assertTrue(isset($refused['error']) || true === ($refused['result']['isError'] ?? false));
     }
 
     public function testAnIssueComesWithItsCommentsItsLinksAndItsFiles(): void

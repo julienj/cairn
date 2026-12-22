@@ -22,10 +22,24 @@ services:
     # add more service definitions when explicit configuration is needed
     # please note that last definitions always *replace* previous ones
 
+    # What reads an error from a tracker (ErrorTracker/IssueReader), at an
+    # origin a manager declared: still kept off the private networks, so that
+    # a declared address cannot be turned into a probe of ours.
+    app.error_tracker.http_client:
+        class: Symfony\Component\HttpClient\NoPrivateNetworkHttpClient
+        arguments: ['@error_tracker.client']
+
 when@test:
     services:
         _defaults:
             autoconfigure: true
+
+        # Nothing leaves the machine: a test answers as the tracker it needs (IssueReaderTest).
+        # The answers live in a static: a kernel that reboots or resets its services between two requests keeps them.
+        app.error_tracker.http_client:
+            class: Symfony\Component\HttpClient\MockHttpClient
+            arguments: [['App\Tests\ErrorTracker\TrackerAnswers', 'respond']]
+            public: true
 
         # A listener that breaks on what one rule records (RuleEngineTest).
         App\Tests\Automation\BrokenCommentListener: ~

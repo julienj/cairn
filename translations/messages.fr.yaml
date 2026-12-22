@@ -65,6 +65,33 @@ issue:
             already: 'Déjà liée ainsi à %key%.'
             other_project: '%key% appartient à un autre projet, où vous ne pouvez pas lier de demandes.'
             read_only: 'Le projet de %key% est archivé.'
+    errors:
+        title: Erreurs
+        new: Rattacher une erreur
+        url: Adresse de l'erreur
+        url_placeholder: 'https://sentry.example.com/issues/1234'
+        title_label: Titre de l'erreur
+        title_placeholder: Titre (facultatif)
+        add: Rattacher
+        added: Erreur rattachée.
+        invalid: Saisissez l'adresse de l'erreur, commençant par http:// ou https://.
+        remove: Retirer l'erreur
+        remove_confirm: Retirer cette erreur ?
+        remove_yes: Retirer
+        removed: Erreur retirée.
+        refresh: Relire
+        refreshed: Erreur relue.
+        status:
+            unresolved: Non résolue
+            resolved: Résolue
+            ignored: Ignorée
+        occurrences: '{1}1 occurrence|]1,Inf[ %count% occurrences'
+        users: '{1}1 utilisateur|]1,Inf[ %count% utilisateurs'
+        last_seen: 'Vue pour la dernière fois le %date%'
+        read_on: 'Lue le %date%'
+        refused:
+            not_found: Cette erreur n'existe plus.
+            already: Cette erreur est déjà rattachée à la demande.
     delete:
         title: Supprimer la demande
         help: La demande est effacée définitivement, avec ses commentaires, ses fichiers, ses liens et son historique. Personne n'est prévenu, et son numéro n'est pas réattribué.
@@ -125,6 +152,8 @@ issue:
         field_changed: 'a changé « %field% » : %from% → %to%'
         linked: 'a lié : %label% %key% « %title% »'
         unlinked: 'a retiré le lien : %label% %key% « %title% »'
+        error_referenced: 'a rattaché l''erreur %label%'
+        error_unreferenced: 'a retiré l''erreur %label%'
         comment_edited:
             own: a modifié son commentaire
             other: a modifié le commentaire de %author%
@@ -363,6 +392,7 @@ nav:
             automations: Automatisations
             repositories: Dépôts
             widget: Widget
+            error_trackers: Suivi des erreurs
     issues:
         all: Toutes
         assigned: Assignées à moi
@@ -1458,6 +1488,30 @@ tag:
         slate: Ardoise
         gray: Gris
 
+error_tracker:
+    new: Déclarer un outil
+    add: Déclarer l'outil
+    added: 'Outil %origin% déclaré.'
+    removed: 'Outil %origin% retiré.'
+    remove: Retirer
+    remove_title: Retirer cet outil ?
+    remove_confirm: Cairn cesse de lire les erreurs rattachées depuis cet outil. Elles restent rattachées, avec ce qui a été lu en dernier.
+    remove_submit: Retirer l'outil
+    added_on: 'Ajouté le %date%'
+    intro: 'Les outils de suivi des erreurs (Sentry, GlitchTip, Rustrak) dont Cairn lit les erreurs rattachées aux demandes du projet : leur titre, leur état et leur nombre d''occurrences. Seules les adresses déclarées ici sont appelées, avec le jeton donné.'
+    empty: Aucun outil pour l'instant
+    empty_hint: Déclarez l'outil auquel votre projet envoie ses erreurs, avec un jeton d'API qui peut lire ses issues.
+    form:
+        address: Adresse de l'outil
+        address_help: 'https://sentry.example.com, ou l''adresse d''une de ses erreurs : seuls le schéma et le domaine sont conservés.'
+        token: Jeton d'API
+        token_help: 'Un jeton qui lit les issues (Sentry : scope event:read). Il est conservé pour appeler l''outil et n''est plus jamais affiché.'
+    refused:
+        not_an_origin: Ce n'est pas l'adresse d'un outil.
+        taken: 'Le projet déclare déjà %origin%.'
+        unknown_tracker: Le projet ne déclare aucun outil pour cette erreur.
+        unreadable: L'outil n'a pas répondu, ou a refusé le jeton.
+
 widget:
     open_project: Ouvrir le projet dans Cairn
     title: Signaler un problème
@@ -1877,6 +1931,9 @@ permission:
         set_release:
             label: Rattacher une demande à une version
             help: Placer une demande dans une version ouverte du projet, ou l'en retirer.
+        link_errors:
+            label: Rattacher des erreurs
+            help: Rattacher à une demande les erreurs d'un outil de suivi (Sentry, GlitchTip, Rustrak), ou les en retirer. Réservé aux utilisateurs internes.
         set_tags:
             label: Étiqueter les demandes
             help: Poser les étiquettes du projet sur une demande, ou les en retirer.
@@ -1917,6 +1974,10 @@ permission:
         manage:
             label: Gérer le widget
             help: Déclarer les sites sur lesquels le widget du projet s'affiche, et les retirer, ce qui déconnecte ceux qui s'y étaient connectés.
+    error_tracker:
+        manage:
+            label: Gérer les outils de suivi des erreurs
+            help: Déclarer les outils de suivi des erreurs (Sentry, GlitchTip, Rustrak) que le projet lit, avec le jeton par lequel Cairn les lit, et les retirer.
     release:
         manage:
             label: Gérer les versions

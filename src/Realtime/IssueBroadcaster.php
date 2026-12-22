@@ -11,6 +11,7 @@ use App\Event\AttachmentRemoved;
 use App\Event\CommentAdded;
 use App\Event\CommentDeleted;
 use App\Event\CommentEdited;
+use App\Event\ErrorReferenced;
 use App\Event\IssueCreated;
 use App\Event\IssueDeleted;
 use App\Event\IssueEvent;
@@ -70,6 +71,7 @@ final class IssueBroadcaster implements ResetInterface
     #[AsEventListener(event: AttachmentRemoved::class)]
     #[AsEventListener(event: IssuesLinked::class)]
     #[AsEventListener(event: IssuesUnlinked::class)]
+    #[AsEventListener(event: ErrorReferenced::class)]
     #[AsEventListener(event: IssueDeleted::class)]
     public function collect(IssueEvent $event): void
     {
