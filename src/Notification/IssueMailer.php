@@ -21,7 +21,9 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  * issue changed or ten; what the recipient may not see was left out by
  * the caller, and the texts are rendered for them, so that an issue
  * reference they may not see stays text, with absolute URLs. The subject
- * names the issues, so that a mailbox can still be searched by key.
+ * names the issues, so that a mailbox can still be searched by key. The
+ * mails about one issue alone make one conversation in the mailbox; a
+ * mail about several belongs to none.
  */
 final class IssueMailer
 {
@@ -75,6 +77,13 @@ final class IssueMailer
                 'project' => $project,
                 'cards' => $cards,
             ]);
+
+        if (1 === \count($issues)) {
+            // No mail has this id: mailboxes group those that refer to the same one.
+            $thread = \sprintf('%s@%s', $issues[0]->issue->getKey(), $this->urls->getContext()->getHost());
+            $email->getHeaders()->addIdHeader('In-Reply-To', $thread);
+            $email->getHeaders()->addIdHeader('References', $thread);
+        }
 
         $this->mailer->send($email);
     }

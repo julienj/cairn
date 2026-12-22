@@ -502,7 +502,9 @@ src/
   person reads of a change, and is asked again when sending. Each group is
   one transaction that starts by deleting its rows, so two workers never
   send twice, without a lock; the mail must land in the Doctrine transport
-  in that transaction.
+  in that transaction. A mail about one issue alone refers to an id made of
+  its key (`IssueMailer`), so a mailbox threads them; a mail about several
+  refers to none.
 - **A worker must consume `async` and `scheduler_default`**: without the
   second no issue mail leaves and no time rule runs. The `failed` transport
   may hold a password link in clear: purge it, never keep it.
