@@ -325,6 +325,16 @@ final class IssueListTest extends WebTestCase
         self::assertSelectorExists('turbo-frame#issues table', 'a list across trackers has no kanban');
     }
 
+    public function testTheKanbanStopsSnappingWhileACardIsDragged(): void
+    {
+        $this->signInAs('thomas.girard@cairn.test');
+
+        $crawler = $this->client->request('GET', '/MD/SPT/issues/tracker/'.$this->scene->bugs->getId().'?view=board');
+
+        $area = (string) $crawler->filter('[data-keep-scroll-target="area"]')->attr('class');
+        self::assertStringContainsString('has-[.sortable-chosen]:snap-none', $area, 'snapping would undo the scroll towards a column off the screen');
+    }
+
     public function testAChangeOfFilterDrawsTheColumnsOfTheKanbanInTheAnswerOfTheFrame(): void
     {
         $this->signInAs('thomas.girard@cairn.test');
