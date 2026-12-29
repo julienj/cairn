@@ -84,9 +84,8 @@ final class WorkspaceTest extends KernelTestCase
         self::assertSame('client', $this->roleOf($paul));
         self::assertStringContainsString(\sprintf('data-user="%d"', $paul->getId()), self::section($render, 'client'), 'he moves under his new role');
 
-        $component->call('confirmRevoke', ['access' => $membership->getId()]);
         self::assertStringContainsString('Revoke this access?', (string) $component->render());
-        $component->call('revoke');
+        $component->call('revoke', ['access' => $membership->getId()]);
 
         self::assertNull($this->roleOf($paul));
     }
@@ -118,9 +117,8 @@ final class WorkspaceTest extends KernelTestCase
         $render = (string) $component->call('setTeamRole', ['team' => $hosting->getId(), 'role' => 'project_manager'])->render();
         self::assertStringContainsString(\sprintf('data-team="%d"', $hosting->getId()), self::section($render, 'project_manager'));
 
-        $component->call('confirmRevokeTeam', ['access' => $access->getId()]);
         self::assertStringContainsString('Revoke this access?', (string) $component->render());
-        $component->call('revokeTeam');
+        $component->call('revokeTeam', ['access' => $access->getId()]);
         self::assertNull($accesses->findOne($hosting, $this->scene->dupont));
     }
 

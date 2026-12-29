@@ -1,0 +1,18 @@
+{# The one dialog that asks again before something is lost, drawn once by `base.html.twig` (the `confirm` controller): a button or a link that carries `data-confirm`, the question, is held when pressed and shows this dialog, named after it; confirmed, it is pressed for good, whatever it does (a form it sends, a live action, a link). `data-confirm-label` says the button that confirms when the text of what was pressed would not. The dialog waits in a template; `open` draws it at once, for the catalogue, with `title`, `message` and `label`. #}
+{% props open = false, title = '', message = '', label = '' %}
+{% set confirmClasses = html_cva() %}
+{% set confirmClass = confirmClasses.apply({}, attributes.render('class'))|tailwind_merge %}
+{% set confirmDialog %}
+    <twig:Ui:Dialog :title="title" data-confirm-target="dialog">
+        <twig:block name="content">
+            <p class="text-sm text-body" data-confirm-target="message">{{ message }}</p>
+        </twig:block>
+        <twig:block name="footer">
+            <twig:Ui:Button variant="danger" data-confirm-target="accept" data-action="confirm#accept">{{ label }}</twig:Ui:Button>
+            <twig:Ui:Button variant="ghost" data-confirm-target="cancel" data-action="confirm#cancel">{{ 'action.cancel'|trans }}</twig:Ui:Button>
+        </twig:block>
+    </twig:Ui:Dialog>
+{% endset %}
+<div {% if confirmClass %}class="{{ confirmClass }}"{% endif %} data-controller="confirm" data-action="click@window->confirm#ask:capture keydown.esc@window->confirm#cancel:capture" {{ attributes }}>
+    {% if open %}{{ confirmDialog }}{% else %}<template data-confirm-target="template">{{ confirmDialog }}</template>{% endif %}
+</div>

@@ -1,6 +1,7 @@
-{# The dialog of a configuration page, in its `modal` frame: the `form` in `project/_form_dialog.html.twig`, with what a dialog that changes something adds under its fields. `note` is said under the fields (what the change does to the issues); `deleteAction` adds the deletion, confirmed in place and sent by a form of its own, with `deleteHelp` saying what it does; when it cannot be made (`deleteRefusal`, the reason), the reason shows beside a button that cannot be pressed. #}
+{# The dialog of a configuration page, in its `modal` frame: the `form` in `project/_form_dialog.html.twig`, with what a dialog that changes something adds under its fields. `note` is said under the fields (what the change does to the issues); `deleteAction` adds the deletion, at the end of the footer, asked again in a dialog and sent by a form of its own, with `deleteLabel` on its button and `deleteHelp` saying what it does; when it cannot be made (`deleteRefusal`, the reason), the reason shows beside a button that cannot be pressed. #}
 {% set dialogDeleteForm = '' %}
 {% set dialogAfter = '' %}
+{% set dialogDeletion = '' %}
 {% if form %}
     {% if (deleteAction ?? null) and not (deleteRefusal ?? null) %}
         {% set dialogDeleteForm %}
@@ -8,25 +9,21 @@
                 <input type="hidden" name="_token" value="{{ csrf_token('submit') }}" data-controller="csrf-protection">
             </form>
         {% endset %}
+        {% set dialogDeletion = include('project/_dialog_deletion.html.twig', {
+            label: deleteLabel,
+            help: deleteHelp,
+            question: 'admin.configuration.delete_confirm'|trans,
+            deleteForm: 'configuration-delete',
+        }) %}
     {% endif %}
     {% set dialogAfter %}
         {{ note ?? '' }}
         {% if (deleteAction ?? null) and (deleteRefusal ?? null) %}
             <twig:Ui:Callout size="sm" class="mt-4 flex flex-wrap items-center gap-3">
                 <p class="flex-1 basis-48">{{ deleteRefusal }}</p>
-                <twig:Ui:Button variant="danger" size="sm" icon="trash-2" disabled>{{ 'admin.configuration.delete'|trans }}</twig:Ui:Button>
-            </twig:Ui:Callout>
-        {% elseif deleteAction ?? null %}
-            <twig:Ui:Callout tone="danger" size="sm" class="mt-4">
-                <p>{{ deleteHelp }}</p>
-                <twig:Ui:Disclosure :closedLabel="'admin.configuration.delete'|trans" :openLabel="'issue.edit.cancel'|trans" class="mt-1.5">
-                    <div class="mt-2 flex flex-wrap items-center gap-3" role="alertdialog">
-                        <span class="flex-1 basis-48">{{ 'admin.configuration.delete_confirm'|trans }}</span>
-                        <twig:Ui:Button type="submit" variant="danger" size="sm" icon="trash-2" form="configuration-delete">{{ 'admin.configuration.delete'|trans }}</twig:Ui:Button>
-                    </div>
-                </twig:Ui:Disclosure>
+                <twig:Ui:Button variant="danger" size="sm" icon="trash-2" disabled>{{ deleteLabel }}</twig:Ui:Button>
             </twig:Ui:Callout>
         {% endif %}
     {% endset %}
 {% endif %}
-{{ include('project/_form_dialog.html.twig', { before: dialogDeleteForm, after: dialogAfter, size: size ?? 'md' }) }}
+{{ include('project/_form_dialog.html.twig', { before: dialogDeleteForm, after: dialogAfter, deletion: dialogDeletion, size: size ?? 'md' }) }}

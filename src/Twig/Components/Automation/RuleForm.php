@@ -40,7 +40,7 @@ use Symfony\UX\TwigComponent\Attribute\PostMount;
  * of a rule of a project template). Beside it, the rule in one
  * sentence. Nothing is kept until `save`,
  * which dispatches CreateRule or UpdateRule and leads back to the list;
- * deleting confirms in place.
+ * the button that deletes asks again.
  */
 #[AsLiveComponent('Automation:RuleForm')]
 final class RuleForm extends AbstractController
@@ -122,7 +122,6 @@ final class RuleForm extends AbstractController
     #[LiveAction]
     public function delete(CommandBus $commands): ?Response
     {
-        $this->deleting = false;
         if (null === $this->rule || !$this->tryCommand($commands, new DeleteRule((int) $this->rule->getId(), $this->viewer->get()->getId()))) {
             return null;
         }

@@ -60,6 +60,7 @@
             closeHref: modalClose,
             submitLabel: 'admin.configuration.save'|trans,
             deleteAction: path('app_admin_configuration_workflow_delete', { id: workflow.id }),
+            deleteLabel: 'admin.configuration.delete.workflow'|trans,
             deleteHelp: 'admin.configuration.workflows.delete_help'|trans,
             deleteRefusal: dialogRefusal ?? null,
         }) }}
@@ -119,6 +120,7 @@
             closeHref: modalClose,
             submitLabel: ((dialogTransition ?? null) ? 'admin.configuration.save' : 'admin.configuration.create')|trans,
             deleteAction: (dialogTransition ?? null) ? path('app_admin_configuration_transition_delete', { id: workflow.id, key: dialogTransition.id }) : null,
+            deleteLabel: 'admin.configuration.delete.transition'|trans,
             deleteHelp: 'admin.configuration.action.delete_help'|trans,
             size: 'lg',
         }) }}

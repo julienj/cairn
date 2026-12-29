@@ -55,7 +55,6 @@ issue:
         added: 'Liée à %key%.'
         remove: Retirer le lien
         remove_confirm: Retirer ce lien ?
-        remove_yes: Retirer
         removed: Lien retiré.
         refused:
             not_found: 'Aucune demande %key% visible pour vous.'
@@ -179,7 +178,6 @@ issue:
         edit: Modifier le commentaire
         delete: Supprimer le commentaire
         delete_confirm: Supprimer ce commentaire ? Son texte restera dans l'historique.
-        delete_yes: Supprimer
         deleted: Commentaire supprimé.
         make_public: Rendre visible pour les externes
         make_public_confirm: Rendre ce commentaire visible pour les externes ? Ils pourront le lire, avec ses fichiers, et ceux qui suivent la demande seront notifiés.
@@ -321,6 +319,7 @@ issue:
 action:
     close: Fermer
     remove: Retirer
+    cancel: Annuler
 
 panel:
     see_all: Tout voir
@@ -502,7 +501,8 @@ attachment:
     title: Fichiers
     add: Ajouter
     attach: Joindre un fichier
-    remove: Retirer
+    remove: Retirer le fichier
+    remove_confirm: 'Retirer %name% définitivement ?'
     added: '%count% fichier(s) ajouté(s).'
     removed: '%name% retiré.'
     choose: Glissez des fichiers ici ou parcourez
@@ -729,7 +729,7 @@ admin:
         two_factor:
             title: Double authentification
             help: "Ce compte utilise une application d'authentification. Si la personne a perdu son téléphone, réinitialisez-la : elle se connecte avec son mot de passe et la configure de nouveau."
-            reset: Réinitialiser
+            reset: Réinitialiser le second facteur
             reset_confirm: "Réinitialiser le second facteur de %name% ?"
             reset_done: "Le second facteur de %name% a été réinitialisé."
         sign_in:
@@ -797,7 +797,13 @@ admin:
         save: 'Enregistrer'
         create: 'Créer'
         saved: 'Configuration enregistrée.'
-        delete: 'Supprimer'
+        delete:
+            place: 'Supprimer l''étape'
+            role: 'Supprimer le rôle'
+            link: 'Supprimer le type de lien'
+            field: 'Supprimer le champ'
+            workflow: 'Supprimer le workflow'
+            transition: 'Supprimer l''action'
         delete_confirm: 'Supprimer définitivement ?'
         issue_count: '{0}aucune demande|{1}1 demande|]1,Inf[ %count% demandes'
         form:
@@ -876,7 +882,7 @@ admin:
                 change: 'Modifier les choix'
                 label: 'Libellé du choix'
                 rename: 'Renommer'
-                remove: 'Retirer'
+                remove: 'Retirer le choix'
                 remove_confirm: 'Retirer « %label% » ? Les demandes qui le portent afficheront sa valeur, « %value% ».'
                 add: 'Ajouter'
                 add_placeholder: 'Un nouveau choix'
@@ -1042,6 +1048,7 @@ admin:
         launch: Lancer l'import
         resume: Reprendre
         abandon: Abandonner l'import
+        abandon_confirm: Abandonner cet import ? Il ne pourra plus être repris.
         resume_help: L'import s'est arrêté. Il reprend là où il s'est arrêté, sans rien écrire deux fois.
         stale: L'import n'avance plus depuis un moment ; le worker s'est peut-être arrêté. Vérifiez qu'il tourne, puis reprenez.
         stopped: L'import s'est arrêté
@@ -1311,7 +1318,7 @@ project:
             archive_help: Plus aucune demande ne peut y être créée ni déplacée. Celles qu'elle contient restent visibles et modifiables, par les clients aussi. Réversible.
             archived_title: Cette catégorie est archivée
             archived_help: Elle n'accepte plus de nouvelle demande. Celles qu'elle contient restent visibles et modifiables, par les clients aussi.
-            delete: Supprimer
+            delete: Supprimer la catégorie
             delete_title: Supprimer cette catégorie
             delete_help: Elle ne contient aucune demande, elle peut donc être supprimée définitivement.
             delete_confirm: Supprimer définitivement cette catégorie ?
@@ -1345,7 +1352,7 @@ project:
                 install: Installer le webhook
                 uninstall: Retirer le webhook
                 secret: Régénérer le secret
-                unlink: Délier
+                unlink: Délier le dépôt
             done:
                 install: 'Webhook installé sur %path%.'
                 uninstall: 'Webhook retiré de %path%.'
@@ -1644,7 +1651,7 @@ connected_site:
     intro: "Vous vous êtes connecté sur ces sites pour y signaler des problèmes. Déconnecter un site ne supprime rien : il vous sera simplement demandé de vous reconnecter la prochaine fois."
     connected_on: 'Connecté le %date%'
     expires_on: 'Expire le %date%'
-    disconnect: Déconnecter
+    disconnect: Déconnecter le site
     disconnect_confirm: Ce navigateur devra se reconnecter sur ce site.
     disconnected: 'Site %site% déconnecté.'
     empty: Aucun site connecté
@@ -1675,6 +1682,7 @@ release:
     empty_hint: Les versions du projet s'afficheront ici.
     empty_hint_manager: Créez-en une pour regrouper les demandes d'une livraison.
     abandon_help: Une version abandonnée ne reçoit plus de demandes ; celles qu'elle contient y restent.
+    abandon_confirm: Abandonner cette version ?
     delete: Supprimer la version
     delete_help: "{0}Une version supprimée l'est définitivement. Elle ne contient aucune demande.|{1}Une version supprimée l'est définitivement : la demande qu'elle contient n'aura plus de version.|]1,Inf[ Une version supprimée l'est définitivement : les %count% demandes qu'elle contient n'auront plus de version."
     delete_confirm: Supprimer définitivement cette version ?
@@ -1718,6 +1726,7 @@ account:
             choose: Choisir une photo
             change: Changer de photo
             remove: Retirer la photo
+            remove_confirm: "Retirer votre photo ? Vos initiales s'afficheront à la place."
             help: PNG, JPEG ou WebP, 2 Mo au plus. La photo est recadrée en carré et remplace vos initiales.
             saved: Photo enregistrée.
             removed: Photo retirée.
@@ -1821,7 +1830,7 @@ api_token:
     expired_on: 'Expiré le %date%'
     revoked_on: 'Révoqué le %date%'
     no_expiry: sans expiration
-    revoke: Révoquer
+    revoke: Révoquer le jeton
     revoke_confirm: Les programmes qui utilisent ce jeton seront refusés aussitôt. Cette action est définitive.
     revoked: 'Jeton %name% révoqué.'
     documentation: Documentation de l'API

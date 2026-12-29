@@ -22,6 +22,7 @@
         closeHref: path('app_admin_configuration_places'),
         submitLabel: (dialogPlace ? 'admin.configuration.save' : 'admin.configuration.create')|trans,
         deleteAction: dialogPlace ? path('app_admin_configuration_place_delete', { id: dialogPlace.id }) : null,
+        deleteLabel: 'admin.configuration.delete.place'|trans,
         deleteHelp: 'admin.configuration.places.delete_help'|trans,
         deleteRefusal: dialogRefusal ?? null,
     }) }}

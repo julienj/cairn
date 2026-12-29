@@ -1,6 +1,6 @@
 {% extends 'project/settings/base.html.twig' %}
 
-{# The repositories of the forges linked to the project, with their webhook installed or not; `form`, at its own address, is the dialog linking one more. A repository waiting for its webhook shows what to paste on the forge, unless the hook of the instance delivers it (`instanceHook`): there is then nothing to install; unlinking confirms in place. #}
+{# The repositories of the forges linked to the project, with their webhook installed or not; `form`, at its own address, is the dialog linking one more. A repository waiting for its webhook shows what to paste on the forge, unless the hook of the instance delivers it (`instanceHook`): there is then nothing to install; unlinking asks again in a dialog. #}
 {% block settings_title %}{{ 'nav.project.configuration.repositories'|trans }}{% endblock %}
 
 {% block settings_count %}{{ repositories|length }}{% endblock %}
@@ -62,12 +62,7 @@
                     </dl>
                     <p class="mt-2 text-xs text-muted">{{ 'project.settings.repository.deployments.help'|trans }}</p>
                 </twig:Ui:Disclosure>
-                <twig:Ui:Disclosure :closedLabel="'project.settings.repository.action.unlink'|trans" :openLabel="'issue.edit.cancel'|trans" class="mt-3">
-                    <twig:Ui:Callout tone="danger" size="sm" class="mt-2 flex flex-wrap items-center gap-2" role="alertdialog">
-                        <span class="flex-1">{{ 'project.settings.repository.unlink_confirm'|trans }}</span>
-                        {{ include('project/settings/_repository_action.html.twig', { action: 'unlink', variant: 'danger', icon: 'trash-2' }) }}
-                    </twig:Ui:Callout>
-                </twig:Ui:Disclosure>
+                <div class="mt-3">{{ include('project/settings/_repository_action.html.twig', { action: 'unlink', variant: 'danger', icon: 'trash-2', confirm: 'project.settings.repository.unlink_confirm'|trans }) }}</div>
             </section>
         {% else %}
             <twig:Ui:EmptyState :title="'project.settings.repository.empty'|trans" icon="git-branch" bordered>{{ 'project.settings.repository.empty_hint'|trans }}</twig:Ui:EmptyState>

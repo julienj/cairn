@@ -233,7 +233,7 @@ final class TemplateController extends AbstractController
     }
 
     /**
-     * Deletes the template, confirmed in place on its settings: no
+     * Deletes the template, once its button asked again on its settings: no
      * project loses anything.
      */
     #[Route('/{template}/delete', name: 'app_admin_template_delete', requirements: ['template' => '\d+'], methods: ['POST'])]

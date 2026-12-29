@@ -78,7 +78,7 @@ final class RuleFormTest extends KernelTestCase
         self::assertSame('Thank the author', $this->rules()[0]->getName());
 
         $component = $this->component($this->rules()[0]);
-        self::assertStringContainsString('Delete this rule?', (string) $component->call('confirmDelete')->render());
+        self::assertStringContainsString('Delete this rule?', (string) $component->render(), 'the button asks again');
         $component->call('delete');
         self::assertSame([], $this->rules());
     }

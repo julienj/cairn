@@ -31,7 +31,7 @@ use Symfony\UX\TwigComponent\Attribute\PostMount;
  * The roles a project template gives to teams on the projects made from
  * it: a team is picked and given a role among those it may hold (none of
  * the internal-only ones for an external team), a role is changed, an
- * access taken back after a confirmation in place. The rules are
+ * access taken back once its button asked again. The rules are
  * GrantTemplateTeamAccess's; a refusal is shown in place. For the
  * administration, which the component checks each time it is drawn.
  */
@@ -182,15 +182,14 @@ final class TeamAccesses
     }
 
     #[LiveAction]
-    public function revoke(CommandBus $commands): void
+    public function revoke(CommandBus $commands, #[LiveArg] int $access): void
     {
         $this->error = null;
-        $current = null !== $this->revoking ? $this->accesses->find($this->revoking) : null;
+        $current = $this->accesses->find($access);
         // An access of another template is not this page's to take back.
         if (null !== $current && $current->getTemplate() === $this->template && $this->tryCommand($commands, new RevokeTemplateTeamAccess((int) $current->getId()))) {
             $this->done('admin.access.revoked');
         }
-        $this->revoking = null;
     }
 
     /**

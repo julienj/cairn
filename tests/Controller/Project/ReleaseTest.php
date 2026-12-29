@@ -68,7 +68,7 @@ final class ReleaseTest extends WebTestCase
         $this->signInAs('thomas.girard@cairn.test');
         $this->client->request('GET', '/MD/SPT/releases');
         self::assertResponseIsSuccessful();
-        self::assertSelectorNotExists('[role="dialog"]');
+        self::assertSelectorNotExists('turbo-frame#modal [role="dialog"]');
         $this->client->clickLink('New release');
         self::assertRouteSame('app_project_release_new');
         self::assertSelectorExists('turbo-frame#modal form[action="/MD/SPT/releases/new"]', 'loaded over the list, the form is still sent to the dialog');
@@ -83,7 +83,7 @@ final class ReleaseTest extends WebTestCase
         self::assertSame('2026-11-20', $release->getPlannedOn()?->format('Y-m-d'));
 
         $this->client->followRedirect();
-        self::assertSelectorNotExists('[role="dialog"]');
+        self::assertSelectorNotExists('turbo-frame#modal [role="dialog"]');
         $this->client->clickLink('New release');
         $this->client->submitForm('Create the release', ['release[name]' => '2.5.0']);
         self::assertResponseStatusCodeSame(422);
@@ -131,7 +131,7 @@ final class ReleaseTest extends WebTestCase
         $this->signInAs('thomas.girard@cairn.test');
 
         $this->client->request('GET', \sprintf('/MD/SPT/releases/%d', $release->getId()));
-        self::assertSelectorTextContains('[role="dialog"]', 'the 2 issues it holds will have no release');
+        self::assertSelectorExists('[role="dialog"] button[data-confirm*="the 2 issues it holds will have no release"]', 'the button that deletes asks again, saying what goes with it');
 
         $this->client->submitForm('Delete the release');
         self::assertResponseRedirects('/MD/SPT/releases');

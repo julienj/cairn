@@ -1,0 +1,4 @@
+component: Ui:Confirm
+variants:
+    waiting: { args: { open: false } }
+    asking: { args: { open: true, title: Delete the release, message: 'A deleted release is gone for good: the 3 issues it holds will have no release.', label: Delete the release } }

@@ -215,13 +215,12 @@ final class Grants
     }
 
     #[LiveAction]
-    public function revoke(CommandBus $commands): void
+    public function revoke(CommandBus $commands, #[LiveArg] int $access): void
     {
         $this->error = null;
-        if (null !== $this->revoking && $this->tryCommand($commands, new RevokeMembership($this->revoking))) {
+        if ($this->tryCommand($commands, new RevokeMembership($access))) {
             $this->done('admin.access.revoked');
         }
-        $this->revoking = null;
     }
 
     /**

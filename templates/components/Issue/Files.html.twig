@@ -18,7 +18,7 @@
                                 :href="attachment_url(file)">
                 <twig:block name="actions">
                     {% if filesCanEdit %}
-                        <twig:Ui:IconButton icon="x" size="sm" :label="'attachment.remove'|trans" class="-mr-1" data-action="live#action" data-live-action-param="remove" data-live-uuid-param="{{ file.uuid.toRfc4122 }}" data-live-name-param="{{ file.filename }}" />
+                        <twig:Ui:IconButton icon="x" size="sm" :label="'attachment.remove'|trans" class="-mr-1" data-action="live#action" data-live-action-param="remove" data-live-uuid-param="{{ file.uuid.toRfc4122 }}" data-live-name-param="{{ file.filename }}" data-confirm="{{ 'attachment.remove_confirm'|trans({ '%name%': file.filename }) }}" />
                     {% endif %}
                 </twig:block>
             </twig:Ui:Attachment>

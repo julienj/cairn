@@ -46,10 +46,6 @@ final class Members
     #[LiveProp(writable: true)]
     public ?int $newUserId = null;
 
-    /** The member, a user id, whose removal waits for a confirmation. */
-    #[LiveProp(writable: true)]
-    public ?int $removing = null;
-
     /** @var list<TeamMember>|null read once per render */
     private ?array $loadedMembers = null;
 
@@ -120,24 +116,11 @@ final class Members
     }
 
     #[LiveAction]
-    public function confirmRemove(#[LiveArg] int $user): void
+    public function remove(CommandBus $commands, #[LiveArg] int $user): void
     {
-        $this->removing = $user;
-    }
-
-    #[LiveAction]
-    public function cancelRemove(): void
-    {
-        $this->removing = null;
-    }
-
-    #[LiveAction]
-    public function remove(CommandBus $commands): void
-    {
-        if (null !== $this->removing && $this->tryCommand($commands, new RemoveTeamMember((int) $this->team->getId(), $this->removing))) {
+        if ($this->tryCommand($commands, new RemoveTeamMember((int) $this->team->getId(), $user))) {
             $this->done('admin.team.members.removed');
         }
-        $this->removing = null;
     }
 
     private function done(string $message): void

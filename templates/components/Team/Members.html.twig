@@ -1,4 +1,4 @@
-{# The members of a team, one row per person; taking one out asks for a confirmation in place. The administration adds with a form closing the list, picking a person in a searchable list: internal users only when the team is internal. #}
+{# The members of a team, one row per person; taking one out asks again in a dialog. The administration adds with a form closing the list, picking a person in a searchable list: internal users only when the team is internal. #}
 {% set membersList = this.members %}
 <section {{ attributes }} class="rounded-lg border border-line bg-surface" data-loading="addClass(opacity-60)">
     {% if error %}
@@ -16,18 +16,9 @@
                             <twig:block name="badges">{% if not membersUser.active %}<twig:Ui:Badge tone="gray" size="sm">{{ 'admin.user.state.deactivated'|trans }}</twig:Ui:Badge>{% endif %}</twig:block>
                         </twig:User:Identity>
                         <span class="hover-actions flex shrink-0 items-center justify-end gap-1">
-                            <twig:Ui:IconButton icon="x" tone="danger" :label="'admin.team.members.remove'|trans" data-action="live#action" data-live-action-param="confirmRemove" data-live-user-param="{{ membersUser.id }}" />
+                            <twig:Ui:IconButton icon="x" tone="danger" :label="'admin.team.members.remove'|trans" data-action="live#action" data-live-action-param="remove" data-live-user-param="{{ membersUser.id }}" data-confirm="{{ 'admin.team.members.remove_confirm'|trans({ '%name%': membersUser.fullName }) }}" />
                         </span>
                     </div>
-                    {% if removing == membersUser.id %}
-                        <div class="mt-2 flex flex-wrap items-center gap-2 rounded-md border border-red-line bg-red-soft px-3 py-2 text-sm text-red" role="alertdialog">
-                            <span>{{ 'admin.team.members.remove_confirm'|trans({ '%name%': membersUser.fullName }) }}</span>
-                            <span class="ml-auto flex items-center gap-2">
-                                <twig:Ui:Button variant="danger" size="sm" data-action="live#action" data-live-action-param="remove" data-loading="addAttribute(disabled)">{{ 'admin.team.members.remove'|trans }}</twig:Ui:Button>
-                                <twig:Ui:Button variant="ghost" size="sm" data-action="live#action" data-live-action-param="cancelRemove">{{ 'admin.cancel'|trans }}</twig:Ui:Button>
-                            </span>
-                        </div>
-                    {% endif %}
                 </li>
             {% endfor %}
         </ul>

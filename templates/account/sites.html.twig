@@ -4,7 +4,7 @@
 
 {% block page_intro %}{{ 'connected_site.intro'|trans }}{% endblock %}
 
-{# The sites the signed-in user linked their account on through the widget (`tokens`, those that still hold): one line per browser, the site as people name it, its project, since when and until when, and the way to take the account back, confirmed in place. #}
+{# The sites the signed-in user linked their account on through the widget (`tokens`, those that still hold): one line per browser, the site as people name it, its project, since when and until when, and the way to take the account back, asked again in a dialog. #}
 {% block content %}
     <twig:Ui:Panel :title="'connected_site.title'|trans" :count="tokens|length">
         <ul class="divide-y divide-line-subtle">
@@ -19,15 +19,10 @@
                         {{ token.site.project.workspace.name }} · {{ token.site.project.name }}
                         · {{ 'connected_site.connected_on'|trans({ '%date%': token.createdAt|format_date('short') }) }}
                     </p>
-                    <twig:Ui:Disclosure :closedLabel="'connected_site.disconnect'|trans" :openLabel="'issue.edit.cancel'|trans" class="mt-1.5 pl-6">
-                        <twig:Ui:Callout tone="danger" size="sm" class="mt-2 flex flex-wrap items-center gap-2" role="alertdialog">
-                            <span class="flex-1">{{ 'connected_site.disconnect_confirm'|trans }}</span>
-                            <form method="post" action="{{ path('app_account_site_disconnect', { token: token.id }) }}">
-                                <input type="hidden" name="_token" value="{{ csrf_token('submit') }}" data-controller="csrf-protection">
-                                <twig:Ui:Button type="submit" size="sm" variant="danger" icon="log-out">{{ 'connected_site.disconnect'|trans }}</twig:Ui:Button>
-                            </form>
-                        </twig:Ui:Callout>
-                    </twig:Ui:Disclosure>
+                    <form method="post" action="{{ path('app_account_site_disconnect', { token: token.id }) }}" class="mt-1.5 pl-6">
+                        <input type="hidden" name="_token" value="{{ csrf_token('submit') }}" data-controller="csrf-protection">
+                        <twig:Ui:Button type="submit" data-confirm="{{ 'connected_site.disconnect_confirm'|trans }}" size="sm" variant="danger" icon="log-out">{{ 'connected_site.disconnect'|trans }}</twig:Ui:Button>
+                    </form>
                 </li>
             {% else %}
                 <li><twig:Ui:EmptyState :title="'connected_site.empty'|trans" icon="globe">{{ 'connected_site.empty_hint'|trans }}</twig:Ui:EmptyState></li>

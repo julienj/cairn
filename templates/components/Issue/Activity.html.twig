@@ -64,7 +64,7 @@
                                 {% if entryComment.private %}<twig:Ui:Badge tone="amber" size="sm" icon="lock" class="shrink-0" title="{{ 'issue.comment.private_help'|trans }}">{{ 'issue.comment.private'|trans }}</twig:Ui:Badge>{% endif %}
                                 {% if entryComment.editedAt %}<span class="truncate italic text-faint">{{ 'issue.comment.edited'|trans({ '%date%': entryComment.editedAt|format_datetime('short', 'short') }) }}</span>{% endif %}
                                 <span class="flex-1"></span>
-                                {% if editingCommentId != entryComment.id and deletingCommentId != entryComment.id %}
+                                {% if editingCommentId != entryComment.id %}
                                     <span class="hover-actions -my-1.5 flex shrink-0 items-center" data-controller="clipboard" data-clipboard-text-value="#{{ commentAnchor }}">
                                         <twig:Ui:CopyButton icon="link" size="sm" :label="'issue.comment.copy_link'|trans" :copiedLabel="'issue.comment.link_copied'|trans" />
                                         {% if entryComment.id in activityVisibility %}
@@ -72,7 +72,7 @@
                                         {% endif %}
                                         {% if commentEditable %}
                                             <twig:Ui:IconButton icon="pencil" size="sm" :label="'issue.comment.edit'|trans" data-action="live#action" data-live-action-param="editComment" data-live-id-param="{{ entryComment.id }}" />
-                                            <twig:Ui:IconButton icon="trash-2" size="sm" tone="danger" :label="'issue.comment.delete'|trans" data-action="live#action" data-live-action-param="confirmDelete" data-live-id-param="{{ entryComment.id }}" />
+                                            <twig:Ui:IconButton icon="trash-2" size="sm" tone="danger" :label="'issue.comment.delete'|trans" data-action="live#action" data-live-action-param="deleteComment" data-live-id-param="{{ entryComment.id }}" data-confirm="{{ 'issue.comment.delete_confirm'|trans }}" />
                                         {% endif %}
                                     </span>
                                 {% endif %}
@@ -109,15 +109,6 @@
                                     </div>
                                 </form>
                             {% else %}
-                            {% if deletingCommentId == entryComment.id %}
-                                <div class="mt-2 flex flex-wrap items-center gap-2 rounded-md border border-red-line bg-red-soft px-3 py-2 text-sm text-red" role="alertdialog">
-                                    <span>{{ 'issue.comment.delete_confirm'|trans }}</span>
-                                    <span class="ml-auto flex items-center gap-2">
-                                        <twig:Ui:Button variant="danger" size="sm" data-action="live#action" data-live-action-param="deleteComment" data-loading="addAttribute(disabled)">{{ 'issue.comment.delete_yes'|trans }}</twig:Ui:Button>
-                                        <twig:Ui:Button variant="ghost" size="sm" data-action="live#action" data-live-action-param="cancelDelete">{{ 'issue.edit.cancel'|trans }}</twig:Ui:Button>
-                                    </span>
-                                </div>
-                            {% endif %}
                             <div class="prose prose-sm mt-1.5 max-w-none">{{ entryComment.body|markdown(issue.project) }}</div>
                             {% set commentFiles = activityDetail.commentAttachments(entryComment) %}
                             {% if commentFiles is not empty %}
@@ -126,7 +117,7 @@
                                         <twig:Ui:Attachment :name="file.filename" :size="file.size" :image="file.image" :href="attachment_url(file)" class="bg-surface">
                                             <twig:block name="actions">
                                                 {% if commentEditable %}
-                                                    <twig:Ui:IconButton icon="x" size="sm" :label="'attachment.remove'|trans" class="-mr-1" data-action="live#action" data-live-action-param="removeAttachment" data-live-uuid-param="{{ file.uuid.toRfc4122 }}" data-live-name-param="{{ file.filename }}" />
+                                                    <twig:Ui:IconButton icon="x" size="sm" :label="'attachment.remove'|trans" class="-mr-1" data-action="live#action" data-live-action-param="removeAttachment" data-live-uuid-param="{{ file.uuid.toRfc4122 }}" data-live-name-param="{{ file.filename }}" data-confirm="{{ 'attachment.remove_confirm'|trans({ '%name%': file.filename }) }}" />
                                                 {% endif %}
                                             </twig:block>
                                         </twig:Ui:Attachment>

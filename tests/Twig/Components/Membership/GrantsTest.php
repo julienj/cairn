@@ -48,9 +48,8 @@ final class GrantsTest extends KernelTestCase
         $component->set('roles.'.$id, 'project_manager')->call('changeRole', ['membership' => $id]);
         self::assertSame('project_manager', $memberships->find($id)?->getRole());
 
-        $component->call('confirmRevoke', ['access' => $id]);
         self::assertStringContainsString('Revoke this access?', (string) $component->render());
-        $component->call('revoke');
+        $component->call('revoke', ['access' => $id]);
         self::assertCount(1, $memberships->findByUser($nadia));
     }
 

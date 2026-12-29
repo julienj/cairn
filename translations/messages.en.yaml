@@ -55,7 +55,6 @@ issue:
         added: 'Linked to %key%.'
         remove: Remove the link
         remove_confirm: Remove this link?
-        remove_yes: Remove
         removed: Link removed.
         refused:
             not_found: 'No issue %key% that you can see.'
@@ -179,7 +178,6 @@ issue:
         edit: Edit the comment
         delete: Delete the comment
         delete_confirm: Delete this comment? Its text stays in the history.
-        delete_yes: Delete
         deleted: Comment deleted.
         make_public: Show to external users
         make_public_confirm: Show this comment to external users? They will be able to read it, with its files, and those who follow the issue will be notified.
@@ -321,6 +319,7 @@ issue:
 action:
     close: Close
     remove: Remove
+    cancel: Cancel
 
 panel:
     see_all: See all
@@ -502,7 +501,8 @@ attachment:
     title: Files
     add: Add
     attach: Attach a file
-    remove: Remove
+    remove: Remove the file
+    remove_confirm: 'Remove %name% for good?'
     added: '%count% file(s) added.'
     removed: '%name% removed.'
     choose: Drop files here or browse
@@ -700,7 +700,7 @@ admin:
         incomplete: Choose who or where to grant access to, and the role.
         granted: Access granted.
         changed: Role changed.
-        revoke: Revoke access
+        revoke: Revoke the access
         revoke_confirm: Revoke this access?
         revoked: Access revoked.
         no_one_matches: "No account and no team match."
@@ -729,7 +729,7 @@ admin:
         two_factor:
             title: Two-factor authentication
             help: 'This account uses an authentication app. If the person lost their phone, reset it: they sign in with their password and set it up again.'
-            reset: Reset
+            reset: Reset the second factor
             reset_confirm: 'Reset the second factor of %name%?'
             reset_done: 'The second factor of %name% was reset.'
         sign_in:
@@ -797,7 +797,13 @@ admin:
         save: 'Save'
         create: 'Create'
         saved: 'Configuration saved.'
-        delete: 'Delete'
+        delete:
+            place: 'Delete the step'
+            role: 'Delete the role'
+            link: 'Delete the link type'
+            field: 'Delete the field'
+            workflow: 'Delete the workflow'
+            transition: 'Delete the action'
         delete_confirm: 'Delete for good?'
         issue_count: '{0}no issue|{1}1 issue|]1,Inf[ %count% issues'
         form:
@@ -876,7 +882,7 @@ admin:
                 change: 'Change the choices'
                 label: 'Label of the choice'
                 rename: 'Rename'
-                remove: 'Take out'
+                remove: 'Take the choice out'
                 remove_confirm: 'Take "%label%" out? The issues that hold it will show its value, "%value%".'
                 add: 'Add'
                 add_placeholder: 'A new choice'
@@ -1042,6 +1048,7 @@ admin:
         launch: Launch the import
         resume: Resume
         abandon: Abandon the import
+        abandon_confirm: Abandon this import? It cannot be resumed afterwards.
         resume_help: The import stopped. It resumes where it stopped, without writing anything twice.
         stale: The import has not moved for a while; the worker may have stopped. Check that it runs, then resume.
         stopped: The import stopped
@@ -1311,7 +1318,7 @@ project:
             archive_help: No issue can be created in it or moved to it any more. Those it holds stay visible and can still be changed, by clients too. Reversible.
             archived_title: This category is archived
             archived_help: It takes no new issue. Those it holds stay visible and can still be changed, by clients too.
-            delete: Delete
+            delete: Delete the category
             delete_title: Delete this category
             delete_help: It holds no issue, so it can be deleted for good.
             delete_confirm: Delete this category for good?
@@ -1345,7 +1352,7 @@ project:
                 install: Install the webhook
                 uninstall: Remove the webhook
                 secret: Regenerate the secret
-                unlink: Unlink
+                unlink: Unlink the repository
             done:
                 install: 'Webhook installed on %path%.'
                 uninstall: 'Webhook removed from %path%.'
@@ -1644,7 +1651,7 @@ connected_site:
     intro: "You signed in on these sites to report problems from them. Disconnecting a site deletes nothing: you will simply be asked to sign in again there next time."
     connected_on: 'Connected on %date%'
     expires_on: 'Expires on %date%'
-    disconnect: Disconnect
+    disconnect: Disconnect the site
     disconnect_confirm: This browser will have to sign in again on this site.
     disconnected: 'Site %site% disconnected.'
     empty: No connected site
@@ -1675,6 +1682,7 @@ release:
     empty_hint: The releases of the project will show here.
     empty_hint_manager: Create one to gather the issues of a delivery.
     abandon_help: An abandoned release takes no more issues; those it holds stay in it.
+    abandon_confirm: Abandon this release?
     delete: Delete the release
     delete_help: '{0}A deleted release is gone for good. It holds no issue.|{1}A deleted release is gone for good: the issue it holds will have no release.|]1,Inf[ A deleted release is gone for good: the %count% issues it holds will have no release.'
     delete_confirm: Delete this release for good?
@@ -1717,7 +1725,8 @@ account:
             title: Picture
             choose: Choose a picture
             change: Change picture
-            remove: Remove picture
+            remove: Remove the picture
+            remove_confirm: "Remove your picture? Your initials will show instead."
             help: PNG, JPEG or WebP, 2 MB at most. The picture is cropped to a square and replaces your initials.
             saved: Picture saved.
             removed: Picture removed.
@@ -1821,7 +1830,7 @@ api_token:
     expired_on: 'Expired on %date%'
     revoked_on: 'Revoked on %date%'
     no_expiry: no expiry
-    revoke: Revoke
+    revoke: Revoke the token
     revoke_confirm: The programs using this token will be refused at once. This cannot be undone.
     revoked: 'Token %name% revoked.'
     documentation: API documentation

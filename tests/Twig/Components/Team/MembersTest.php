@@ -48,9 +48,8 @@ final class MembersTest extends KernelTestCase
         self::assertNotNull($component->getDispatchedBrowserEvent($component->render(), 'toast:show'));
         self::assertSame(['Nadia Benali', 'Marc Petit'], $this->namesOf($team));
 
-        $component->call('confirmRemove', ['user' => $nadia->getId()]);
         self::assertStringContainsString('Remove Nadia Benali from the team?', (string) $component->render());
-        $component->call('remove');
+        $component->call('remove', ['user' => $nadia->getId()]);
 
         self::assertSame(['Marc Petit'], $this->namesOf($team));
     }

@@ -86,10 +86,6 @@ final class OfProject
     /** @var array<int, Membership>|null read once per render, `align()` forgets it */
     private ?array $loadedInherited = null;
 
-    /** The access of a team whose removal waits for a confirmation. */
-    #[LiveProp(writable: true)]
-    public ?int $revokingTeam = null;
-
     /** @var array<string, list<Membership>>|null read once per render, `align()` forgets it */
     private ?array $loadedCandidates = null;
 
@@ -474,31 +470,18 @@ final class OfProject
         }
     }
 
-    #[LiveAction]
-    public function confirmRevokeTeam(#[LiveArg] int $access): void
-    {
-        $this->revokingTeam = $access;
-    }
-
-    #[LiveAction]
-    public function cancelRevokeTeam(): void
-    {
-        $this->revokingTeam = null;
-    }
-
     /**
-     * Takes back the role it gave a team, confirmed in place.
+     * Takes back the role it gave a team, once its button asked again.
      */
     #[LiveAction]
-    public function revokeTeam(CommandBus $commands): void
+    public function revokeTeam(CommandBus $commands, #[LiveArg] int $access): void
     {
         $this->error = null;
-        $access = null !== $this->revokingTeam ? $this->teamAccesses->find($this->revokingTeam) : null;
+        $current = $this->teamAccesses->find($access);
         // only what the project gave is taken back from its page
-        if (null !== $access && $access->getProject()?->getId() === $this->project->getId() && $this->tryCommand($commands, new RevokeTeamAccess($this->revokingTeam, $this->actorId()))) {
+        if (null !== $current && $current->getProject()?->getId() === $this->project->getId() && $this->tryCommand($commands, new RevokeTeamAccess($access, $this->actorId()))) {
             $this->done('admin.access.revoked');
         }
-        $this->revokingTeam = null;
     }
 
     /**
@@ -535,15 +518,14 @@ final class OfProject
     }
 
     #[LiveAction]
-    public function revoke(CommandBus $commands): void
+    public function revoke(CommandBus $commands, #[LiveArg] int $access): void
     {
         $this->error = null;
-        $membership = null !== $this->revoking ? $this->memberships->find($this->revoking) : null;
+        $membership = $this->memberships->find($access);
         // only what the project gave is taken back from its page
-        if (null !== $membership && $membership->getProject()?->getId() === $this->project->getId() && $this->tryCommand($commands, new RevokeMembership((int) $this->revoking, $this->actorId()))) {
+        if (null !== $membership && $membership->getProject()?->getId() === $this->project->getId() && $this->tryCommand($commands, new RevokeMembership($access, $this->actorId()))) {
             $this->done('admin.access.revoked');
         }
-        $this->revoking = null;
     }
 
     private function actorId(): ?int

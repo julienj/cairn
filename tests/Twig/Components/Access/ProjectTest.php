@@ -100,9 +100,8 @@ final class ProjectTest extends KernelTestCase
         self::assertNotNull($access);
 
         // and what the project gave is taken back, after a confirmation: the team is back under what it inherits
-        $render = (string) $component->call('confirmRevokeTeam', ['access' => $access->getId()])->render();
-        self::assertStringContainsString('role="alertdialog"', $render);
-        $render = (string) $component->call('revokeTeam')->render();
+        self::assertStringContainsString('data-confirm="Revoke this access?"', (string) $component->render(), 'the button asks again');
+        $render = (string) $component->call('revokeTeam', ['access' => $access->getId()])->render();
         self::assertStringContainsString(\sprintf('data-team="%d"', $hosting->getId()), self::section($render, 'developer'));
         self::assertNull(self::getContainer()->get(TeamAccessRepository::class)->findOne($hosting, $this->scene->shop));
     }
@@ -255,7 +254,7 @@ final class ProjectTest extends KernelTestCase
         self::assertStringContainsString(\sprintf('data-team="%d"', $hosting->getId()), $managers, 'under the role its members have here');
         self::assertStringNotContainsString(\sprintf('data-team="%d"', $hosting->getId()), self::section($render, 'developer'));
         self::assertStringContainsString('&quot;Developer&quot; given here, without effect', $managers, 'what the project gave is said, as for a person');
-        self::assertMatchesRegularExpression(\sprintf('/confirmRevokeTeam"[^>]*data-live-access-param="%d"/', $access->getId()), $managers, 'and may be taken back');
+        self::assertMatchesRegularExpression(\sprintf('/"revokeTeam"[^>]*data-live-access-param="%d"/', $access->getId()), $managers, 'and may be taken back');
     }
 
     public function testWhoGivesUpTheirOwnAccessIsDrawnUnderWhatIsLeftAtOnce(): void
@@ -270,8 +269,7 @@ final class ProjectTest extends KernelTestCase
         self::assertStringContainsString(\sprintf('data-user="%d"', $lea->getId()), self::section((string) $component->render(), 'project_manager'));
 
         // the answer to the action itself: her next request is refused, she manages the members no more
-        $component->call('confirmRevoke', ['access' => $own->getId()]);
-        $render = (string) $component->call('revoke')->response()->getContent();
+        $render = (string) $component->call('revoke', ['access' => $own->getId()])->response()->getContent();
         self::assertStringContainsString(\sprintf('data-user="%d"', $lea->getId()), self::section($render, 'developer'), 'her role is read again after the command (AccessControlResetter), not remembered from before it');
         self::assertStringNotContainsString(\sprintf('data-user="%d"', $lea->getId()), self::section($render, 'project_manager'));
     }
@@ -366,7 +364,7 @@ final class ProjectTest extends KernelTestCase
         self::assertStringContainsString(\sprintf('data-user="%d"', $nadia->getUser()->getId()), $managers, 'she stands under the role she has there');
         self::assertStringContainsString('through the team Leads', $managers, 'with where it came from');
         self::assertStringContainsString('&quot;Developer&quot; given here, without effect', $managers, 'and what the project gave her, which may be taken back');
-        self::assertMatchesRegularExpression(\sprintf('/confirmRevoke"[^>]*data-live-access-param="%d"/', $nadia->getId()), $managers);
+        self::assertMatchesRegularExpression(\sprintf('/"revoke"[^>]*data-live-access-param="%d"/', $nadia->getId()), $managers);
     }
 
     public function testWhatTheProjectGaveIsStillChangedWhenATeamGivesMore(): void

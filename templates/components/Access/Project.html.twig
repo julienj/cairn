@@ -86,12 +86,9 @@
                                 {% endif %}
                                 {# The project invites its own members again, not those of the workspace (InviteUser). #}
                                 {% if accessPending and accessOwn %}<twig:Ui:Dropdown:Item icon="send" data-action="live#action dropdown#close" data-live-action-param="resend" data-live-user-param="{{ accessUser.id }}"><span class="min-w-0 flex-1 truncate">{{ 'project.access.resend'|trans }}</span></twig:Ui:Dropdown:Item>{% endif %}
-                                {% if accessOwn %}<twig:Ui:Dropdown:Item icon="x" class="text-red" data-action="live#action dropdown#close" data-live-action-param="confirmRevoke" data-live-access-param="{{ accessOwn.id }}"><span class="min-w-0 flex-1 truncate">{{ 'admin.access.revoke'|trans }}</span></twig:Ui:Dropdown:Item>{% endif %}
+                                {% if accessOwn %}<twig:Ui:Dropdown:Item icon="x" class="text-red" data-action="live#action dropdown#close" data-live-action-param="revoke" data-confirm="{{ 'admin.access.revoke_confirm'|trans }}" data-live-access-param="{{ accessOwn.id }}"><span class="min-w-0 flex-1 truncate">{{ 'admin.access.revoke'|trans }}</span></twig:Ui:Dropdown:Item>{% endif %}
                             </twig:Ui:RowMenu>
                         </div>
-                        {% if accessOwn and revoking == accessOwn.id %}
-                            {{ include('components/_revoke_confirm.html.twig') }}
-                        {% endif %}
                     </li>
                 {% else %}
                     {% set accessTeam = row.team %}
@@ -109,12 +106,9 @@
                                         </twig:Ui:Dropdown:Item>
                                     {% endfor %}
                                 </twig:block>
-                                {% if row.own %}<twig:Ui:Dropdown:Item icon="x" class="text-red" data-action="live#action dropdown#close" data-live-action-param="confirmRevokeTeam" data-live-access-param="{{ row.own.id }}"><span class="min-w-0 flex-1 truncate">{{ 'admin.access.revoke'|trans }}</span></twig:Ui:Dropdown:Item>{% endif %}
+                                {% if row.own %}<twig:Ui:Dropdown:Item icon="x" class="text-red" data-action="live#action dropdown#close" data-live-action-param="revokeTeam" data-confirm="{{ 'admin.access.revoke_confirm'|trans }}" data-live-access-param="{{ row.own.id }}"><span class="min-w-0 flex-1 truncate">{{ 'admin.access.revoke'|trans }}</span></twig:Ui:Dropdown:Item>{% endif %}
                             </twig:Ui:RowMenu>
                         </div>
-                        {% if row.own and revokingTeam == row.own.id %}
-                            {{ include('components/_revoke_confirm.html.twig', { revokeAction: 'revokeTeam', cancelAction: 'cancelRevokeTeam' }) }}
-                        {% endif %}
                     </li>
                 {% endif %}
             {% endfor %}

@@ -66,7 +66,7 @@ final class BudgetTest extends WebTestCase
         self::assertSame(4410, $budget->getVolume(), 'ten days and a half, in minutes');
         self::assertResponseRedirects('/MD/SPT/budgets', null, 'a new budget shows with the others');
         $this->client->followRedirect();
-        self::assertSelectorNotExists('[role="dialog"]');
+        self::assertSelectorNotExists('turbo-frame#modal [role="dialog"]');
         self::assertSelectorTextContains(\sprintf('main #budget-%d', $budget->getId()), 'Order 2026-01');
         self::assertSelectorTextContains(\sprintf('main #budget-%d', $budget->getId()), '10.5 d');
 
@@ -196,7 +196,7 @@ final class BudgetTest extends WebTestCase
 
         $this->client->request('GET', $page);
         $this->client->click($this->client->getCrawler()->filter('main a[aria-label="Edit"]')->link());
-        self::assertSelectorTextContains('[role="dialog"]', 'A closed budget is deleted with all of its lines');
+        self::assertSelectorExists('[role="dialog"] button[data-confirm*="A closed budget is deleted with all of its lines"]', 'the button that deletes asks again, saying what goes with it');
         $this->client->submitForm('Delete the budget');
         self::assertResponseRedirects('/MD/SPT/budgets', null, 'its page is gone: back to the budgets');
         $this->client->followRedirect();

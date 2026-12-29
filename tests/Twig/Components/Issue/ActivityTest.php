@@ -238,6 +238,7 @@ final class ActivityTest extends KernelTestCase
         $remove = \sprintf('data-live-action-param="removeAttachment" data-live-uuid-param="%s"', $activity->pending[0]);
         $claire->set('body', 'Here is the quote.')->call('submit');
         self::assertStringContainsString($remove, (string) $claire->render());
+        self::assertStringContainsString('data-live-name-param="quote.pdf" data-confirm="Remove quote.pdf for good?"', (string) $claire->render(), 'a file is gone for good: its button asks again');
 
         $render = (string) $this->activity('nadia.benali@cairn.test')->render();
         self::assertStringContainsString('quote.pdf', $render);
@@ -283,10 +284,9 @@ final class ActivityTest extends KernelTestCase
         $body = 'To delete, sent by mistake.';
         $id = $this->postedComment($component, $body);
 
-        $component->call('confirmDelete', ['id' => $id]);
         self::assertStringContainsString('Delete this comment?', (string) $component->render());
 
-        $component->call('deleteComment');
+        $component->call('deleteComment', ['id' => $id]);
         $render = $component->render();
 
         self::assertNull($this->reloadedComment($id));
@@ -374,7 +374,7 @@ final class ActivityTest extends KernelTestCase
 
         $paul = (string) $this->activity('paul.roussel@maison-dupont.test')->render();
         self::assertStringNotContainsString('data-live-action-param="editComment"', $paul);
-        self::assertStringNotContainsString('data-live-action-param="confirmDelete"', $paul);
+        self::assertStringNotContainsString('data-live-action-param="deleteComment"', $paul);
     }
 
     public function testEachCommentHasItsOwnAddressThatItsDateLinksTo(): void

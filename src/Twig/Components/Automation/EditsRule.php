@@ -18,7 +18,6 @@ use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\Form\FormInterface;
 use Symfony\UX\LiveComponent\Attribute\LiveAction;
 use Symfony\UX\LiveComponent\Attribute\LiveArg;
-use Symfony\UX\LiveComponent\Attribute\LiveProp;
 use Symfony\UX\LiveComponent\ComponentWithFormTrait;
 
 /**
@@ -34,10 +33,6 @@ use Symfony\UX\LiveComponent\ComponentWithFormTrait;
 trait EditsRule
 {
     use ComponentWithFormTrait;
-
-    /** Whether the deletion waits for its confirmation. */
-    #[LiveProp]
-    public bool $deleting = false;
 
     private ?RuleContext $loadedContext = null;
 
@@ -89,18 +84,6 @@ trait EditsRule
     public function removeAction(#[LiveArg] int $index): void
     {
         $this->removeRow('actions', $index);
-    }
-
-    #[LiveAction]
-    public function confirmDelete(): void
-    {
-        $this->deleting = true;
-    }
-
-    #[LiveAction]
-    public function cancelDelete(): void
-    {
-        $this->deleting = false;
     }
 
     /**

@@ -42,6 +42,7 @@
         closeHref: path('app_admin_configuration_roles'),
         submitLabel: (dialogRole ? 'admin.configuration.save' : 'admin.configuration.create')|trans,
         deleteAction: dialogRole ? path('app_admin_configuration_role_delete', { id: dialogRole.id }) : null,
+        deleteLabel: 'admin.configuration.delete.role'|trans,
         deleteHelp: 'admin.configuration.roles.delete_help'|trans,
         deleteRefusal: dialogRefusal ?? null,
     }) }}

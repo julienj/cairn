@@ -21,7 +21,7 @@
                     {% if user.avatar %}
                         <form method="post" action="{{ path('app_account_avatar') }}">
                             <input type="hidden" name="_token" value="{{ csrf_token('submit') }}" data-controller="csrf-protection">
-                            <twig:Ui:Button type="submit" variant="ghost" icon="trash-2">{{ 'account.profile.picture.remove'|trans }}</twig:Ui:Button>
+                            <twig:Ui:Button type="submit" variant="ghost" icon="trash-2" data-confirm="{{ 'account.profile.picture.remove_confirm'|trans }}">{{ 'account.profile.picture.remove'|trans }}</twig:Ui:Button>
                         </form>
                     {% endif %}
                 </div>

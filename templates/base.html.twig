@@ -17,10 +17,11 @@
     </head>
     <body class="min-h-screen bg-canvas text-body text-sm antialiased" data-controller="platform first-error">
         {% block body %}{% endblock %}
-        {# Drawn once for every page: the tooltip, the figure a picture opens in, and the button that copies a code block. #}
+        {# Drawn once for every page: the tooltip, the figure a picture opens in, the button that copies a code block, and the dialog that asks again before something is lost (last, so over a dialog of the page). #}
         <twig:Ui:Tooltip />
         <twig:Ui:Lightbox />
         <twig:Ui:CodeCopy />
+        <twig:Ui:Confirm />
         {# The flash messages of the session, as toasts; a layout without a session (the widget) draws the toaster alone. #}
         {% block toasts %}
             <twig:Ui:Toaster>
