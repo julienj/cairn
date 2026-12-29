@@ -30,6 +30,9 @@ final class JournalEntry
      */
     public ?Issue $linked = null;
 
+    /** @var list<string> the words of the items ticked in a row, of which the entry is the last (TimelineEntry::$tasks) */
+    public array $tasks = [];
+
     public function __construct(
         private readonly JournalLabelExtension $labels,
         private readonly AccessControl $access,
@@ -44,7 +47,7 @@ final class JournalEntry
      */
     public function getParts(): array
     {
-        return $this->labels->parts($this->entry);
+        return \count($this->tasks) > 1 ? $this->labels->taskParts($this->entry, $this->tasks) : $this->labels->parts($this->entry);
     }
 
     /** The icon that tells, on the line of the thread, what kind of change this was. */

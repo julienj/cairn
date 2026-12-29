@@ -833,7 +833,8 @@ src/
   (`TickTask`), which finds the item by its line and its words, changes
   its box alone and refuses an item that changed since. Its line of the
   journal is private, as a former text is, and it notifies nobody
-  (`TaskTicked`). Anywhere else (a comment, a mail) a box is only read.
+  (`TaskTicked`). Each tick is an entry of the journal; the thread tells
+  once those a person made in a row (`TickRuns`). Anywhere else (a comment, a mail) a box is only read.
 - **Files are attachments**: pending while what they go with is being
   written, then claimed by the command that saves the text
   (`IssueHandlerSupport::claimAttachments()`). A file follows what it goes

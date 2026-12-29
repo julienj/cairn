@@ -128,6 +128,9 @@ issue:
         task_ticked:
             done: 'ticked "%text%"'
             undone: 'unticked "%text%"'
+        tasks_ticked:
+            done: 'ticked %count% items:'
+            undone: 'unticked %count% items:'
         comment_edited:
             own: edited their comment
             other: edited the comment of %author%

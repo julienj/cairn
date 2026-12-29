@@ -15,16 +15,32 @@ use App\Entity\JournalEntry;
  */
 final readonly class TimelineEntry
 {
+    /**
+     * @param list<string> $tasks the words of the items ticked in a row, when the moment tells several entries at once (`event` is the last)
+     */
     private function __construct(
         public \DateTimeImmutable $at,
         public ?JournalEntry $event,
         public ?Comment $comment,
+        public array $tasks = [],
     ) {
     }
 
     public static function ofEvent(JournalEntry $event): self
     {
         return new self($event->getAt(), $event, $event->getComment());
+    }
+
+    /**
+     * Items ticked in a row by one person, all ticked or all unticked.
+     *
+     * @param non-empty-list<JournalEntry> $ticks oldest first
+     */
+    public static function ofTicks(array $ticks): self
+    {
+        $last = array_last($ticks);
+
+        return new self($last->getAt(), $last, null, array_map(static fn (JournalEntry $tick): string => $tick->text('text'), $ticks));
     }
 
     public static function ofComment(Comment $comment): self
@@ -43,7 +59,7 @@ final readonly class TimelineEntry
     {
         $event = null !== $this->event && !\in_array($this->kindOfEvent($this->event), $hidden, true) ? $this->event : null;
 
-        return null === $event && null === $this->comment ? null : new self($this->at, $event, $this->comment);
+        return null === $event && null === $this->comment ? null : new self($this->at, $event, $this->comment, $this->tasks);
     }
 
     private function kindOfEvent(JournalEntry $event): ActivityKind

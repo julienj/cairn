@@ -159,7 +159,8 @@ final class Activity
     }
 
     /**
-     * The thread without the kinds of activity the viewer hides.
+     * The thread without the kinds of activity the viewer hides, the
+     * items ticked in a row told once.
      *
      * @return list<TimelineEntry>
      */
@@ -167,7 +168,7 @@ final class Activity
     {
         $hidden = $this->getHiddenKinds();
 
-        return array_values(array_filter(array_map(static fn (TimelineEntry $entry): ?TimelineEntry => $entry->without($hidden), $this->getDetail()->timeline)));
+        return array_values(array_filter(array_map(static fn (TimelineEntry $entry): ?TimelineEntry => $entry->without($hidden), TickRuns::gather($this->getDetail()->timeline))));
     }
 
     /**
@@ -196,7 +197,7 @@ final class Activity
      */
     public function getActivityCounts(): array
     {
-        $timeline = $this->getDetail()->timeline;
+        $timeline = TickRuns::gather($this->getDetail()->timeline);
         $counts = [];
         foreach ($this->getActivityKinds() as $kind) {
             $counts[$kind->value] = \count(array_filter($timeline, static fn (TimelineEntry $entry): bool => $entry->isOfKind($kind)));

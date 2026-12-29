@@ -72,6 +72,26 @@ final class JournalLabelExtension
     }
 
     /**
+     * The sentence of several items ticked in a row, or unticked as the
+     * entry was: how many, then each by its words.
+     *
+     * @param list<string> $tasks
+     *
+     * @return list<array{kind: string, text: string}>
+     */
+    public function taskParts(JournalEntry $entry, array $tasks): array
+    {
+        $done = true === ($entry->getData()['done'] ?? null);
+        $parts = [['kind' => 'text', 'text' => $this->translator->trans('issue.event.tasks_ticked.'.($done ? 'done' : 'undone'), ['%count%' => \count($tasks)])]];
+        foreach ($tasks as $task) {
+            $parts[] = ['kind' => 'text', 'text' => ' '];
+            $parts[] = ['kind' => 'value', 'text' => $task];
+        }
+
+        return $parts;
+    }
+
+    /**
      * The message of an entry and its values, each with what it is.
      *
      * @return array{string, array<string, array{string, string}>}

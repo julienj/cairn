@@ -10,6 +10,7 @@ use App\Entity\Issue;
 use App\Entity\User;
 use App\Message\Command\Forge\RecordCommits;
 use App\Message\Command\Issue\MoveIssue;
+use App\Message\Command\Issue\TickTask;
 use App\Message\CommandBus;
 use App\Tests\MessageHandler\Command\Forge\ForgeTestSupport;
 use App\Tests\Scene\ShopScene;
@@ -35,6 +36,33 @@ final class ActivityTest extends KernelTestCase
         self::bootKernel();
         $this->scene = ShopScene::load(self::getContainer());
         $this->issue = $this->scene->issue('MD-SPT-4');
+    }
+
+    public function testItemsTickedInARowAreOneLineOfTheThread(): void
+    {
+        $this->issue->describe("- [ ] write the test\n- [ ] fix the export\n- [ ] by mistake");
+        self::getContainer()->get(EntityManagerInterface::class)->flush();
+        $commands = self::getContainer()->get(CommandBus::class);
+        $before = $this->changes();
+        foreach ([[1, 'write the test', true], [3, 'by mistake', true], [3, 'by mistake', false], [2, 'fix the export', true]] as [$line, $text, $done]) {
+            $commands->dispatch(new TickTask((int) $this->scene->user('claire.martin@maison-dupont.test')->getId(), $this->issue->getKey(), $line, $text, $done));
+        }
+
+        $html = (string) $this->activity('nadia.benali@cairn.test')->render();
+        self::assertStringContainsString('ticked 2 items:', $html);
+        self::assertStringContainsString('write the test', $html);
+        self::assertStringContainsString('fix the export', $html);
+        self::assertStringNotContainsString('by mistake', $html);
+        self::assertSame($before + 1, $this->changes(), 'the filter counts the lines it hides');
+        self::assertStringNotContainsString('ticked', (string) $this->activity('claire.martin@maison-dupont.test')->render(), 'for internal users only');
+    }
+
+    private function changes(): int
+    {
+        $component = $this->activity('nadia.benali@cairn.test')->component();
+        self::assertInstanceOf(Activity::class, $component);
+
+        return $component->getActivityCounts()[ActivityKind::Changes->value];
     }
 
     public function testTheDecisionOffersTheActionsOfTheViewersRoleAboveTheCommentBox(): void
