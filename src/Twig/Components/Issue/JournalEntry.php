@@ -65,6 +65,7 @@ final class JournalEntry
             },
             JournalEntryType::AttachmentAdded, JournalEntryType::AttachmentRemoved => 'paperclip',
             JournalEntryType::CommentEdited => 'pencil',
+            JournalEntryType::TaskTicked => 'list-checks',
             JournalEntryType::CommentDeleted => 'trash-2',
             JournalEntryType::CommentVisibility => 'private' === $this->entry->text('to') ? 'lock' : 'lock-open',
             JournalEntryType::Linked, JournalEntryType::Unlinked => 'link',

@@ -11,7 +11,8 @@ use Twig\Attribute\AsTwigFilter;
 
 /**
  * `{{ comment.body|markdown }}`: the text written by users, rendered for
- * the current reader.
+ * the current reader. `tickable` lets them tick its items, in a live
+ * component that has a `tick` action.
  */
 final class MarkdownExtension
 {
@@ -22,8 +23,8 @@ final class MarkdownExtension
     }
 
     #[AsTwigFilter('markdown', isSafe: ['html'])]
-    public function markdown(string $markdown, Project $project): string
+    public function markdown(string $markdown, Project $project, bool $tickable = false): string
     {
-        return $this->renderer->render($markdown, $this->viewer->get(), $project);
+        return $this->renderer->render($markdown, $this->viewer->get(), $project, tickable: $tickable);
     }
 }

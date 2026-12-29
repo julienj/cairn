@@ -19,6 +19,7 @@ use App\Event\IssuesLinked;
 use App\Event\IssuesUnlinked;
 use App\Event\IssueTransitioned;
 use App\Event\IssueUpdated;
+use App\Event\TaskTicked;
 use Doctrine\Bundle\DoctrineBundle\Attribute\AsDoctrineListener;
 use Doctrine\ORM\Events;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
@@ -71,6 +72,7 @@ final class IssueBroadcaster implements ResetInterface
     #[AsEventListener(event: IssuesLinked::class)]
     #[AsEventListener(event: IssuesUnlinked::class)]
     #[AsEventListener(event: IssueDeleted::class)]
+    #[AsEventListener(event: TaskTicked::class)]
     public function collect(IssueEvent $event): void
     {
         if ($this->topics->enabled()) {

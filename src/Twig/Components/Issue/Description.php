@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Twig\Components\Issue;
 
 use App\Entity\Issue;
+use App\Message\Command\Issue\TickTask;
 use App\Message\Command\Issue\UpdateIssue;
 use App\Message\CommandBus;
 use App\Security\AccessControl;
@@ -13,6 +14,7 @@ use App\Twig\Components\DispatchesCommands;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
 use Symfony\UX\LiveComponent\Attribute\LiveAction;
+use Symfony\UX\LiveComponent\Attribute\LiveArg;
 use Symfony\UX\LiveComponent\Attribute\LiveListener;
 use Symfony\UX\LiveComponent\Attribute\LiveProp;
 use Symfony\UX\LiveComponent\ComponentToolsTrait;
@@ -20,7 +22,8 @@ use Symfony\UX\LiveComponent\DefaultActionTrait;
 
 /**
  * The description of the issue page: read, or rewritten in place by the
- * issue's author. A save tells the page (`issue:changed`).
+ * issue's author, who also ticks its items as they read it. A change
+ * tells the page (`issue:changed`).
  */
 #[AsLiveComponent('Issue:Description')]
 final class Description
@@ -75,6 +78,15 @@ final class Description
 
         $this->editingDescription = false;
         $this->announce($this->translator->trans('issue.action.done', ['%key%' => $this->issue->getKey()]));
+    }
+
+    /** An item of the text, ticked where it is read: the box says it, without a toast. */
+    #[LiveAction]
+    public function tick(CommandBus $commands, #[LiveArg] int $line, #[LiveArg] string $text, #[LiveArg] bool $done): void
+    {
+        if ($this->tryCommand($commands, new TickTask((int) $this->viewer->get()->getId(), $this->issue->getKey(), $line, $text, $done))) {
+            $this->emit('issue:changed');
+        }
     }
 
     /** Redraws with the issue as another component left it. */

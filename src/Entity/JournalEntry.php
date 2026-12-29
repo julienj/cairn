@@ -124,6 +124,20 @@ class JournalEntry
     }
 
     /**
+     * An item of the description was ticked (`done`), or its tick taken
+     * off: the entry keeps its words. Always private: they would outlive
+     * a description rewritten without them, whose former text is for
+     * internal users; the box says by itself where it stands.
+     */
+    public static function taskTicked(Issue $issue, User $author, string $text, bool $done): self
+    {
+        return new self($issue, $author, JournalEntryType::TaskTicked, [
+            'text' => mb_strimwidth($text, 0, 200, '…'),
+            'done' => $done,
+        ], true);
+    }
+
+    /**
      * An automation rule wrote the entry, not a person: it keeps the name
      * the rule had then, shown where an author would be.
      */

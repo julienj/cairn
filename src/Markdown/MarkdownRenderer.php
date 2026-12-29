@@ -22,6 +22,7 @@ use League\CommonMark\Extension\CommonMark\Node\Inline\Link;
 use League\CommonMark\Extension\ExternalLink\ExternalLinkExtension;
 use League\CommonMark\Extension\Strikethrough\StrikethroughExtension;
 use League\CommonMark\Extension\TaskList\TaskListExtension;
+use League\CommonMark\Extension\TaskList\TaskListItemMarker;
 use League\CommonMark\Node\Block\Document;
 use League\CommonMark\Node\Inline\Text;
 use League\CommonMark\Node\Node;
@@ -37,8 +38,8 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
  * open in a new tab without a referrer, and only attachments are shown as
  * images: a remote image would log who reads the text. A code block is
  * handed to the page (`CodeBlockRenderer`), and an item that starts with
- * `[ ]` or `[x]` shows a box, ticked or not, that the reader does not
- * tick: it is changed where the text is written. The two references
+ * `[ ]` or `[x]` shows a box, ticked or not, that the reader ticks only
+ * where the text is rendered for it (`$tickable`, `TaskBoxes`). The two references
  * are parsed into nodes, then resolved in one query each: `#MD-SPT-12`
  * becomes a link when the reader may see that issue and stays text
  * otherwise, so that a private issue cannot be probed; `@[Name](user:12)`
@@ -80,14 +81,25 @@ final class MarkdownRenderer
         $environment->addRenderer(TeamMention::class, new MentionRenderer());
         $environment->addRenderer(FencedCode::class, new CodeBlockRenderer(), 10);
         $environment->addRenderer(IndentedCode::class, new CodeBlockRenderer(), 10);
+        $environment->addRenderer(TaskListItemMarker::class, new TaskBoxRenderer(), 10);
 
         $this->parser = new MarkdownParser($environment);
         $this->renderer = new HtmlRenderer($environment);
     }
 
-    public function render(string $markdown, User $reader, Project $project, bool $absoluteUrls = false): string
+    /**
+     * @param bool $tickable whether the reader ticks the items of the text, in a live component that has a `tick` action
+     */
+    public function render(string $markdown, User $reader, Project $project, bool $absoluteUrls = false, bool $tickable = false): string
     {
         $document = $this->parser->parse($markdown);
+        if ($tickable) {
+            // before the references are resolved: the words of an item are those tasks() reads
+            $tasks = TaskBoxes::in($document, $markdown);
+            foreach ($tasks as $box) {
+                $box->data->set('task', $tasks[$box]);
+            }
+        }
         $this->dropRemoteImages($document);
         $this->resolveIssueReferences($document, $reader);
         $this->resolveMentions($document, $project);
@@ -140,6 +152,22 @@ final class MarkdownRenderer
         }
 
         return array_values($ids);
+    }
+
+    /**
+     * The items to tick of a text, in their order.
+     *
+     * @return list<Task>
+     */
+    public function tasks(string $markdown): array
+    {
+        $boxes = TaskBoxes::in($this->parser->parse($markdown), $markdown);
+        $tasks = [];
+        foreach ($boxes as $box) {
+            $tasks[] = $boxes[$box];
+        }
+
+        return $tasks;
     }
 
     private function resolveIssueReferences(Document $document, User $reader): void

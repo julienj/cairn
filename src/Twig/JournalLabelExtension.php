@@ -88,6 +88,7 @@ final class JournalLabelExtension
             JournalEntryType::Moved => ['issue.event.moved', ['%from%' => ['place', $entry->text('from')], '%to%' => ['place', $entry->text('to')]]],
             JournalEntryType::FieldChanged => ['issue.event.field_changed', ['%field%' => ['text', $entry->text('label')], '%from%' => ['old', $entry->text('from', '—')], '%to%' => ['value', $entry->text('to', '—')]]],
             JournalEntryType::Changed => $this->changedMessage($entry),
+            JournalEntryType::TaskTicked => ['issue.event.task_ticked.'.(true === ($data['done'] ?? null) ? 'done' : 'undone'), ['%text%' => ['value', $entry->text('text')]]],
             JournalEntryType::CommentEdited, JournalEntryType::CommentDeleted => [
                 \sprintf('issue.event.%s.%s', $type->value, ($data['author_id'] ?? null) === $entry->getAuthor()?->getId() ? 'own' : 'other'),
                 ['%author%' => ['text', $entry->text('author')]],

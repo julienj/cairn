@@ -828,9 +828,12 @@ src/
   server sends the code as text (`Markdown/CodeBlockRenderer`), and a
   language is never guessed. A block is copied by the button of its
   corner (`Ui:CodeCopy`). An item of a list that starts with `[ ]`
-  or `[x]` is a box, ticked where the text is written and nowhere else:
-  once rendered it is read, since ticking it would be a change of the
-  text without its command.
+  or `[x]` is a box. That of a description is also ticked where it is
+  read, by whoever may edit the description, through a command of its own
+  (`TickTask`), which finds the item by its line and its words, changes
+  its box alone and refuses an item that changed since. Its line of the
+  journal is private, as a former text is, and it notifies nobody
+  (`TaskTicked`). Anywhere else (a comment, a mail) a box is only read.
 - **Files are attachments**: pending while what they go with is being
   written, then claimed by the command that saves the text
   (`IssueHandlerSupport::claimAttachments()`). A file follows what it goes
