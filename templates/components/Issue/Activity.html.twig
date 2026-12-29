@@ -39,7 +39,7 @@
                     </li>
                 {% endif %}
                 {% if entry.event %}
-                    <twig:Issue:JournalEntry :entry="entry.event" :linked="activityLinked[entry.event.text('key')] ?? null" />
+                    <twig:Issue:JournalEntry :entry="entry.event" :tasks="entry.tasks" :linked="activityLinked[entry.event.text('key')] ?? null" />
                 {% endif %}
                 {% if entryComment %}
                     <li class="relative my-3 pl-[46px]">

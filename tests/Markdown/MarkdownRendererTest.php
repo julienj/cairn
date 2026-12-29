@@ -108,6 +108,17 @@ final class MarkdownRendererTest extends KernelTestCase
         self::assertStringContainsString('<li>[y] not a box</li>', $html);
     }
 
+    public function testABoxIsTickedOnlyWhereTheTextIsRenderedForIt(): void
+    {
+        $html = $this->renderer->render("- [ ] 42\n- [x] say \"hi\"", $this->user('nadia.benali@cairn.test'), $this->scene->shop, tickable: true);
+
+        self::assertStringNotContainsString('disabled', $html);
+        self::assertStringContainsString('<input type="checkbox" aria-label="42" data-action="change->live#action" data-live-action-param="tick" data-live-line-param="1" data-live-text-param="&quot;42&quot;" data-live-done-param="true">', html_entity_decode($html, \ENT_NOQUOTES), 'the words are JSON: 42 is no number');
+        self::assertStringContainsString('<input checked="" type="checkbox" aria-label="say &quot;hi&quot;"', $html);
+        self::assertStringContainsString('data-live-line-param="2"', $html);
+        self::assertStringContainsString('data-live-done-param="false"', $html);
+    }
+
     public function testAnIssueReferenceIsALinkOnlyForWhoMaySeeTheIssue(): void
     {
         $markdown = 'Like #MD-SPT-2, see #MD-SPT-6 and #ZZ-ZZ-1, not abc#MD-SPT-2.';

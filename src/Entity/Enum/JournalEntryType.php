@@ -17,6 +17,8 @@ enum JournalEntryType: string
     case Moved = 'moved';
     case Changed = 'changed';
     case FieldChanged = 'field_changed';
+    /** An item of the description was ticked, or its tick taken off. */
+    case TaskTicked = 'task_ticked';
     case AttachmentAdded = 'attachment_added';
     case AttachmentRemoved = 'attachment_removed';
     case CommentEdited = 'comment_edited';

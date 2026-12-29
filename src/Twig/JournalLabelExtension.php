@@ -72,6 +72,26 @@ final class JournalLabelExtension
     }
 
     /**
+     * The sentence of several items ticked in a row, or unticked as the
+     * entry was: how many, then each by its words.
+     *
+     * @param list<string> $tasks
+     *
+     * @return list<array{kind: string, text: string}>
+     */
+    public function taskParts(JournalEntry $entry, array $tasks): array
+    {
+        $done = true === ($entry->getData()['done'] ?? null);
+        $parts = [['kind' => 'text', 'text' => $this->translator->trans('issue.event.tasks_ticked.'.($done ? 'done' : 'undone'), ['%count%' => \count($tasks)])]];
+        foreach ($tasks as $task) {
+            $parts[] = ['kind' => 'text', 'text' => ' '];
+            $parts[] = ['kind' => 'value', 'text' => $task];
+        }
+
+        return $parts;
+    }
+
+    /**
      * The message of an entry and its values, each with what it is.
      *
      * @return array{string, array<string, array{string, string}>}
@@ -88,6 +108,7 @@ final class JournalLabelExtension
             JournalEntryType::Moved => ['issue.event.moved', ['%from%' => ['place', $entry->text('from')], '%to%' => ['place', $entry->text('to')]]],
             JournalEntryType::FieldChanged => ['issue.event.field_changed', ['%field%' => ['text', $entry->text('label')], '%from%' => ['old', $entry->text('from', '—')], '%to%' => ['value', $entry->text('to', '—')]]],
             JournalEntryType::Changed => $this->changedMessage($entry),
+            JournalEntryType::TaskTicked => ['issue.event.task_ticked.'.(true === ($data['done'] ?? null) ? 'done' : 'undone'), ['%text%' => ['value', $entry->text('text')]]],
             JournalEntryType::CommentEdited, JournalEntryType::CommentDeleted => [
                 \sprintf('issue.event.%s.%s', $type->value, ($data['author_id'] ?? null) === $entry->getAuthor()?->getId() ? 'own' : 'other'),
                 ['%author%' => ['text', $entry->text('author')]],

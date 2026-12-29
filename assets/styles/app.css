@@ -294,6 +294,9 @@ a.issue-reference:hover {
 .prose li input[type="checkbox"] {
     @apply rounded border-line-strong text-brand-solid;
 }
+.prose li input[type="checkbox"]:enabled {
+    @apply cursor-pointer;
+}
 .tiptap ul[data-type="taskList"] > li > label > input {
     @apply block cursor-pointer;
 }

@@ -125,6 +125,12 @@ issue:
         field_changed: 'a changé « %field% » : %from% → %to%'
         linked: 'a lié : %label% %key% « %title% »'
         unlinked: 'a retiré le lien : %label% %key% « %title% »'
+        task_ticked:
+            done: 'a coché « %text% »'
+            undone: 'a décoché « %text% »'
+        tasks_ticked:
+            done: 'a coché %count% éléments :'
+            undone: 'a décoché %count% éléments :'
         comment_edited:
             own: a modifié son commentaire
             other: a modifié le commentaire de %author%
@@ -212,6 +218,9 @@ issue:
     action:
         done: '%key% mise à jour.'
         refused: L'action n'a pas pu être appliquée.
+    task:
+        refused:
+            changed: "Cet élément a changé entre-temps. Voici la description telle qu'elle est maintenant."
     transition:
         comment_required: Cette action demande un commentaire.
         confirm_hint: Entrée pour confirmer

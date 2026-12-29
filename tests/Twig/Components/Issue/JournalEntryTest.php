@@ -91,6 +91,16 @@ final class JournalEntryTest extends KernelTestCase
         self::assertNull($this->component->getVersions(), 'never what it said before, their own text included');
     }
 
+    public function testATickedItemIsToldByItsWords(): void
+    {
+        $this->component->entry = Entry::taskTicked($this->issue, $this->claire, 'write the test', true);
+        self::assertSame('ticked "write the test"', $this->labels->label($this->component->entry));
+
+        $this->component->entry = Entry::taskTicked($this->issue, $this->claire, 'write the test', false);
+        self::assertSame('unticked "write the test"', $this->labels->label($this->component->entry));
+        self::assertTrue($this->component->entry->isPrivate());
+    }
+
     public function testCommentEventsNameTheAuthorWhenItIsSomeoneElse(): void
     {
         $comment = new Comment($this->issue, $this->claire, 'Thanks.');

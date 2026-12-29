@@ -125,6 +125,12 @@ issue:
         field_changed: 'changed "%field%": %from% → %to%'
         linked: 'linked: %label% %key% "%title%"'
         unlinked: 'removed the link: %label% %key% "%title%"'
+        task_ticked:
+            done: 'ticked "%text%"'
+            undone: 'unticked "%text%"'
+        tasks_ticked:
+            done: 'ticked %count% items:'
+            undone: 'unticked %count% items:'
         comment_edited:
             own: edited their comment
             other: edited the comment of %author%
@@ -212,6 +218,9 @@ issue:
     action:
         done: '%key% updated.'
         refused: The action could not be applied.
+    task:
+        refused:
+            changed: "This item changed in the meantime. Here is the description as it is now."
     transition:
         comment_required: This action needs a comment.
         confirm_hint: Enter to confirm
