@@ -316,7 +316,7 @@ final class AdminTest extends WebTestCase
         self::assertSelectorTextContains('tbody tr:has([data-sign-in="two_factor"])', 'Thomas');
         $this->client->request('GET', '/admin/users/'.$thomas->getId());
         self::assertSelectorTextContains('[data-sign-in="two_factor"]', 'with 2FA');
-        $this->client->submitForm('Reset');
+        $this->client->submitForm('Reset the second factor');
 
         self::assertResponseRedirects('/admin/users/'.$thomas->getId());
         $this->client->followRedirect();

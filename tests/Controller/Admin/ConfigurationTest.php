@@ -131,11 +131,10 @@ final class ConfigurationTest extends WebTestCase
         self::assertSame('Live', $options()['prod']);
 
         // Taken out once confirmed; the last one stays, a field that offers choices having some.
-        $choices->call('askRemove', ['value' => 'preprod']);
         self::assertStringContainsString('The issues that hold it will show its value', $choices->render()->toString(), 'asked before it is taken out');
-        $choices->call('remove');
-        $choices->call('askRemove', ['value' => 'prod'])->call('remove');
-        $choices->call('askRemove', ['value' => 'local_machine'])->call('remove');
+        $choices->call('remove', ['value' => 'preprod']);
+        $choices->call('remove', ['value' => 'prod']);
+        $choices->call('remove', ['value' => 'local_machine']);
         self::assertStringContainsString('needs at least one choice', $choices->render()->toString());
         self::assertSame(['local_machine'], array_keys($options()));
 
@@ -187,7 +186,7 @@ final class ConfigurationTest extends WebTestCase
         self::assertSelectorTextContains('#config-roles-auditor', 'Free workflow');
 
         $this->client->request('GET', '/admin/configuration/role/auditor');
-        $this->client->submitForm('Delete');
+        $this->client->submitForm('Delete the role');
         $this->client->followRedirect();
         self::assertSelectorTextContains('body', 'Role "External auditor" deleted.');
         self::assertFalse($this->definition()->hasRole('auditor'));
@@ -246,7 +245,7 @@ final class ConfigurationTest extends WebTestCase
         self::assertSelectorNotExists('#configuration-delete');
 
         $this->client->request('GET', '/admin/configuration/place/on_hold');
-        $this->client->submitForm('Delete');
+        $this->client->submitForm('Delete the step');
         $this->client->followRedirect();
         self::assertFalse($this->definition()->hasPlace('on_hold'));
     }
@@ -311,7 +310,7 @@ final class ConfigurationTest extends WebTestCase
         self::assertSame(['chrome' => 'Chrome', 'safari' => 'Safari'], $this->definition()->field('browser_2')->options, 'the starter configuration already has a field `browser`');
         // No workflow asks for it yet: it may be deleted, and the dialog says what would go with it.
         $this->client->request('GET', '/admin/configuration/field/browser_2');
-        self::assertSelectorTextContains('turbo-frame#modal', 'No issue holds a value of this one.');
+        self::assertSelectorExists('turbo-frame#modal button[data-confirm*="No issue holds a value of this one."]', 'the button that deletes asks again, saying what goes with it');
 
         // Choices are asked only of a type that has some: shown as the type is chosen, left out otherwise.
         $this->client->request('GET', '/admin/configuration/fields/new');
@@ -368,7 +367,7 @@ final class ConfigurationTest extends WebTestCase
         self::assertSelectorTextContains('turbo-frame#modal', 'This link reads the same from both issues');
 
         $this->client->request('GET', '/admin/configuration/link/follows');
-        $this->client->submitForm('Delete');
+        $this->client->submitForm('Delete the link type');
         $this->client->followRedirect();
         self::assertFalse($this->definition()->hasLink('follows'));
     }
@@ -482,12 +481,12 @@ final class ConfigurationTest extends WebTestCase
         self::assertSame('done', $this->definition()->workflow('support_request')->initial);
 
         $this->client->request('GET', '/admin/configuration/workflow/support_request/action/answer');
-        $this->client->submitForm('Delete');
+        $this->client->submitForm('Delete the action');
         $this->client->followRedirect();
         self::assertSame([], $this->definition()->workflow('support_request')->transitions);
 
         $this->client->request('GET', '/admin/configuration/workflow/support_request/edit');
-        $this->client->submitForm('Delete');
+        $this->client->submitForm('Delete the workflow');
         self::assertResponseRedirects('/admin/configuration/workflows');
         self::assertFalse($this->definition()->hasWorkflow('support_request'));
 

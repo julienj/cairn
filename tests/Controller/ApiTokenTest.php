@@ -57,7 +57,7 @@ final class ApiTokenTest extends WebTestCase
         self::assertSelectorNotExists('[data-test="api-token-secret"]');
         self::assertStringNotContainsString($secret, (string) $this->client->getResponse()->getContent());
 
-        $this->client->submit($crawler->selectButton('Revoke')->form());
+        $this->client->submit($crawler->selectButton('Revoke the token')->form());
         self::assertResponseRedirects('/account/tokens');
         $this->client->followRedirect();
         self::assertSelectorTextContains('[data-test="api-tokens-past"]', 'Deploy script');

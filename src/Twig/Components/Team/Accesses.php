@@ -34,7 +34,7 @@ use Symfony\UX\TwigComponent\Attribute\PostMount;
  * The accesses of a team, on its page of the administration: where it
  * holds a role, one row per workspace or project. A role is granted on a
  * workspace or a project picked in a searchable list, changed, and taken
- * back after a confirmation in place. The rules are GrantTeamAccess's; a
+ * back once its button asked again. The rules are GrantTeamAccess's; a
  * refusal is shown in place. Which teams hold a role on a workspace or
  * on a project is on the Access page of each (Access:Workspace,
  * Access:Project).
@@ -209,13 +209,12 @@ final class Accesses
     }
 
     #[LiveAction]
-    public function revoke(CommandBus $commands): void
+    public function revoke(CommandBus $commands, #[LiveArg] int $access): void
     {
         $this->error = null;
-        if (null !== $this->revoking && $this->tryCommand($commands, new RevokeTeamAccess($this->revoking))) {
+        if ($this->tryCommand($commands, new RevokeTeamAccess($access))) {
             $this->done('admin.access.revoked');
         }
-        $this->revoking = null;
     }
 
     /**

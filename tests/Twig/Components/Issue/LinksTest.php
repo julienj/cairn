@@ -68,19 +68,18 @@ final class LinksTest extends KernelTestCase
         self::assertStringContainsString('MD-SPT-3', $render);
         self::assertStringNotContainsString('MD-SPT-6', $render, 'the internal task is not hers to see');
         self::assertStringNotContainsString('data-live-action-param="open"', $render);
-        self::assertStringNotContainsString('confirmRemove', $render);
+        self::assertStringNotContainsString('data-live-action-param="remove"', $render);
     }
 
-    public function testALinkIsRemovedAfterConfirmingInPlace(): void
+    public function testALinkIsRemovedByAButtonThatAsksAgain(): void
     {
         $nadia = (int) $this->scene->user('nadia.benali@cairn.test')->getId();
         $link = self::getContainer()->get(CommandBus::class)->dispatch(new AddLink($nadia, 'MD-SPT-4', 'related', 'MD-SPT-3'));
         self::assertInstanceOf(IssueLink::class, $link);
         $component = $this->links('nadia.benali@cairn.test');
 
-        $component->call('confirmRemove', ['id' => $link->getId()]);
         self::assertStringContainsString('Remove this link?', (string) $component->render());
-        $component->call('remove');
+        $component->call('remove', ['id' => $link->getId()]);
 
         self::assertStringNotContainsString('MD-SPT-3', (string) $component->render());
         self::assertSame(0, self::getContainer()->get(EntityManagerInterface::class)->getRepository(IssueLink::class)->count([]));

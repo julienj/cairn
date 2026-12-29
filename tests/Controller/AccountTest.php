@@ -112,7 +112,7 @@ final class AccountTest extends WebTestCase
         self::assertResponseHeaderSame('Content-Type', 'image/png');
 
         $crawler = $this->client->request('GET', '/account');
-        $this->client->submit($crawler->selectButton('Remove')->form());
+        $this->client->submit($crawler->selectButton('Remove the picture')->form());
         self::assertResponseRedirects('/account');
         $this->client->followRedirect();
         self::assertNull($this->account()->getAvatar());

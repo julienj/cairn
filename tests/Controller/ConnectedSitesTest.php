@@ -71,12 +71,12 @@ final class ConnectedSitesTest extends WebTestCase
         $other = $this->token(self::THOMAS, 'https://staging.maison-dupont.test');
 
         $this->client->loginUser($this->scene->user(self::CLAIRE));
-        $form = $this->client->request('GET', '/account/sites')->selectButton('Disconnect')->form();
+        $form = $this->client->request('GET', '/account/sites')->selectButton('Disconnect the site')->form();
         $this->client->request('POST', \sprintf('/account/sites/%d/disconnect', $other->getId()), $form->getPhpValues());
         self::assertResponseStatusCodeSame(404, 'the connection of someone else does not exist');
 
         $this->client->request('GET', '/account/sites');
-        $this->client->submitForm('Disconnect');
+        $this->client->submitForm('Disconnect the site');
         self::assertResponseRedirects('/account/sites');
         $this->client->followRedirect();
         self::assertSelectorTextContains('body', 'Site staging.maison-dupont.test disconnected.');

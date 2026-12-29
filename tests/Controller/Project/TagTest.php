@@ -52,7 +52,7 @@ final class TagTest extends WebTestCase
     {
         $this->signInAs('thomas.girard@cairn.test');
         $this->client->request('GET', '/MD/SPT/settings/tags');
-        self::assertSelectorNotExists('[role="dialog"]');
+        self::assertSelectorNotExists('turbo-frame#modal [role="dialog"]');
         $this->client->clickLink('New tag');
         self::assertRouteSame('app_project_settings_tag_new');
         self::assertSelectorExists('turbo-frame#modal form[action="/MD/SPT/settings/tags/new"]', 'loaded over the list, the form is still sent to the dialog');
@@ -98,7 +98,7 @@ final class TagTest extends WebTestCase
         $this->client->request('GET', '/MD/SPT/settings/tags');
         self::assertSelectorTextContains('main', '2 issues');
         $this->client->request('GET', \sprintf('/MD/SPT/settings/tags/%d', $tag->getId()));
-        self::assertSelectorTextContains('[role="dialog"]', '2 issues carry this tag and will lose it');
+        self::assertSelectorExists('[role="dialog"] button[data-confirm*="2 issues carry this tag and will lose it"]', 'the button that deletes asks again, saying what goes with it');
 
         $this->client->submitForm('Delete the tag');
         self::assertResponseRedirects('/MD/SPT/settings/tags');

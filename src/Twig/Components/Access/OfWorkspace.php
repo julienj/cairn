@@ -62,10 +62,6 @@ final class OfWorkspace
     #[LiveProp]
     public Workspace $workspace;
 
-    /** The access of a team whose removal waits for a confirmation. */
-    #[LiveProp(writable: true)]
-    public ?int $revokingTeam = null;
-
     /** @var list<Membership>|null read once per render, `align()` forgets it */
     private ?array $loadedMemberships = null;
 
@@ -235,38 +231,24 @@ final class OfWorkspace
     }
 
     #[LiveAction]
-    public function revoke(CommandBus $commands): void
+    public function revoke(CommandBus $commands, #[LiveArg] int $access): void
     {
         $this->error = null;
-        $membership = null !== $this->revoking ? $this->memberships->find($this->revoking) : null;
+        $membership = $this->memberships->find($access);
         // only an access of this workspace is taken back from its page
-        if (null !== $membership && $membership->isOn($this->workspace) && $this->tryCommand($commands, new RevokeMembership((int) $this->revoking))) {
+        if (null !== $membership && $membership->isOn($this->workspace) && $this->tryCommand($commands, new RevokeMembership($access))) {
             $this->done('admin.access.revoked');
         }
-        $this->revoking = null;
     }
 
     #[LiveAction]
-    public function confirmRevokeTeam(#[LiveArg] int $access): void
-    {
-        $this->revokingTeam = $access;
-    }
-
-    #[LiveAction]
-    public function cancelRevokeTeam(): void
-    {
-        $this->revokingTeam = null;
-    }
-
-    #[LiveAction]
-    public function revokeTeam(CommandBus $commands): void
+    public function revokeTeam(CommandBus $commands, #[LiveArg] int $access): void
     {
         $this->error = null;
-        $access = null !== $this->revokingTeam ? $this->teamAccesses->find($this->revokingTeam) : null;
-        if (null !== $access && $access->getWorkspace()?->getId() === $this->workspace->getId() && $this->tryCommand($commands, new RevokeTeamAccess((int) $this->revokingTeam))) {
+        $current = $this->teamAccesses->find($access);
+        if (null !== $current && $current->getWorkspace()?->getId() === $this->workspace->getId() && $this->tryCommand($commands, new RevokeTeamAccess($access))) {
             $this->done('admin.access.revoked');
         }
-        $this->revokingTeam = null;
     }
 
     /**

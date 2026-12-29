@@ -58,6 +58,8 @@ final class FilesTest extends KernelTestCase
         $files = self::getContainer()->get(AttachmentRepository::class)->findByIssue($this->issue);
         $file = end($files) ?: self::fail('no file');
 
+        self::assertStringContainsString('data-live-name-param="export.log" data-confirm="Remove export.log for good?"', (string) $component->render(), 'a file is gone for good: its button asks again');
+
         $component->call('remove', ['uuid' => $file->getUuid()->toRfc4122(), 'name' => 'export.log']);
 
         $render = $component->render();

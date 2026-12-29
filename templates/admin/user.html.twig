@@ -67,15 +67,10 @@
             <section class="rounded-lg border border-line bg-surface p-4 sm:p-5">
                 <h2 class="font-semibold text-strong">{{ 'admin.user.two_factor.title'|trans }}</h2>
                 <p class="text-xs text-muted">{{ 'admin.user.two_factor.help'|trans }}</p>
-                <twig:Ui:Disclosure :closedLabel="'admin.user.two_factor.reset'|trans" :openLabel="'issue.edit.cancel'|trans" class="mt-2">
-                    <div class="mt-2 flex flex-wrap items-center gap-2" role="alertdialog">
-                        <span class="flex-1 text-sm">{{ 'admin.user.two_factor.reset_confirm'|trans({ '%name%': user.fullName }) }}</span>
-                        <form method="post" action="{{ path('app_admin_user_two_factor_reset', { id: user.id }) }}">
-                            <input type="hidden" name="_token" value="{{ csrf_token('submit') }}" data-controller="csrf-protection">
-                            <twig:Ui:Button type="submit" size="sm" variant="danger" icon="shield-alert">{{ 'admin.user.two_factor.reset'|trans }}</twig:Ui:Button>
-                        </form>
-                    </div>
-                </twig:Ui:Disclosure>
+                <form method="post" action="{{ path('app_admin_user_two_factor_reset', { id: user.id }) }}" class="mt-2">
+                    <input type="hidden" name="_token" value="{{ csrf_token('submit') }}" data-controller="csrf-protection">
+                    <twig:Ui:Button type="submit" data-confirm="{{ 'admin.user.two_factor.reset_confirm'|trans({ '%name%': user.fullName }) }}" size="sm" variant="danger" icon="shield-alert">{{ 'admin.user.two_factor.reset'|trans }}</twig:Ui:Button>
+                </form>
             </section>
         {% endif %}
 
@@ -86,15 +81,10 @@
                     <p class="text-xs text-muted">{{ 'admin.user.delete_blocked'|trans }}</p>
                 {% else %}
                     <p class="text-xs text-muted">{{ 'admin.user.delete_help'|trans }}</p>
-                    <twig:Ui:Disclosure :closedLabel="'admin.user.delete'|trans" :openLabel="'issue.edit.cancel'|trans" class="mt-2">
-                        <div class="mt-2 flex flex-wrap items-center gap-2" role="alertdialog">
-                            <span class="flex-1 text-sm">{{ 'admin.user.delete_confirm'|trans({ '%name%': user.fullName }) }}</span>
-                            <form method="post" action="{{ path('app_admin_user_delete', { id: user.id }) }}">
-                                <input type="hidden" name="_token" value="{{ csrf_token('submit') }}" data-controller="csrf-protection">
-                                <twig:Ui:Button type="submit" size="sm" variant="danger" icon="trash-2">{{ 'admin.user.delete'|trans }}</twig:Ui:Button>
-                            </form>
-                        </div>
-                    </twig:Ui:Disclosure>
+                    <form method="post" action="{{ path('app_admin_user_delete', { id: user.id }) }}" class="mt-2">
+                        <input type="hidden" name="_token" value="{{ csrf_token('submit') }}" data-controller="csrf-protection">
+                        <twig:Ui:Button type="submit" data-confirm="{{ 'admin.user.delete_confirm'|trans({ '%name%': user.fullName }) }}" size="sm" variant="danger" icon="trash-2">{{ 'admin.user.delete'|trans }}</twig:Ui:Button>
+                    </form>
                 {% endif %}
             </twig:Ui:Callout>
         {% endif %}

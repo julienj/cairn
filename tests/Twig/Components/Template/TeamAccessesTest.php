@@ -80,9 +80,8 @@ final class TeamAccessesTest extends KernelTestCase
         self::assertStringContainsString(\sprintf('data-team="%d"', $this->hosting->getId()), explode('data-role="project_manager"', $render)[1], 'which moves it under its new role');
         $access = self::getContainer()->get(TemplateTeamAccessRepository::class)->findByTemplate($this->template)[0];
 
-        $component->call('confirmRevoke', ['access' => $access->getId()]);
         self::assertStringContainsString('Revoke this access?', (string) $component->render());
-        $component->call('revoke');
+        $component->call('revoke', ['access' => $access->getId()]);
         self::assertSame([], $this->roles());
     }
 

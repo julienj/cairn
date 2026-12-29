@@ -153,19 +153,10 @@
         <div class="flex flex-wrap items-center gap-2">
             <twig:Ui:Button type="submit" variant="primary" data-loading="addAttribute(disabled)">{{ 'automation.form.save'|trans }}</twig:Ui:Button>
             <twig:Ui:Button variant="secondary" href="{{ ruleFormCancel }}">{{ 'automation.form.cancel'|trans }}</twig:Ui:Button>
-            {% if rule and not deleting %}
-                <twig:Ui:Button variant="danger" class="ml-auto" data-action="live#action" data-live-action-param="confirmDelete">{{ 'automation.delete'|trans }}</twig:Ui:Button>
+            {% if rule %}
+                <twig:Ui:Button variant="danger" class="ml-auto" data-action="live#action" data-live-action-param="delete" data-confirm="{{ 'automation.delete_confirm'|trans }}">{{ 'automation.delete'|trans }}</twig:Ui:Button>
             {% endif %}
         </div>
-        {% if rule and deleting %}
-            <div class="flex flex-wrap items-center gap-2 rounded-md border border-red-line bg-red-soft px-3 py-2 text-sm text-red" role="alertdialog">
-                <span>{{ 'automation.delete_confirm'|trans }}</span>
-                <span class="ml-auto flex items-center gap-2">
-                    <twig:Ui:Button variant="danger" size="sm" data-action="live#action" data-live-action-param="delete" data-loading="addAttribute(disabled)">{{ 'automation.delete'|trans }}</twig:Ui:Button>
-                    <twig:Ui:Button variant="ghost" size="sm" data-action="live#action" data-live-action-param="cancelDelete">{{ 'admin.cancel'|trans }}</twig:Ui:Button>
-                </span>
-            </div>
-        {% endif %}
     {{ form_end(form, { render_rest: false }) }}
 
     <aside class="space-y-4 lg:sticky lg:top-4">

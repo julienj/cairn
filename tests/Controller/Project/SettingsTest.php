@@ -139,7 +139,7 @@ final class SettingsTest extends WebTestCase
         $this->client->followRedirect();
         self::assertRouteSame('app_project_settings_tracker');
         self::assertSelectorTextContains('main', 'Internal task');
-        self::assertSelectorNotExists('[role="dialog"]');
+        self::assertSelectorNotExists('turbo-frame#modal [role="dialog"]');
         self::assertSelectorExists('turbo-frame#modal', 'where the dialog loads over the page');
 
         $this->client->clickLink('New category');
@@ -283,7 +283,7 @@ final class SettingsTest extends WebTestCase
         self::assertSelectorTextContains('main [data-role="client"]', 'Claire Martin', 'inherited from Maison Dupont, under the same roof');
         self::assertSelectorTextContains('main [data-role="developer"] header', 'No referent', 'the head of a role names who answers for it');
         self::assertSelectorExists('main section input#grants-search', 'under the roles, the field that adds a person or a team');
-        self::assertSelectorNotExists('[role="dialog"]');
+        self::assertSelectorNotExists('main [role="dialog"]');
 
         $this->client->clickLink('Invite someone');
         self::assertResponseIsSuccessful();

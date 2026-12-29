@@ -106,7 +106,6 @@ final class RuleForm extends AbstractController
     #[LiveAction]
     public function delete(CommandBus $commands): ?Response
     {
-        $this->deleting = false;
         if (null === $this->rule || !$this->tryCommand($commands, new DeleteTemplateRule((int) $this->rule->getId()))) {
             return null;
         }

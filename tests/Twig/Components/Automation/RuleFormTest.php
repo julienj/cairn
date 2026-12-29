@@ -216,7 +216,7 @@ final class RuleFormTest extends KernelTestCase
         self::assertTrue($saved->actions[0]->flag('private'));
 
         $component = $this->component($this->rules()[0]);
-        self::assertStringContainsString('Delete this rule?', (string) $component->call('confirmDelete')->render());
+        self::assertStringContainsString('Delete this rule?', (string) $component->render(), 'the button asks again');
         $component->call('delete');
         self::assertSame(302, $component->response()->getStatusCode());
         self::assertSame([], $this->rules());

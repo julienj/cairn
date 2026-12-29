@@ -60,17 +60,12 @@
                     <input type="hidden" name="_token" value="{{ csrf_token('submit') }}" data-controller="csrf-protection">
                 </form>
             {% endset %}
-            {% set modalDelete %}
-                <twig:Ui:Callout tone="danger" size="sm" class="mt-4">
-                    <p>{{ 'tag.delete_help'|trans({ '%count%': dialogIssueCount }) }}</p>
-                    <twig:Ui:Disclosure :closedLabel="'tag.delete'|trans" :openLabel="'issue.edit.cancel'|trans" class="mt-1.5">
-                        <div class="mt-2 flex flex-wrap items-center gap-3" role="alertdialog">
-                            <span class="flex-1 basis-48">{{ 'tag.delete_confirm'|trans }}</span>
-                            <twig:Ui:Button type="submit" variant="danger" size="sm" icon="trash-2" form="tag-delete">{{ 'tag.delete'|trans }}</twig:Ui:Button>
-                        </div>
-                    </twig:Ui:Disclosure>
-                </twig:Ui:Callout>
-            {% endset %}
+            {% set modalDelete = include('project/_dialog_deletion.html.twig', {
+                label: 'tag.delete'|trans,
+                help: 'tag.delete_help'|trans({ '%count%': dialogIssueCount }),
+                question: 'tag.delete_confirm'|trans,
+                deleteForm: 'tag-delete',
+            }) %}
         {% endif %}
     {% endif %}
     {{ include('project/_form_dialog.html.twig', {
@@ -79,6 +74,6 @@
         submitLabel: (dialogTag ? 'tag.save' : 'tag.create')|trans,
         fields: modalFields,
         before: modalDeleteForm,
-        after: modalDelete,
+        deletion: modalDelete,
     }) }}
 {% endblock %}

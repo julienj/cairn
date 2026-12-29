@@ -41,6 +41,7 @@
             closeHref: path('app_admin_configuration_fields'),
             submitLabel: (dialogSubject ? 'admin.configuration.save' : 'admin.configuration.create')|trans,
             deleteAction: dialogSubject ? path('app_admin_configuration_link_delete', { id: dialogSubject.id }) : null,
+            deleteLabel: 'admin.configuration.delete.link'|trans,
             deleteHelp: 'admin.configuration.links.delete_help'|trans,
             deleteRefusal: dialogRefusal ?? null,
             note: modalNote,
@@ -62,6 +63,7 @@
             closeHref: path('app_admin_configuration_fields'),
             submitLabel: (dialogSubject ? 'admin.configuration.save' : 'admin.configuration.create')|trans,
             deleteAction: dialogSubject ? path('app_admin_configuration_field_delete', { id: dialogSubject.id }) : null,
+            deleteLabel: 'admin.configuration.delete.field'|trans,
             deleteHelp: 'admin.configuration.fields.delete_help'|trans({ '%count%': dialogValues ?? 0 }),
             deleteRefusal: dialogRefusal ?? null,
         }) }}

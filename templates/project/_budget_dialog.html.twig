@@ -15,17 +15,12 @@
             <input type="hidden" name="_token" value="{{ csrf_token('submit') }}" data-controller="csrf-protection">
         </form>
     {% endset %}
-    {% set dialogDelete %}
-        <twig:Ui:Callout tone="danger" size="sm" class="mt-4">
-            <p>{{ (dialogDeletion.keys ~ 'delete_help')|trans }}</p>
-            <twig:Ui:Disclosure :closedLabel="(dialogDeletion.keys ~ 'delete')|trans" :openLabel="'issue.edit.cancel'|trans" class="mt-1.5">
-                <div class="mt-2 flex flex-wrap items-center gap-3" role="alertdialog">
-                    <span class="flex-1 basis-48">{{ (dialogDeletion.keys ~ 'delete_confirm')|trans }}</span>
-                    <twig:Ui:Button type="submit" variant="danger" size="sm" icon="trash-2" form="{{ dialogDeletion.id }}">{{ (dialogDeletion.keys ~ 'delete')|trans }}</twig:Ui:Button>
-                </div>
-            </twig:Ui:Disclosure>
-        </twig:Ui:Callout>
-    {% endset %}
+    {% set dialogDelete = include('project/_dialog_deletion.html.twig', {
+        label: (dialogDeletion.keys ~ 'delete')|trans,
+        help: (dialogDeletion.keys ~ 'delete_help')|trans,
+        question: (dialogDeletion.keys ~ 'delete_confirm')|trans,
+        deleteForm: dialogDeletion.id,
+    }) %}
 {% endif %}
 {% if dialogFor == 'line' %}
     {% set dialogTitle = (dialogLine ? 'budget.line.edit' : 'budget.line.new')|trans %}
@@ -39,5 +34,5 @@
     closeHref: dialogHome,
     submitLabel: dialogSubmit,
     before: dialogDeleteForm,
-    after: dialogDelete,
+    deletion: dialogDelete,
 }) }}

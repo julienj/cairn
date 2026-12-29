@@ -43,10 +43,6 @@ final class Choices extends AbstractController
     #[LiveProp(writable: true)]
     public string $label = '';
 
-    /** The value of the choice asked to be taken out, until it is confirmed. */
-    #[LiveProp]
-    public ?string $removing = null;
-
     /** The label of a choice to add. */
     #[LiveProp(writable: true)]
     public string $adding = '';
@@ -88,7 +84,6 @@ final class Choices extends AbstractController
             if ($choice['value'] === $value) {
                 $this->editing = $value;
                 $this->label = $choice['label'];
-                $this->removing = null;
                 $this->error = null;
             }
         }
@@ -109,25 +104,16 @@ final class Choices extends AbstractController
     }
 
     #[LiveAction]
-    public function askRemove(#[LiveArg] string $value): void
+    public function remove(CommandBus $commands, #[LiveArg] string $value): void
     {
-        $this->removing = $value;
         $this->editing = null;
-        $this->error = null;
-    }
-
-    #[LiveAction]
-    public function remove(CommandBus $commands): void
-    {
-        $this->send($commands, array_values(array_filter($this->getChoices(), fn (array $choice): bool => $choice['value'] !== $this->removing)));
-        $this->removing = null;
+        $this->send($commands, array_values(array_filter($this->getChoices(), static fn (array $choice): bool => $choice['value'] !== $value)));
     }
 
     #[LiveAction]
     public function cancel(): void
     {
         $this->editing = null;
-        $this->removing = null;
         $this->error = null;
     }
 

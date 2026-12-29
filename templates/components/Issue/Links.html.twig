@@ -1,4 +1,4 @@
-{# The links of the issue, a card of the side panel: grouped by label, each a row to the other issue with the colour of its place; folded, the header sums up the first label and its keys. Whoever may link adds one (label, then the other issue picked among the suggestions or typed as a key) and removes one after confirming in place.
+{# The links of the issue, a card of the side panel: grouped by label, each a row to the other issue with the colour of its place; folded, the header sums up the first label and its keys. Whoever may link adds one (label, then the other issue picked among the suggestions or typed as a key) and removes one once confirmed.
    `this` is read before the nested components, whose blocks see their own `this`. The key field is plain HTML: a data-model on a nested component would bind the component instead. #}
 {% set linksGroups = this.groups %}
 {% set linksCanLink = this.canLink %}
@@ -32,18 +32,9 @@
                                             <span class="sr-only">{{ issue_place(linkOther) }}</span>
                                         </span>
                                         {% if linksCanLink %}
-                                            <twig:Ui:IconButton icon="x" size="sm" tone="danger" :label="'issue.links.remove'|trans" class="hover-actions -my-1 -mr-1" data-action="live#action" data-live-action-param="confirmRemove" data-live-id-param="{{ link.id }}" />
+                                            <twig:Ui:IconButton icon="x" size="sm" tone="danger" :label="'issue.links.remove'|trans" class="hover-actions -my-1 -mr-1" data-action="live#action" data-live-action-param="remove" data-live-id-param="{{ link.id }}" data-confirm="{{ 'issue.links.remove_confirm'|trans }}" />
                                         {% endif %}
                                     </div>
-                                    {% if removingId == link.id %}
-                                        <div class="mt-1.5 flex flex-wrap items-center gap-2 rounded-md border border-red-line bg-red-soft px-2 py-1.5 text-xs text-red" role="alertdialog">
-                                            <span>{{ 'issue.links.remove_confirm'|trans }}</span>
-                                            <span class="ml-auto flex items-center gap-1">
-                                                <twig:Ui:Button variant="danger" size="sm" data-action="live#action" data-live-action-param="remove" data-loading="addAttribute(disabled)">{{ 'issue.links.remove_yes'|trans }}</twig:Ui:Button>
-                                                <twig:Ui:Button variant="ghost" size="sm" data-action="live#action" data-live-action-param="cancelRemove">{{ 'issue.edit.cancel'|trans }}</twig:Ui:Button>
-                                            </span>
-                                        </div>
-                                    {% endif %}
                                 </li>
                             {% endfor %}
                         </ul>

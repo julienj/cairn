@@ -8,7 +8,7 @@
 
 {% block page_width %}max-w-page{% endblock %}
 
-{# The API tokens of the signed-in user: the `active` ones, each revoked after confirming in place, the `past` ones (revoked or expired) kept as a trace, and the form creating one.
+{# The API tokens of the signed-in user: the `active` ones, each revoked once confirmed, the `past` ones (revoked or expired) kept as a trace, and the form creating one.
    The secret of the token just created arrives once in the `api_token_secret` flash, read here before the toaster sees the flashes, with a request to copy and try. #}
 {% block content %}
     {% set tokenSecrets = app.flashes('api_token_secret') %}
@@ -50,15 +50,10 @@
                                     {{ 'api_token.created_on'|trans({ '%date%': token.createdAt|format_date('short') }) }}
                                     · {{ token.lastUsedAt ? 'api_token.last_used'|trans({ '%date%': token.lastUsedAt|format_datetime('short', 'short') }) : 'api_token.never_used'|trans }}
                                 </p>
-                                <twig:Ui:Disclosure :closedLabel="'api_token.revoke'|trans" :openLabel="'issue.edit.cancel'|trans" class="mt-1.5 pl-6">
-                                    <twig:Ui:Callout tone="danger" size="sm" class="mt-2 flex flex-wrap items-center gap-2" role="alertdialog">
-                                        <span class="flex-1">{{ 'api_token.revoke_confirm'|trans }}</span>
-                                        <form method="post" action="{{ path('app_api_token_revoke', { token: token.id }) }}">
-                                            <input type="hidden" name="_token" value="{{ csrf_token('submit') }}" data-controller="csrf-protection">
-                                            <twig:Ui:Button type="submit" size="sm" variant="danger" icon="trash-2">{{ 'api_token.revoke'|trans }}</twig:Ui:Button>
-                                        </form>
-                                    </twig:Ui:Callout>
-                                </twig:Ui:Disclosure>
+                                <form method="post" action="{{ path('app_api_token_revoke', { token: token.id }) }}" class="mt-1.5 pl-6">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('submit') }}" data-controller="csrf-protection">
+                                    <twig:Ui:Button type="submit" data-confirm="{{ 'api_token.revoke_confirm'|trans }}" size="sm" variant="danger" icon="trash-2">{{ 'api_token.revoke'|trans }}</twig:Ui:Button>
+                                </form>
                             </li>
                         {% else %}
                             <li><twig:Ui:EmptyState :title="'api_token.empty'|trans" icon="key-round">{{ 'api_token.empty_hint'|trans }}</twig:Ui:EmptyState></li>

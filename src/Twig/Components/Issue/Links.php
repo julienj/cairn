@@ -31,7 +31,7 @@ use Symfony\UX\LiveComponent\DefaultActionTrait;
  * label read from this issue (Blocks, Blocked by…); only those whose other
  * end the viewer sees (ListLinks). Whoever holds `issue.link` adds one,
  * choosing the label from this side and the other issue among the
- * project's or by its key, and removes one after confirming in place.
+ * project's or by its key, and removes one once confirmed.
  */
 #[AsLiveComponent('Issue:Links')]
 final class Links
@@ -62,10 +62,6 @@ final class Links
     /** The key of the other issue, or the words to find it among the project's. */
     #[LiveProp(writable: true)]
     public string $otherKey = '';
-
-    /** The link whose removal waits for a confirmation. */
-    #[LiveProp(writable: true)]
-    public ?int $removingId = null;
 
     /** @var list<IssueLink>|null read once per render */
     private ?array $links = null;
@@ -183,26 +179,9 @@ final class Links
     }
 
     #[LiveAction]
-    public function confirmRemove(#[LiveArg] int $id): void
+    public function remove(CommandBus $commands, #[LiveArg] int $id): void
     {
-        $this->removingId = $id;
-    }
-
-    #[LiveAction]
-    public function cancelRemove(): void
-    {
-        $this->removingId = null;
-    }
-
-    #[LiveAction]
-    public function remove(CommandBus $commands): void
-    {
-        if (null === $this->removingId) {
-            return;
-        }
-        $removed = $this->tryCommand($commands, new RemoveLink((int) $this->viewer->get()->getId(), $this->removingId));
-        $this->removingId = null;
-        if ($removed) {
+        if ($this->tryCommand($commands, new RemoveLink((int) $this->viewer->get()->getId(), $id))) {
             $this->links = null;
             $this->announce($this->translator->trans('issue.links.removed'));
         }

@@ -97,10 +97,6 @@ final class Activity
     #[LiveProp]
     public array $editPending = [];
 
-    /** The comment whose deletion waits for a confirmation. */
-    #[LiveProp(writable: true)]
-    public ?int $deletingCommentId = null;
-
     /** The comment whose dialog is open: shown to external users, or hidden from them, once confirmed. */
     #[LiveProp(writable: true)]
     public ?int $visibilityCommentId = null;
@@ -420,7 +416,6 @@ final class Activity
         $this->editingCommentId = $id;
         $this->commentBody = $comment->getBody();
         $this->editPending = [];
-        $this->deletingCommentId = null;
     }
 
     #[LiveAction]
@@ -450,12 +445,6 @@ final class Activity
         $this->editingCommentId = null;
         $this->editPending = [];
         $this->announce($this->translator->trans('issue.comment.updated'));
-    }
-
-    #[LiveAction]
-    public function confirmDelete(#[LiveArg] int $id): void
-    {
-        $this->deletingCommentId = null === $this->editableComment($id) ? null : $id;
     }
 
     /** Opens the dialog that shows a comment to external users, or hides it from them. */
@@ -501,27 +490,16 @@ final class Activity
     }
 
     #[LiveAction]
-    public function cancelDelete(): void
+    public function deleteComment(CommandBus $commands, #[LiveArg] int $id): void
     {
-        $this->deletingCommentId = null;
-    }
-
-    #[LiveAction]
-    public function deleteComment(CommandBus $commands): void
-    {
-        if (null === $this->deletingCommentId) {
-            return;
-        }
-
-        if (!$this->tryCommand($commands, new DeleteComment((int) $this->viewer->get()->getId(), $this->deletingCommentId))) {
+        if (!$this->tryCommand($commands, new DeleteComment((int) $this->viewer->get()->getId(), $id))) {
             return;
         }
 
         $this->detail = null;
-        if ($this->editingCommentId === $this->deletingCommentId) {
+        if ($this->editingCommentId === $id) {
             $this->cancelComment();
         }
-        $this->deletingCommentId = null;
         $this->announce($this->translator->trans('issue.comment.deleted'));
     }
 

@@ -43,15 +43,10 @@
                 <twig:Ui:Callout tone="danger">
                     <h2 class="font-semibold text-strong">{{ 'project.settings.tracker.delete_title'|trans }}</h2>
                     <p class="text-xs text-muted">{{ 'admin.template.tracker.delete_help'|trans }}{% if ruleCount > 0 %} {{ 'project.settings.tracker.delete_rules'|trans({ '%count%': ruleCount }) }}{% endif %}</p>
-                    <twig:Ui:Disclosure :closedLabel="'project.settings.tracker.delete'|trans" :openLabel="'admin.cancel'|trans" class="mt-2">
-                        <div class="mt-2 flex flex-wrap items-center gap-2" role="alertdialog">
-                            <span class="flex-1 text-sm">{{ 'project.settings.tracker.delete_confirm'|trans }}</span>
-                            <form method="post" action="{{ path('app_admin_template_tracker_delete', { template: template.id, tracker: tracker.id }) }}">
-                                <input type="hidden" name="_token" value="{{ csrf_token('submit') }}" data-controller="csrf-protection">
-                                <twig:Ui:Button type="submit" size="sm" variant="danger" icon="trash-2">{{ 'project.settings.tracker.delete'|trans }}</twig:Ui:Button>
-                            </form>
-                        </div>
-                    </twig:Ui:Disclosure>
+                    <form method="post" action="{{ path('app_admin_template_tracker_delete', { template: template.id, tracker: tracker.id }) }}" class="mt-2">
+                        <input type="hidden" name="_token" value="{{ csrf_token('submit') }}" data-controller="csrf-protection">
+                        <twig:Ui:Button type="submit" data-confirm="{{ 'project.settings.tracker.delete_confirm'|trans }}" size="sm" variant="danger" icon="trash-2">{{ 'project.settings.tracker.delete'|trans }}</twig:Ui:Button>
+                    </form>
                 </twig:Ui:Callout>
             {% endif %}
         </div>

@@ -1,4 +1,4 @@
-{# The choices of a field, in their order: dragged to reorder (`sortable` controller, `move`), renamed in place (`edit`, then `rename`), taken out after a confirmation in place (`askRemove`, then `remove`), and a field to add one from its label (`add`). The value beside a label is what issues store: it never changes. #}
+{# The choices of a field, in their order: dragged to reorder (`sortable` controller, `move`), renamed in place (`edit`, then `rename`), taken out once asked again in a dialog (`remove`), and a field to add one from its label (`add`). The value beside a label is what issues store: it never changes. #}
 {% set choicesRows = this.choices %}
 <div {{ attributes }} data-loading="addClass(opacity-60)">
     {% if error %}
@@ -15,12 +15,6 @@
                         <twig:Ui:Button size="sm" data-action="live#action" data-live-action-param="cancel">{{ 'issue.edit.cancel'|trans }}</twig:Ui:Button>
                     </form>
                 </li>
-            {% elseif removing == choice.value %}
-                <li id="config-choice-{{ choice.value }}" class="flex flex-wrap items-center gap-3 px-3 py-2.5" role="alertdialog">
-                    <span class="flex-1 basis-48 text-sm">{{ 'admin.configuration.fields.choices.remove_confirm'|trans({ '%label%': choice.label, '%value%': choice.value }) }}</span>
-                    <twig:Ui:Button size="sm" variant="danger" icon="trash-2" data-action="live#action" data-live-action-param="remove">{{ 'admin.configuration.fields.choices.remove'|trans }}</twig:Ui:Button>
-                    <twig:Ui:Button size="sm" data-action="live#action" data-live-action-param="cancel">{{ 'issue.edit.cancel'|trans }}</twig:Ui:Button>
-                </li>
             {% else %}
                 <li id="config-choice-{{ choice.value }}" data-sortable-target="item" data-sortable-id="{{ choice.value }}" draggable="true" data-action="dragstart->sortable#start dragover->sortable#over drop->sortable#drop dragend->sortable#end"
                     class="flex items-center gap-3 px-3 py-2.5 hover:bg-subtle">
@@ -30,7 +24,7 @@
                         <span class="font-mono text-[11px] text-faint">{{ choice.value }}</span>
                     </div>
                     <button type="button" class="shrink-0 text-xs text-brand hover:underline" data-action="live#action" data-live-action-param="edit" data-live-value-param="{{ choice.value }}">{{ 'admin.configuration.fields.choices.rename'|trans }}</button>
-                    <button type="button" class="shrink-0 text-xs text-muted hover:text-red" data-action="live#action" data-live-action-param="askRemove" data-live-value-param="{{ choice.value }}">{{ 'admin.configuration.fields.choices.remove'|trans }}</button>
+                    <button type="button" class="shrink-0 text-xs text-muted hover:text-red" data-action="live#action" data-live-action-param="remove" data-live-value-param="{{ choice.value }}" data-confirm="{{ 'admin.configuration.fields.choices.remove_confirm'|trans({ '%label%': choice.label, '%value%': choice.value }) }}">{{ 'admin.configuration.fields.choices.remove'|trans }}</button>
                 </li>
             {% endif %}
         {% endfor %}

@@ -56,9 +56,8 @@ final class AccessesTest extends KernelTestCase
         $component->set('roles.'.$id, 'developer')->call('changeRole', ['access' => $id]);
         self::assertStringContainsString('role="alert"', (string) $component->render(), 'what would not widen the role of the workspace is refused in place');
 
-        $component->call('confirmRevoke', ['access' => $id]);
         self::assertStringContainsString('Revoke this access?', (string) $component->render());
-        $component->call('revoke');
+        $component->call('revoke', ['access' => $id]);
         self::assertCount(1, $accesses->findOfTeam($this->hosting));
     }
 

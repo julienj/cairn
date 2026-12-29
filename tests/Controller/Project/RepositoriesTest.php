@@ -153,7 +153,7 @@ final class RepositoriesTest extends WebTestCase
         self::assertSelectorNotExists('[data-webhook-install]', 'no webhook to install: neither an address nor a secret to paste');
         self::assertSelectorNotExists('button:contains("Install the webhook")');
         self::assertSelectorExists('button:contains("Regenerate the secret")', 'it signs the deployments a CI reports');
-        self::assertSelectorExists('button:contains("Unlink")');
+        self::assertSelectorExists('button:contains("Unlink the repository")');
 
         $this->client->request('POST', \sprintf('/MD/SPT/settings/repositories/%d/install', $linked[0]->getId()), ['_token' => $this->client->getCrawler()->filter('input[name="_token"]')->attr('value')]);
         $this->client->followRedirect();
@@ -194,8 +194,8 @@ final class RepositoriesTest extends WebTestCase
         self::assertSame('43', $this->linked()[0]->getHookId());
 
         $this->client->followRedirect();
-        self::assertSelectorTextContains('main', 'Unlink this repository?', 'unlinking confirms in place');
-        $this->client->submitForm('Unlink');
+        self::assertSelectorExists('main button[data-confirm^="Unlink this repository?"]', 'unlinking asks again');
+        $this->client->submitForm('Unlink the repository');
         self::assertResponseRedirects('/MD/SPT/settings/repositories');
         self::assertSame([], $this->linked());
     }

@@ -1,4 +1,4 @@
-{# The roles a project template gives to teams, laid out by role as the accesses of a project are (Ui:RowGroup): under each role the teams that get it, with one button for what may be done on its row (Ui:RowMenu): its role changed, or taken back after a confirmation in place. A form closing the list adds a team, picked in a searchable list. `this` is read before the nested components, whose blocks see their own. #}
+{# The roles a project template gives to teams, laid out by role as the accesses of a project are (Ui:RowGroup): under each role the teams that get it, with one button for what may be done on its row (Ui:RowMenu): its role changed, or taken back once its button asked again. A form closing the list adds a team, picked in a searchable list. `this` is read before the nested components, whose blocks see their own. #}
 {% set teamAccessesSelectClasses = 'h-8 rounded-md border border-line-strong bg-surface py-0 pl-2 pr-8 text-sm text-body focus:border-focus focus:outline-none focus:ring-2 focus:ring-brand-line' %}
 {% set teamAccessesSections = this.sections %}
 <section {{ attributes }} class="rounded-lg border border-line bg-surface" data-loading="addClass(opacity-60)">
@@ -25,12 +25,9 @@
                                         </twig:Ui:Dropdown:Item>
                                     {% endfor %}
                                 </twig:block>
-                            <twig:Ui:Dropdown:Item icon="x" class="text-red" data-action="live#action dropdown#close" data-live-action-param="confirmRevoke" data-live-access-param="{{ row.access.id }}"><span class="min-w-0 flex-1 truncate">{{ 'admin.access.revoke'|trans }}</span></twig:Ui:Dropdown:Item>
+                            <twig:Ui:Dropdown:Item icon="x" class="text-red" data-action="live#action dropdown#close" data-live-action-param="revoke" data-confirm="{{ 'admin.access.revoke_confirm'|trans }}" data-live-access-param="{{ row.access.id }}"><span class="min-w-0 flex-1 truncate">{{ 'admin.access.revoke'|trans }}</span></twig:Ui:Dropdown:Item>
                         </twig:Ui:RowMenu>
                     </div>
-                    {% if revoking == row.access.id %}
-                        {{ include('components/_revoke_confirm.html.twig') }}
-                    {% endif %}
                 </li>
             {% endfor %}
         </twig:Ui:RowGroup>

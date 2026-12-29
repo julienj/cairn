@@ -771,7 +771,7 @@ src/
   Storia, `tailwind_merge` nor `PaletteClassesTest` would see. What a
   controller adds to the page is a copy of a `<template>` that a `Ui:`
   component holds, drawn once by `base.html.twig` (`Ui:Toaster`,
-  `Ui:Tooltip`, `Ui:Lightbox`, `Ui:CodeCopy`); a movement of a component is written in
+  `Ui:Tooltip`, `Ui:Lightbox`, `Ui:CodeCopy`, `Ui:Confirm`); a movement of a component is written in
   its classes (`starting:`, `transition-discrete`).
 - **There is one tooltip, and templates write `title` for it**
   (`tooltip` controller, `Ui:Tooltip`): the controller takes the title of
@@ -846,7 +846,16 @@ src/
   after a save) is none, closing the tab gets the browser's own warning,
   and going back in the history gets nothing. Nothing is kept anywhere.
 - **Discreet actions are icon buttons shown on hover** (`hover-actions`).
-  A deletion confirms in place, never through `confirm()`.
+  What a press would lose asks again, in the one dialog of `Ui:Confirm`,
+  never through `confirm()` nor a confirmation of its own in the page:
+  the button carries the question (`data-confirm`) and does what it did,
+  so a live component keeps no state for it. That button says what it
+  does to what ("Delete the tag"), never a verb alone, since its label is
+  also the title of the dialog. A dialog that changes
+  something deletes it from the end of its footer, away from the button
+  that saves (`project/_dialog_deletion.html.twig`). What is deleted with
+  its history says more first: a page that asks for the key (a project,
+  a workspace), a dialog that counts what goes (an issue).
 - **Creating: a dialog to name, a page to compose.** A dialog when the form
   is short, of a fixed shape and filled without reading anything else. A
   dialog of a controller's page has its own address (`/new`, `/{id}`) and

@@ -33,12 +33,9 @@
                                     {% endfor %}
                                 </twig:block>
                                 {% if accessPending %}<twig:Ui:Dropdown:Item icon="send" data-action="live#action dropdown#close" data-live-action-param="resend" data-live-user-param="{{ accessUser.id }}"><span class="min-w-0 flex-1 truncate">{{ 'project.access.resend'|trans }}</span></twig:Ui:Dropdown:Item>{% endif %}
-                                <twig:Ui:Dropdown:Item icon="x" class="text-red" data-action="live#action dropdown#close" data-live-action-param="confirmRevoke" data-live-access-param="{{ row.membership.id }}"><span class="min-w-0 flex-1 truncate">{{ 'admin.access.revoke'|trans }}</span></twig:Ui:Dropdown:Item>
+                                <twig:Ui:Dropdown:Item icon="x" class="text-red" data-action="live#action dropdown#close" data-live-action-param="revoke" data-confirm="{{ 'admin.access.revoke_confirm'|trans }}" data-live-access-param="{{ row.membership.id }}"><span class="min-w-0 flex-1 truncate">{{ 'admin.access.revoke'|trans }}</span></twig:Ui:Dropdown:Item>
                             </twig:Ui:RowMenu>
                         </div>
-                        {% if revoking == row.membership.id %}
-                            {{ include('components/_revoke_confirm.html.twig') }}
-                        {% endif %}
                     </li>
                 {% else %}
                     {% set accessTeam = row.team %}
@@ -55,12 +52,9 @@
                                         </twig:Ui:Dropdown:Item>
                                     {% endfor %}
                                 </twig:block>
-                                <twig:Ui:Dropdown:Item icon="x" class="text-red" data-action="live#action dropdown#close" data-live-action-param="confirmRevokeTeam" data-live-access-param="{{ row.access.id }}"><span class="min-w-0 flex-1 truncate">{{ 'admin.access.revoke'|trans }}</span></twig:Ui:Dropdown:Item>
+                                <twig:Ui:Dropdown:Item icon="x" class="text-red" data-action="live#action dropdown#close" data-live-action-param="revokeTeam" data-confirm="{{ 'admin.access.revoke_confirm'|trans }}" data-live-access-param="{{ row.access.id }}"><span class="min-w-0 flex-1 truncate">{{ 'admin.access.revoke'|trans }}</span></twig:Ui:Dropdown:Item>
                             </twig:Ui:RowMenu>
                         </div>
-                        {% if revokingTeam == row.access.id %}
-                            {{ include('components/_revoke_confirm.html.twig', { revokeAction: 'revokeTeam', cancelAction: 'cancelRevokeTeam' }) }}
-                        {% endif %}
                     </li>
                 {% endif %}
             {% endfor %}
