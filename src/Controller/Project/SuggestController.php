@@ -13,6 +13,7 @@ use App\Message\Query\Issue\SearchIssues;
 use App\Message\Query\Project\ListProjectMembers;
 use App\Message\Query\Project\ListProjectTeams;
 use App\Message\QueryBus;
+use App\Repository\SearchText;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpKernel\Attribute\MapQueryParameter;
@@ -59,16 +60,16 @@ final class SuggestController extends AbstractController
         #[MapQueryParameter]
         string $q = '',
     ): JsonResponse {
-        $text = mb_strtolower(trim($q));
+        $text = SearchText::folded(trim($q));
         $members = array_filter(
             $queries->ask(new ListProjectMembers($project)),
-            static fn (User $user) => '' === $text || str_contains(mb_strtolower($user->getFullName()), $text),
+            static fn (User $user) => '' === $text || str_contains(SearchText::folded($user->getFullName()), $text),
         );
 
         // The teams first: there are few, and a name typed finds them among the people.
         $teams = array_filter(
             $queries->ask(new ListProjectTeams($project)),
-            static fn (Team $team) => '' === $text || str_contains(mb_strtolower($team->getName()), $text),
+            static fn (Team $team) => '' === $text || str_contains(SearchText::folded($team->getName()), $text),
         );
         $hint = $translator->trans('issue.show.team');
 

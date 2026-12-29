@@ -1,4 +1,5 @@
 import { Controller } from '@hotwired/stimulus';
+import { folded } from '../search_text.js';
 
 /*
  * A text field with suggestions: the list opens on focus and narrows as
@@ -44,10 +45,10 @@ export default class extends Controller {
     }
 
     filter() {
-        const text = this.inputTarget.value.trim().toLowerCase();
+        const text = folded(this.inputTarget.value.trim());
         let visible = 0;
         for (const option of this.optionTargets) {
-            const matches = option.textContent.trim().toLowerCase().includes(text);
+            const matches = folded(option.textContent.trim()).includes(text);
             option.parentElement.hidden = !matches;
             option.removeAttribute('aria-selected');
             visible += matches ? 1 : 0;

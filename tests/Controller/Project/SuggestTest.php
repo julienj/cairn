@@ -9,6 +9,7 @@ use App\Message\Command\Team\CreateTeam;
 use App\Message\Command\Team\GrantTeamAccess;
 use App\Message\CommandBus;
 use App\Tests\Scene\ShopScene;
+use PHPUnit\Framework\Attributes\TestWith;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
@@ -52,6 +53,20 @@ final class SuggestTest extends WebTestCase
         self::assertResponseIsSuccessful();
         $people = json_decode((string) $this->client->getResponse()->getContent(), true, flags: \JSON_THROW_ON_ERROR);
         self::assertSame(['Nadia Benali'], array_column($people, 'name'));
+    }
+
+    #[TestWith(['lea'])]
+    #[TestWith(['LÉA'])]
+    #[TestWith(["le\u{301}a"])]
+    public function testAPersonIsFoundWithOrWithoutTheirAccents(string $typed): void
+    {
+        $this->signInAs('claire.martin@maison-dupont.test');
+
+        $this->client->request('GET', '/MD/SPT/suggest/users?q='.rawurlencode($typed));
+
+        self::assertResponseIsSuccessful();
+        $people = json_decode((string) $this->client->getResponse()->getContent(), true, flags: \JSON_THROW_ON_ERROR);
+        self::assertSame(['Léa Fontaine'], array_column($people, 'name'));
     }
 
     public function testTheTeamsOfTheProjectAreOfferedBeforeThePeople(): void

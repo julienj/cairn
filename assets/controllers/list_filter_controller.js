@@ -1,8 +1,10 @@
 import { Controller } from '@hotwired/stimulus';
+import { folded } from '../search_text.js';
 
 /*
  * Narrows a list as the user types: hides the items whose text does not
- * contain the words typed, and the groups left without a visible item.
+ * contain the words typed, accents aside, and the groups left without a
+ * visible item.
  *
  * <div data-controller="list-filter">
  *   <input data-action="input->list-filter#filter">
@@ -41,10 +43,10 @@ export default class extends Controller {
 
             return;
         }
-        const words = event.target.value.toLowerCase().split(/\s+/).filter(Boolean);
+        const words = folded(event.target.value).split(/\s+/).filter(Boolean);
         let visible = 0;
         for (const item of this.itemTargets) {
-            const text = (item.dataset.text ?? item.textContent).toLowerCase();
+            const text = folded(item.dataset.text ?? item.textContent);
             item.hidden = !words.every((word) => text.includes(word));
             visible += item.hidden ? 0 : 1;
         }
